@@ -1,0 +1,726 @@
+{
+  "version": 1,
+  "updatedAt": "2026-12-07T18:09:46.616Z",
+  "clubs": [
+    {
+      "league": "EPL",
+      "teamId": "349",
+      "name": "AFC Bournemouth",
+      "url": "https://www.afcb.co.uk",
+      "newsUrl": "https://www.afcb.co.uk/news/",
+      "verificationUrl": "https://www.premierleague.com/en/clubs/91/bournemouth/overview",
+      "verificationMethod": "Official Premier League club profile links this website",
+      "membershipUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/teams?limit=100",
+      "aliases": [
+        "Bournemouth",
+        "BOU",
+        "AFC Bournemouth",
+        "AFC Bournemouth"
+      ],
+      "verified": true,
+      "verificationCheckedAt": "2026-12-07T18:08:54.507Z",
+      "verificationGap": null
+    },
+    {
+      "league": "EPL",
+      "teamId": "359",
+      "name": "Arsenal",
+      "url": "https://www.arsenal.com",
+      "newsUrl": "https://www.arsenal.com/news",
+      "verificationUrl": "https://www.premierleague.com/en/clubs/3/club/overview",
+      "verificationMethod": "Official Premier League club profile links this website",
+      "membershipUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/teams?limit=100",
+      "aliases": [
+        "Arsenal",
+        "ARS",
+        "Arsenal",
+        "Arsenal"
+      ],
+      "verified": true,
+      "verificationCheckedAt": "2026-12-07T18:08:54.509Z",
+      "verificationGap": null
+    },
+    {
+      "league": "EPL",
+      "teamId": "362",
+      "name": "Aston Villa",
+      "url": "https://www.avfc.co.uk",
+      "newsUrl": "https://www.avfc.co.uk/news/",
+      "verificationUrl": "https://www.premierleague.com/en/clubs/7/aston-villa/overview",
+      "verificationMethod": "Official Premier League club profile links this website",
+      "membershipUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/teams?limit=100",
+      "aliases": [
+        "Aston Villa",
+        "AVL",
+        "Aston Villa",
+        "Aston Villa"
+      ],
+      "verified": true,
+      "verificationCheckedAt": "2026-12-07T18:08:54.510Z",
+      "verificationGap": null
+    },
+    {
+      "league": "EPL",
+      "teamId": "337",
+      "name": "Brentford",
+      "url": "https://www.brentfordfc.com",
+      "newsUrl": "https://www.brentfordfc.com/en/news",
+      "verificationUrl": "https://www.brentfordfc.com",
+      "verificationMethod": "Club identity on its own website; access and identity recorded by the audit",
+      "membershipUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/teams?limit=100",
+      "aliases": [
+        "Brentford",
+        "BRE",
+        "Brentford",
+        "Brentford"
+      ],
+      "verified": true,
+      "verificationCheckedAt": "2026-12-07T18:08:54.511Z",
+      "verificationGap": null
+    },
+    {
+      "league": "EPL",
+      "teamId": "331",
+      "name": "Brighton & Hove Albion",
+      "url": "https://www.brightonandhovealbion.com",
+      "newsUrl": "https://www.brightonandhovealbion.com/pages/en/news",
+      "verificationUrl": "https://www.brightonandhovealbion.com",
+      "verificationMethod": "Club identity on its own website; access and identity recorded by the audit",
+      "membershipUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/teams?limit=100",
+      "aliases": [
+        "Brighton",
+        "BHA",
+        "Brighton & Hove Albion",
+        "Brighton & Hove Albion"
+      ],
+      "verified": true,
+      "verificationCheckedAt": "2026-12-07T18:08:57.360Z",
+      "verificationGap": null
+    },
+    {
+      "league": "EPL",
+      "teamId": "363",
+      "name": "Chelsea",
+      "url": "https://www.chelseafc.com",
+      "newsUrl": "https://www.chelseafc.com/en/news",
+      "verificationUrl": "https://www.premierleague.com/en/clubs/8/chelsea/overview",
+      "verificationMethod": "Official Premier League club profile links this website",
+      "membershipUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/teams?limit=100",
+      "aliases": [
+        "Chelsea",
+        "CHE",
+        "Chelsea",
+        "Chelsea"
+      ],
+      "verified": true,
+      "verificationCheckedAt": "2026-12-07T18:08:57.361Z"
+    },
+    {
+      "league": "EPL",
+      "teamId": "388",
+      "name": "Coventry City",
+      "url": "https://www.ccfc.co.uk",
+      "newsUrl": "https://www.ccfc.co.uk/news/",
+      "verificationUrl": "https://www.premierleague.com/en/clubs/9/coventry-city/overview",
+      "verificationMethod": "Official Premier League club profile links this website",
+      "membershipUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/teams?limit=100",
+      "aliases": [
+        "Coventry",
+        "COV",
+        "Coventry City",
+        "Coventry City"
+      ],
+      "verified": true,
+      "verificationCheckedAt": "2026-12-07T18:08:57.361Z",
+      "verificationGap": null
+    },
+    {
+      "league": "EPL",
+      "teamId": "384",
+      "name": "Crystal Palace",
+      "url": "https://www.cpfc.co.uk",
+      "newsUrl": "https://www.cpfc.co.uk/news/",
+      "verificationUrl": "https://www.premierleague.com/en/clubs/31/crystal-palace/overview",
+      "verificationMethod": "Official Premier League club profile links this website",
+      "membershipUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/teams?limit=100",
+      "aliases": [
+        "C Palace",
+        "CRY",
+        "Crystal Palace",
+        "Crystal Palace"
+      ],
+      "verified": true,
+      "verificationCheckedAt": "2026-12-07T18:08:57.362Z",
+      "verificationGap": null
+    },
+    {
+      "league": "EPL",
+      "teamId": "368",
+      "name": "Everton",
+      "url": "https://www.evertonfc.com",
+      "newsUrl": "https://www.evertonfc.com/news",
+      "verificationUrl": "https://www.premierleague.com/en/clubs/11/everton/overview",
+      "verificationMethod": "Official Premier League club profile links this website",
+      "membershipUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/teams?limit=100",
+      "aliases": [
+        "Everton",
+        "EVE",
+        "Everton",
+        "Everton"
+      ],
+      "verified": true,
+      "verificationCheckedAt": "2026-12-07T18:09:00.965Z",
+      "verificationGap": null
+    },
+    {
+      "league": "EPL",
+      "teamId": "370",
+      "name": "Fulham",
+      "url": "https://www.fulhamfc.com",
+      "newsUrl": "https://www.fulhamfc.com/news/",
+      "verificationUrl": "https://www.premierleague.com/en/clubs/54/fulham/overview",
+      "verificationMethod": "Official Premier League club profile links this website",
+      "membershipUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/teams?limit=100",
+      "aliases": [
+        "Fulham",
+        "FUL",
+        "Fulham",
+        "Fulham"
+      ],
+      "verified": true,
+      "verificationCheckedAt": "2026-12-07T18:09:00.965Z",
+      "verificationGap": null
+    },
+    {
+      "league": "EPL",
+      "teamId": "306",
+      "name": "Hull City",
+      "url": "https://www.wearehullcity.co.uk",
+      "newsUrl": "https://www.wearehullcity.co.uk/news/",
+      "verificationUrl": "https://www.premierleague.com/en/clubs/88/hull-city/overview",
+      "verificationMethod": "Official Premier League club profile links this website",
+      "membershipUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/teams?limit=100",
+      "aliases": [
+        "Hull",
+        "HUL",
+        "Hull City",
+        "Hull City"
+      ],
+      "verified": true,
+      "verificationCheckedAt": "2026-12-07T18:09:00.965Z",
+      "verificationGap": null
+    },
+    {
+      "league": "EPL",
+      "teamId": "373",
+      "name": "Ipswich Town",
+      "url": "https://www.itfc.co.uk",
+      "newsUrl": "https://www.itfc.co.uk/news/",
+      "verificationUrl": "https://www.premierleague.com/en/clubs/40/ipswich-town/overview",
+      "verificationMethod": "Official Premier League club profile links this website",
+      "membershipUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/teams?limit=100",
+      "aliases": [
+        "Ipswich",
+        "IPS",
+        "Ipswich Town",
+        "Ipswich Town"
+      ],
+      "verified": true,
+      "verificationCheckedAt": "2026-12-07T18:09:00.966Z",
+      "verificationGap": null
+    },
+    {
+      "league": "EPL",
+      "teamId": "357",
+      "name": "Leeds United",
+      "url": "https://www.leedsunited.com",
+      "newsUrl": "https://www.leedsunited.com/en/news",
+      "verificationUrl": "https://www.premierleague.com/en/clubs/2/leeds-united/overview",
+      "verificationMethod": "Official Premier League club profile links this website",
+      "membershipUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/teams?limit=100",
+      "aliases": [
+        "Leeds",
+        "LEE",
+        "Leeds United",
+        "Leeds United"
+      ],
+      "verified": true,
+      "verificationCheckedAt": "2026-12-07T18:09:04.689Z",
+      "verificationGap": null
+    },
+    {
+      "league": "EPL",
+      "teamId": "364",
+      "name": "Liverpool",
+      "url": "https://www.liverpoolfc.com",
+      "newsUrl": "https://www.liverpoolfc.com/news",
+      "verificationUrl": "https://www.liverpoolfc.com",
+      "verificationMethod": "Club identity on its own website; access and identity recorded by the audit",
+      "membershipUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/teams?limit=100",
+      "aliases": [
+        "Liverpool",
+        "LIV",
+        "Liverpool",
+        "Liverpool"
+      ],
+      "verified": true,
+      "verificationCheckedAt": "2026-12-07T18:09:04.690Z",
+      "verificationGap": null
+    },
+    {
+      "league": "EPL",
+      "teamId": "382",
+      "name": "Manchester City",
+      "url": "https://www.mancity.com",
+      "newsUrl": "https://www.mancity.com/news",
+      "verificationUrl": "https://www.premierleague.com/en/clubs/43/manchester-city/overview",
+      "verificationMethod": "Official Premier League club profile links this website",
+      "membershipUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/teams?limit=100",
+      "aliases": [
+        "Man City",
+        "MNC",
+        "Manchester City",
+        "Manchester City"
+      ],
+      "verified": true,
+      "verificationCheckedAt": "2026-12-07T18:10:13.605Z",
+      "verificationGap": null
+    },
+    {
+      "league": "EPL",
+      "teamId": "360",
+      "name": "Manchester United",
+      "url": "https://www.manutd.com",
+      "newsUrl": "https://www.manutd.com/en/news",
+      "verificationUrl": "https://www.premierleague.com/en/clubs/1/manchester-united/overview",
+      "verificationMethod": "Official Premier League club profile links this website",
+      "membershipUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/teams?limit=100",
+      "aliases": [
+        "Man Utd",
+        "MAN",
+        "Manchester United",
+        "Manchester United"
+      ],
+      "verified": true,
+      "verificationCheckedAt": "2026-12-07T18:09:04.691Z",
+      "verificationGap": null
+    },
+    {
+      "league": "EPL",
+      "teamId": "361",
+      "name": "Newcastle United",
+      "url": "https://www.newcastleunited.com",
+      "newsUrl": "https://www.newcastleunited.com/en/news",
+      "verificationUrl": "https://www.premierleague.com/en/clubs/4/newcastle-united/overview",
+      "verificationMethod": "Official Premier League club profile links this website",
+      "membershipUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/teams?limit=100",
+      "aliases": [
+        "Newcastle",
+        "NEW",
+        "Newcastle United",
+        "Newcastle United"
+      ],
+      "verified": true,
+      "verificationCheckedAt": "2026-12-07T18:09:06.691Z",
+      "verificationGap": null
+    },
+    {
+      "league": "EPL",
+      "teamId": "393",
+      "name": "Nottingham Forest",
+      "url": "https://www.nottinghamforest.co.uk",
+      "newsUrl": "https://www.nottinghamforest.co.uk/news/",
+      "verificationUrl": "https://www.premierleague.com/en/clubs/17/nottingham-forest/overview",
+      "verificationMethod": "Official Premier League club profile links this website",
+      "membershipUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/teams?limit=100",
+      "aliases": [
+        "Nottm Forest",
+        "NFO",
+        "Nottingham Forest",
+        "Nottingham Forest"
+      ],
+      "verified": true,
+      "verificationCheckedAt": "2026-12-07T18:09:06.692Z",
+      "verificationGap": null
+    },
+    {
+      "league": "EPL",
+      "teamId": "366",
+      "name": "Sunderland",
+      "url": "https://www.safc.com",
+      "newsUrl": "https://www.safc.com/news",
+      "verificationUrl": "https://www.premierleague.com/en/clubs/56/sunderland/overview",
+      "verificationMethod": "Official Premier League club profile links this website",
+      "membershipUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/teams?limit=100",
+      "aliases": [
+        "Sunderland",
+        "SUN",
+        "Sunderland",
+        "Sunderland"
+      ],
+      "verified": true,
+      "verificationCheckedAt": "2026-12-07T18:09:06.692Z",
+      "verificationGap": null
+    },
+    {
+      "league": "EPL",
+      "teamId": "367",
+      "name": "Tottenham Hotspur",
+      "url": "https://www.tottenhamhotspur.com",
+      "newsUrl": "https://www.tottenhamhotspur.com/news/",
+      "verificationUrl": "https://www.premierleague.com/en/clubs/6/tottenham-hotspur/overview",
+      "verificationMethod": "Official Premier League club profile links this website",
+      "membershipUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/teams?limit=100",
+      "aliases": [
+        "Spurs",
+        "TOT",
+        "Tottenham Hotspur",
+        "Tottenham Hotspur"
+      ],
+      "verified": true,
+      "verificationCheckedAt": "2026-12-07T18:09:06.692Z",
+      "verificationGap": null
+    },
+    {
+      "league": "ph-soccer-3007689",
+      "teamId": "21607",
+      "name": "Académico de Viseu",
+      "url": "https://www.academicodeviseu.pt",
+      "newsUrl": "https://www.academicodeviseu.pt/noticias/",
+      "verificationUrl": "https://www.ligaportugal.pt/equipa/60/academico",
+      "verificationMethod": "Official Liga Portugal club profile links this website",
+      "membershipUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/por.1/teams?limit=100",
+      "aliases": [
+        "Académico",
+        "ACV",
+        "Académico de Viseu",
+        "Académico de Viseu"
+      ],
+      "verified": true,
+      "verificationCheckedAt": "2026-12-07T18:09:12.261Z"
+    },
+    {
+      "league": "ph-soccer-3007689",
+      "teamId": "21613",
+      "name": "Alverca",
+      "url": "https://alvercasad.pt",
+      "newsUrl": "https://alvercasad.pt/",
+      "verificationUrl": "https://alvercasad.pt",
+      "verificationMethod": "Club identity on its own website; access and identity recorded by the audit",
+      "membershipUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/por.1/teams?limit=100",
+      "aliases": [
+        "Alverca",
+        "ALV",
+        "Alverca",
+        "Alverca"
+      ],
+      "verified": true,
+      "verificationCheckedAt": "2026-12-07T18:09:12.262Z",
+      "verificationGap": null
+    },
+    {
+      "league": "ph-soccer-3007689",
+      "teamId": "15784",
+      "name": "Arouca",
+      "url": "https://www.fcarouca.eu",
+      "newsUrl": "https://www.fcarouca.eu/noticias/",
+      "verificationUrl": "https://www.fcarouca.eu",
+      "verificationMethod": "Club identity on its own website; access and identity recorded by the audit",
+      "membershipUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/por.1/teams?limit=100",
+      "aliases": [
+        "Arouca",
+        "FCA",
+        "Arouca",
+        "Arouca"
+      ],
+      "verified": true,
+      "verificationCheckedAt": "2026-12-07T18:09:12.263Z",
+      "verificationGap": null
+    },
+    {
+      "league": "ph-soccer-3007689",
+      "teamId": "1929",
+      "name": "Benfica",
+      "url": "https://www.slbenfica.pt",
+      "newsUrl": "https://www.slbenfica.pt/pt-pt/agora/noticias",
+      "verificationUrl": "https://www.slbenfica.pt",
+      "verificationMethod": "Club identity on its own website; access and identity recorded by the audit",
+      "membershipUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/por.1/teams?limit=100",
+      "aliases": [
+        "Benfica",
+        "SLB",
+        "Benfica",
+        "Benfica"
+      ],
+      "verified": true,
+      "verificationCheckedAt": "2026-12-07T18:09:12.263Z",
+      "verificationGap": null
+    },
+    {
+      "league": "ph-soccer-3007689",
+      "teamId": "2994",
+      "name": "Braga",
+      "url": "https://scbraga.pt",
+      "newsUrl": "https://scbraga.pt/modalidade/futebol/",
+      "verificationUrl": "https://scbraga.pt",
+      "verificationMethod": "Club identity on its own website; access and identity recorded by the audit",
+      "membershipUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/por.1/teams?limit=100",
+      "aliases": [
+        "Braga",
+        "SCB",
+        "Braga",
+        "Braga"
+      ],
+      "verified": true,
+      "verificationCheckedAt": "2026-12-07T18:09:27.739Z",
+      "verificationGap": null
+    },
+    {
+      "league": "ph-soccer-3007689",
+      "teamId": "3472",
+      "name": "C.D. Nacional",
+      "url": "https://www.cdnacional.pt",
+      "newsUrl": "https://www.cdnacional.pt/noticias/",
+      "verificationUrl": "https://www.cdnacional.pt",
+      "verificationMethod": "Club identity on its own website; access and identity recorded by the audit",
+      "membershipUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/por.1/teams?limit=100",
+      "aliases": [
+        "Nacional",
+        "CDN",
+        "C.D. Nacional",
+        "C.D. Nacional"
+      ],
+      "verified": true,
+      "verificationCheckedAt": "2026-12-07T18:09:27.739Z",
+      "verificationGap": null
+    },
+    {
+      "league": "ph-soccer-3007689",
+      "teamId": "21581",
+      "name": "Casa Pia",
+      "url": "https://casapiaac.pt",
+      "newsUrl": "https://casapiaac.pt/noticias/",
+      "verificationUrl": "https://casapiaac.pt",
+      "verificationMethod": "Club identity on its own website; access and identity recorded by the audit",
+      "membershipUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/por.1/teams?limit=100",
+      "aliases": [
+        "Casa Pia",
+        "CPAC",
+        "Casa Pia",
+        "Casa Pia"
+      ],
+      "verified": true,
+      "verificationCheckedAt": "2026-12-07T18:09:27.740Z",
+      "verificationGap": null
+    },
+    {
+      "league": "ph-soccer-3007689",
+      "teamId": "12216",
+      "name": "Estoril",
+      "url": "https://estorilpraia.pt",
+      "newsUrl": "https://estorilpraia.pt/noticias/",
+      "verificationUrl": "https://estorilpraia.pt",
+      "verificationMethod": "Club identity on its own website; access and identity recorded by the audit",
+      "membershipUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/por.1/teams?limit=100",
+      "aliases": [
+        "Estoril",
+        "EPF",
+        "Estoril",
+        "Estoril"
+      ],
+      "verified": true,
+      "verificationCheckedAt": "2026-12-07T18:09:27.740Z",
+      "verificationGap": null
+    },
+    {
+      "league": "ph-soccer-3007689",
+      "teamId": "21610",
+      "name": "Estrela",
+      "url": "https://cfeamadora.pt",
+      "newsUrl": "https://cfeamadora.pt/",
+      "verificationUrl": "https://cfeamadora.pt",
+      "verificationMethod": "Club identity on its own website; access and identity recorded by the audit",
+      "membershipUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/por.1/teams?limit=100",
+      "aliases": [
+        "Estrela",
+        "EST",
+        "Estrela",
+        "Estrela"
+      ],
+      "verified": false,
+      "verificationCheckedAt": "2026-12-07T18:09:29.474Z",
+      "verificationGap": "Club identity could not be established from readable page text"
+    },
+    {
+      "league": "ph-soccer-3007689",
+      "teamId": "12698",
+      "name": "FC Famalicao",
+      "url": "https://www.fcfamalicao.pt",
+      "newsUrl": "https://www.fcfamalicao.pt/noticias/",
+      "verificationUrl": "https://www.fcfamalicao.pt",
+      "verificationMethod": "Club identity on its own website; access and identity recorded by the audit",
+      "membershipUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/por.1/teams?limit=100",
+      "aliases": [
+        "FC Famalicao",
+        "FCF",
+        "FC Famalicao",
+        "FC Famalicao"
+      ],
+      "verified": true,
+      "verificationCheckedAt": "2026-12-07T18:09:29.475Z",
+      "verificationGap": null
+    },
+    {
+      "league": "ph-soccer-3007689",
+      "teamId": "437",
+      "name": "FC Porto",
+      "url": "https://www.fcporto.pt",
+      "newsUrl": "https://www.fcporto.pt/pt/noticias",
+      "verificationUrl": "https://www.fcporto.pt",
+      "verificationMethod": "Club identity on its own website; access and identity recorded by the audit",
+      "membershipUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/por.1/teams?limit=100",
+      "aliases": [
+        "FC Porto",
+        "FCP",
+        "FC Porto",
+        "FC Porto"
+      ],
+      "verified": true,
+      "verificationCheckedAt": "2026-12-07T18:09:29.475Z",
+      "verificationGap": null
+    },
+    {
+      "league": "ph-soccer-3007689",
+      "teamId": "3699",
+      "name": "Gil Vicente",
+      "url": "https://gilvicentefc.pt",
+      "newsUrl": "https://gilvicentefc.pt/noticias/",
+      "verificationUrl": "https://gilvicentefc.pt",
+      "verificationMethod": "Club identity on its own website; access and identity recorded by the audit",
+      "membershipUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/por.1/teams?limit=100",
+      "aliases": [
+        "Gil Vicente",
+        "GVFC",
+        "Gil Vicente",
+        "Gil Vicente"
+      ],
+      "verified": true,
+      "verificationCheckedAt": "2026-12-07T18:09:29.476Z",
+      "verificationGap": null
+    },
+    {
+      "league": "ph-soccer-3007689",
+      "teamId": "552",
+      "name": "Maritimo",
+      "url": "https://csmaritimo.pt",
+      "newsUrl": "https://csmaritimo.pt/noticias",
+      "verificationUrl": "https://csmaritimo.pt",
+      "verificationMethod": "Club identity on its own website; access and identity recorded by the audit",
+      "membershipUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/por.1/teams?limit=100",
+      "aliases": [
+        "Maritimo",
+        "MAR",
+        "Maritimo",
+        "Maritimo"
+      ],
+      "verified": true,
+      "verificationCheckedAt": "2026-12-07T18:09:33.611Z",
+      "verificationGap": null
+    },
+    {
+      "league": "ph-soccer-3007689",
+      "teamId": "3696",
+      "name": "Moreirense",
+      "url": "https://www.moreirensefc.pt",
+      "newsUrl": "https://www.moreirensefc.pt/noticias/",
+      "verificationUrl": "https://www.moreirensefc.pt",
+      "verificationMethod": "Club identity on its own website; access and identity recorded by the audit",
+      "membershipUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/por.1/teams?limit=100",
+      "aliases": [
+        "Moreirense",
+        "MFC",
+        "Moreirense",
+        "Moreirense"
+      ],
+      "verified": true,
+      "verificationCheckedAt": "2026-12-07T18:09:33.611Z",
+      "verificationGap": null
+    },
+    {
+      "league": "ph-soccer-3007689",
+      "teamId": "3822",
+      "name": "Rio Ave",
+      "url": "https://rioavefc.pt",
+      "newsUrl": "https://rioavefc.pt/category/noticias/",
+      "verificationUrl": "https://rioavefc.pt",
+      "verificationMethod": "Club identity on its own website; access and identity recorded by the audit",
+      "membershipUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/por.1/teams?limit=100",
+      "aliases": [
+        "Rio Ave",
+        "RAFC",
+        "Rio Ave",
+        "Rio Ave"
+      ],
+      "verified": true,
+      "verificationCheckedAt": "2026-12-07T18:09:33.612Z",
+      "verificationGap": null
+    },
+    {
+      "league": "ph-soccer-3007689",
+      "teamId": "12215",
+      "name": "Santa Clara",
+      "url": "https://cdsantaclara.com",
+      "newsUrl": "https://cdsantaclara.com/",
+      "verificationUrl": "https://cdsantaclara.com",
+      "verificationMethod": "Club identity on its own website; access and identity recorded by the audit",
+      "membershipUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/por.1/teams?limit=100",
+      "aliases": [
+        "Santa Clara",
+        "CDSC",
+        "Santa Clara",
+        "Santa Clara"
+      ],
+      "verified": true,
+      "verificationCheckedAt": "2026-12-07T18:09:33.613Z",
+      "verificationGap": null
+    },
+    {
+      "league": "ph-soccer-3007689",
+      "teamId": "2250",
+      "name": "Sporting CP",
+      "url": "https://www.sporting.pt",
+      "newsUrl": "https://www.sporting.pt/pt/noticias/futebol",
+      "verificationUrl": "https://www.ligaportugal.pt/equipa/303/sporting-cp",
+      "verificationMethod": "Official Liga Portugal club profile links this website",
+      "membershipUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/por.1/teams?limit=100",
+      "aliases": [
+        "Sporting",
+        "SCP",
+        "Sporting CP",
+        "Sporting CP"
+      ],
+      "verified": true,
+      "verificationCheckedAt": "2026-12-07T18:09:39.026Z",
+      "verificationGap": null
+    },
+    {
+      "league": "ph-soccer-3007689",
+      "teamId": "5309",
+      "name": "Vitória de Guimaraes",
+      "url": "https://vitoriasc.pt",
+      "newsUrl": "https://vitoriasc.pt/category/futebol/",
+      "verificationUrl": "https://vitoriasc.pt",
+      "verificationMethod": "Club identity on its own website; access and identity recorded by the audit",
+      "membershipUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/por.1/teams?limit=100",
+      "aliases": [
+        "Vitória ",
+        "VSC",
+        "Vitória de Guimaraes",
+        "Vitória de Guimaraes"
+      ],
+      "verified": true,
+      "verificationCheckedAt": "2026-12-07T18:09:39.027Z",
+      "verificationGap": null
+    }
+  ]
+}

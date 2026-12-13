@@ -1,0 +1,218 @@
+import {topResponse,enrichChecks} from './top-prices.mjs';
+import {competitionProfiles,dailyProfile,majorSoccerAliases,enrichCompetition} from '../catalog/models.mjs';
+import catalog from '../data/competitions.json' with {type:'json'};
+import {allSchedules} from '../catalog/international-soccer.mjs';
+import {discoverCompetition} from '../catalog/discovery.mjs';
+import {openingForecast} from './opening-goal.mjs';
+import {openingUpdates} from './lineup-watch.mjs';
+import {savedGame} from './lineup-service.mjs';
+import {openingExpansion} from '../core/opening-competition.mjs';
+import {openingArchive,historyIndex,archiveChecks} from './opening-archive.mjs';
+import {minuteChecks,minuteLeague} from './minute-goals.mjs';
+import {indexHistory} from '../core/early-matchup.mjs';
+import {observationHistory,pricesFor,resolveGame} from './pick-evidence.mjs';
+import {dayKey,version,latest,ranks,key} from '../core/picks.mjs';
+const iso=t=>new Date(t).toISOString(),minute=60000,day=86400000;
+const leagues=competitionProfiles.filter(s=>s.sport==='soccer');
+const chunks=Array.from({length:Math.ceil(leagues.length/3)},(_,i)=>leagues.slice(i*3,i*3+3));
+const prefix='soccer-picks/v1/',storeKey=i=>prefix+chunks[i].map(s=>s.id).join('_');
+const json=data=>Response.json(data,{headers:{'Cache-Control':'no-store'}});
+const get=async(bucket,k)=>await (await bucket.get(k))?.json();
+const put=async(bucket,k,data,old)=>bucket.put(k,JSON.stringify(data),{onlyIf:old?{etagMatches:old.etag}:{etagDoesNotMatch:'*'}});
+const idFor=s=>s.competitionId??'ph-soccer-'+s.path.split('/')[1].split('-')[0];
+const compFor=s=>[...catalog.competitions,...allSchedules].find(c=>c.id===idFor(s));
+const eventFor=(s,f)=>({
+ sport:'soccer',league:s.id==='eng.1'?'EPL':idFor(s),id:s.id==='eng.1'?'espn-epl-'+f.id:idFor(s)+'|schedule-'+s.id+'-'+f.id,
+ start:iso(Date.parse(f.start)),providerFeed:s.feed,providerId:String(f.id),openingPhase:f.openingPhase,openingSeason:f.openingSeason,
+ home:f.home,away:f.away,neutral:f.neutral
+});
+function addClocks(id,data){
+ if(!data?.records)return;
+ if(!openingArchive.competitions[id]){minuteChecks.set(id,data);return}
+ archiveChecks.set(id,data);
+ const base=openingArchive.competitions[id];
+ const rows=new Map(base.rows.map(row=>[row[0],row]));
+ for(const row of Object.values(data.records))if(!Array.isArray(rows.get(row[0])?.[5]))rows.set(row[0],row);
+ base.rows=[...rows.values()];
+ historyIndex[id]=indexHistory({competitions:{[id]:base}})[id];
+}
+export function snapshot(s,f,profile,inputs,at,prices={}){
+ const event=eventFor(s,f);
+ if(!(Date.parse(at)<Date.parse(event.start)))return;
+ const p=f.projection,o=openingForecast(event,at,inputs);
+ const confirmed=['home','away'].every(side=>inputs.some(u=>u.type==='lineup'&&u.side===side&&u.confirmed&&u.players?.filter(x=>x.starter).length===11));
+ const pressure=confirmed&&o?.pressure?.clubs?.every(c=>c.xi==='Confirmed'&&c.matched>=7)?o.pressure:null;
+ const early=Number.isFinite(o?.yes)&&o.kind!=='minute'?{
+  yes:pressure?.yes??o.yes,base:o.yes,method:pressure?'Confirmed XI experiment':o.pair?'Team matchup experiment':o.method??'Competition average',
+  version:pressure?.version??o.version,sample:o.sample,noGoals:o.noGoals,average:o.average,clubs:o.pair?.clubs,asOf:o.asOf,
+  trends:o.pair?.clubs.map((_,i)=>{
+   const id=event[['home','away'][i]].id;
+   const games=historyIndex[s.id]?.filter(r=>r[5]&&r[6]===o.phase&&(r[3]===id||r[4]===id)&&Date.parse(r[2])+21600000<Date.parse(at)&&(!r[9]||Date.parse(r[9])<=Date.parse(at)))??[];
+   return [5,10,20].map(n=>[games.slice(0,n).filter(r=>!r[5].length).length,Math.min(n,games.length)]);
+  })}:null;
+ if(!early&&!p?.expected)return;
+ return {at,model:version,confirmed,early,expected:p?.expected,reason:p?.reason,n:profile.historyCount,tested:p?.tested,brier:p?.brier,baseline:p?.baselineBrier,
+  halfShare:profile.halfShare,halfN:profile.halfN,
+  xi:inputs.filter(u=>u.type==='lineup'&&u.confirmed).map(u=>({side:u.side,url:u.source?.url,players:u.players.filter(x=>x.starter).map(x=>x.name)})),
+  ...prices};
+}
+export function record(g,v){
+ if(!v||!(Date.parse(v.at)<Date.parse(g.start)))return;
+ const prev=latest(g);
+ if(prev&&Date.parse(v.at)<=Date.parse(prev.at))return;
+ const signature=({at,quotes,detail,board,...rest})=>JSON.stringify([rest,board,detail,quotes?.map(q=>[q.market,q.line,q.prices,q.status,q.observedAt])]);
+ if(!prev||signature(prev)!==signature(v))g.history.push(v);
+}
+function fixture(s,f){
+ const comp=compFor(s),league=idFor(s),event=eventFor(s,f);
+ const teams=[String(f.home.id),String(f.away.id)];
+ return {id:[s.id,f.id,...teams,Date.parse(f.start)].join(':'),code:s.id,provider:String(f.id),league,
+  competition:majorSoccerAliases.get(league)?.[0]??openingExpansion[s.id]?.name??comp.name,country:comp.country??'International',
+  teams,home:f.home.name,away:f.away.name,start:event.start,history:[],source:f.source,sourceName:f.sourceName??'Schedule'};
+}
+const windowEnd=now=>Date.parse(dayKey(now)+'T00:00:00+08:00')+2*day;
+async function news(s,f,bucket){
+ const event=eventFor(s,f);
+ if(!bucket||Date.parse(event.start)-Date.now()>100*minute)return [];
+ const saved=await savedGame(event,bucket);
+ const latestContext=await get(bucket,'pregame/v1/'+event.league+'/'+event.providerId+'/latest');
+ const data=[saved,latestContext].filter(d=>d&&Date.parse(d.event.start)===Date.parse(event.start)&&['home','away'].every(t=>String(d.event[t].id)===String(event[t].id)))
+  .sort((x,y)=>Date.parse(y.checkedAt)-Date.parse(x.checkedAt))[0];
+ return data?openingUpdates(event,data.updates??[],data.lineupWatch,iso(Date.now())):[];
+}
+const fetchShort=(url,opts)=>fetch(url,{...opts,signal:AbortSignal.timeout(4500)});
+async function updateLeague(s,old,bucket,refresh,preview,renderPage){
+ const now=Date.now(),games=old?.games??[],comp=compFor(s);
+ const profile=preview??await dailyProfile(s,now);
+ const fixtures=profile.fixtures.filter(f=>Date.parse(f.start)>now&&Date.parse(f.start)<windowEnd(now));
+ let board,issue=null;
+ if(fixtures.length&&!preview){
+  if(s.path){
+   try{
+    const page=await discoverCompetition({...comp,fixtures:[]},{fetcher:fetchShort,maxPages:3,renderPage});
+    issue=page.error;
+    if(page.status==='verified')board=enrichCompetition(page,{profiles:{[s.id]:profile}});
+   }catch(e){issue=e.message.slice(0,110)}
+  }else issue='No verified Philippine competition link';
+  if(openingExpansion[s.id]||minuteLeague(eventFor(s,fixtures[0]),s.id)){
+   try{addClocks(s.id,await refresh(s.id,bucket))}catch{}
+  }
+ }
+ const checkedAt=iso(Date.now());
+ for(const g of games){
+  if(Date.parse(g.start)>now&&!fixtures.some(f=>fixture(s,f).id===g.id)){
+   g.missing=true;
+   if(profile.input?.some(f=>String(f.id)===g.provider&&Date.parse(f.start)!==Date.parse(g.start)))g.result={at:checkedAt,status:'Postponed',source:g.source};
+  }
+ }
+ let budget=5;
+ for(const g of games.filter(g=>Date.parse(g.start)+100*minute<=now&&(!g.result||g.result.status==='Final'&&!g.result.clock&&Date.parse(g.start)>now-2*day||g.result.status==='Settlement unverified'&&Date.parse(g.start)>now-7*day)).sort((a,b)=>(a.attempt??'').localeCompare(b.attempt??''))){
+  if(!budget--)break;
+  g.attempt=checkedAt;
+  g.result=await resolveGame(g,profile,now)??g.result??{status:'Settlement unverified',at:checkedAt};
+ }
+ for(const f of fixtures){
+  const base=fixture(s,f),g=games.find(g=>g.id===base.id)??base;
+  const found=board?.fixtures.filter(x=>String(x.providerId)===String(f.id)&&Date.parse(x.start)===Date.parse(f.start))??[];
+  const evidence=found.length===1?await pricesFor(found[0],fetchShort,renderPage):{};
+  const inputs=await news(s,f,bucket);
+  const at=preview?profile.checkedAt:iso(Date.now());
+  const v=snapshot(s,f,profile,inputs,at,evidence);
+  if(!v)continue;
+  if(latest(g)?.confirmed&&!v.confirmed){v.confirmed=true;v.early=latest(g).early;v.xi=latest(g).xi}
+  g.missing=false;g.checked=at;g.issue=issue;
+  record(g,v);
+  if(base===g&&g.history.length)games.push(g);
+ }
+ return {code:s.id,games,issue,checked:preview?profile.checkedAt:checkedAt};
+}
+const memory=new Map();
+export const localLedger={async get(k){const v=memory.get(k);return v&&{etag:v,async json(){return JSON.parse(v)}}},async put(k,v){memory.set(k,v);return true}};
+const all=async bucket=>Promise.all(chunks.map((_,i)=>get(bucket,storeKey(i))));
+async function refreshChunk(bucket,i,refresh,force=false,renderPage){
+ const id=storeKey(i),stored=await bucket.get(id),old=await stored?.json();
+ if(!force&&Date.now()-Date.parse(old?.at)<25*minute)return old;
+ const preview=bucket===localLedger?(await import('../data/competition-models.json',{with:{type:'json'}})).default.profiles:null;
+ const groups=[];
+ for(const s of chunks[i]){
+  const previous=old?.groups.find(g=>g.code===s.id);
+  try{groups.push(await updateLeague(s,previous,bucket,refresh,preview?.[s.id],renderPage))}
+  catch{groups.push({...previous,code:s.id,games:previous?.games??[],failed:true})}
+ }
+ for(const group of groups){
+  group.games=group.games.map(g=>observationHistory(g));
+  const finished=group.games.filter(g=>!g.pricesFrozen&&Date.parse(g.start)<=Date.now());
+  if(finished.length){const merged=await enrichChecks(finished,bucket);for(const g of merged)Object.assign(group.games.find(x=>x.id===g.id),g,{pricesFrozen:true})}
+ }
+ const data={groups,at:iso(Date.now())};
+ if(!await put(bucket,id,data,stored))return get(bucket,id);
+ return data;
+}
+const contents=docs=>docs.flatMap(d=>d?.groups??[]);
+async function publish(bucket,docs){
+ const k=prefix+'ranking',obj=await bucket.get(k),log=await obj?.json()??{};
+ const now=Date.now(),at=iso(now);let changed=false;
+ const games=contents(docs).flatMap(d=>d.games);
+ const byId=new Map();
+ for(const r of ranks(games,now)){
+  if(!byId.has(r.g.id))byId.set(r.g.id,{});
+  byId.get(r.g.id)[key(r.m)]=r.rank;
+ }
+ for(const [id,rs] of byId){
+  const series=log[id]??=[];
+  if(JSON.stringify(series.at(-1)?.positions)!==JSON.stringify(rs)){series.push({at,positions:rs});changed=true}
+ }
+ if(changed)await put(bucket,k,log,obj);
+ return log;
+}
+// Apply a new match-specific lineup without refreshing the entire league.
+export async function applyLineup(data,bucket){
+ const {event}=data,code=event.providerFeed?.replace(/^soccer\//,'')??(event.league==='EPL'?'eng.1':null);
+ const i=chunks.findIndex(a=>a.some(s=>s.id===code));
+ if(i<0||Date.parse(event.start)<=Date.now()||Date.parse(event.start)-Date.now()>100*minute)return;
+ const at=iso(Date.now()),inputs=openingUpdates(event,data.updates??[],data.lineupWatch,at);
+ if(!inputs.some(x=>x.type==='lineup'&&x.confirmed))return;
+ const id=storeKey(i),obj=await bucket.get(id),doc=await obj?.json();
+ const group=doc?.groups.find(g=>g.code===code),g=group?.games.find(g=>g.provider===String(event.providerId)&&Date.parse(g.start)===Date.parse(event.start)&&g.teams[0]===String(event.home.id)&&g.teams[1]===String(event.away.id));
+ if(!g||g.result)return;
+ const prev=latest(g);
+ if(prev.confirmed&&!['home','away'].every(side=>inputs.some(x=>x.side===side&&x.type==='lineup'&&x.confirmed)))return;
+ const s=chunks[i].find(s=>s.id===code);
+ const f={...event,id:g.provider,projection:{...prev}};
+ addClocks(code,await get(bucket,'opening-goals/v1/'+code));
+ const next=snapshot(s,f,{historyCount:prev.n,halfShare:prev.halfShare,halfN:prev.halfN},inputs,at,{board:prev.board,detail:prev.detail,quotes:prev.quotes});
+ if(!next)return;
+ next.baseline=prev.baseline;
+ const count=g.history.length;
+ record(g,next);
+ if(g.history.length!==count&&Date.now()<Date.parse(g.start))await put(bucket,id,doc,obj);
+}
+export async function pickJob(state,bucket,refresh,renderPage){
+ const id=prefix+'cursor',stored=await bucket.get(id),old=await stored?.json();
+ let i=old?.next??0;
+ if(i===chunks.length&&old.completed===state.completedAt)return state;
+ if(i===chunks.length)i=0;
+ await refreshChunk(bucket,i,refresh,true,renderPage);
+ const next=i+1;
+ if(next===chunks.length)await publish(bucket,await all(bucket));
+ await put(bucket,id,{next,completed:state.completedAt},stored);
+ return {...state,pickGroups:next,more:next<chunks.length};
+}
+export async function ledgerResponse(request,env,refresh,renderPage){
+ const bucket=env.BUCKET??localLedger;
+ const url=new URL(request.url);
+ if(url.pathname==='/api/top-prices')return topResponse(request,bucket,contents(await all(bucket)).flatMap(d=>d.games));
+ if(request.method==='POST'){
+  const i=Number(url.searchParams.get('batch'));
+  if(request.headers.get('X-Formline-Job')!=='dashboard'||!Number.isInteger(i)||!chunks[i])return new Response('Invalid batch',{status:400});
+  await refreshChunk(bucket,i,refresh,false,renderPage);
+  return json({ok:true});
+ }
+ if(request.method!=='GET')return new Response('Method unavailable',{status:405});
+ const docs=await all(bucket);
+ const due=docs.flatMap((d,i)=>!d||Date.now()-Date.parse(d.at)>=25*minute?[i]:[]);
+ const groups=contents(docs);
+ const log=due.length?await get(bucket,prefix+'ranking')??{}:await publish(bucket,docs);
+ const games=groups.flatMap(d=>d.games).map(g=>({...observationHistory(g),ranks:(log[g.id]??[]).map(r=>({...r.positions,at:r.at}))}));
+ return json({games:await enrichChecks(games,bucket),due,preview:bucket===localLedger,checks:groups.map(({games,...meta})=>meta),total:leagues.length});
+}

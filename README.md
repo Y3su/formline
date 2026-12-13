@@ -1,0 +1,127 @@
+<p align="center">
+  <img src="docs/assets/formline.svg" alt="Formline — probabilities, context, evidence" width="900">
+</p>
+
+<p align="center">
+  <a href="https://github.com/Y3su/formline/actions/workflows/ci.yml"><img src="https://github.com/Y3su/formline/actions/workflows/ci.yml/badge.svg" alt="Tests and build"></a>
+  <img src="https://img.shields.io/badge/Node.js-22%2B-417D56?logo=nodedotjs&logoColor=white" alt="Node.js 22 or newer">
+  <img src="https://img.shields.io/badge/JavaScript-ES_modules-C5E86C?logo=javascript&logoColor=163A2B" alt="JavaScript ES modules">
+  <img src="https://img.shields.io/badge/status-active_development-163A2B" alt="Active development">
+</p>
+
+# Formline
+
+**Find the matchup. Understand the forecast. Compare the price.**
+
+Formline is a mobile-friendly sports analytics application for basketball, tennis singles, American football, and soccer. It combines sport-specific forecasts, player availability, source timestamps, and fair decimal odds in one dashboard.
+
+The project started with a practical question for Philippine sports fans. When you recognize a game on a sportsbook, how quickly can you find the same fixture, understand the model's expectation, and check whether the available price belongs to the same market?
+
+[Explore the application](https://formline-match-lab.yukiiithegreat.chatgpt.site/#home) · [Architecture](docs/ARCHITECTURE.md) · [Model evaluation](docs/METHODOLOGY.md) · [Roadmap](docs/ROADMAP.md)
+
+> The hosted instance currently requires its owner's sign-in. Anyone can run the included application and historical replays locally. Live coverage depends on the competition, source access, and available evidence.
+
+## What you can explore
+
+- **Competition discovery** across four sports, with sport, country or tour, competition filters, participant search, aliases, and favorites.
+- **Matchup analysis** with favored outcomes, projected scores, available player inputs, and timestamped forecast revisions.
+- **Fair odds comparison** with source-specific prices and explicit handling of unavailable, suspended, or stale observations.
+- **Soccer research** covering home/draw/away, goals, both teams to score, early scoring history, standings, and five-minute goal experiments.
+- **Lineup monitoring** with confirmed and uncertain player evidence where supported, plus plays-versus-sits scenarios.
+- **Replay and accuracy views** for dated forecasts, outcomes, calibration, Brier scores, and projection errors.
+- **Background refresh scripts** that can collect data and update a configured private deployment without recurring AI calls.
+
+A listed fixture, an eligible forecast, and a verified Philippine price are separate coverage states. A fixture remains useful when one of the other two is unavailable.
+
+## Interface preview
+
+![Formline desktop dashboard](docs/assets/dashboard-desktop.png)
+
+<details>
+<summary>View the phone layout</summary>
+
+<img src="docs/assets/dashboard-mobile.png" alt="Formline phone dashboard with Top 10 early-goal forecasts" width="390">
+
+</details>
+
+Captured during development on 13 December 2026. Fixtures, prices and probabilities in these images are dated examples.
+
+## Start locally
+
+Use Node.js 22 or newer.
+
+```sh
+git clone https://github.com/Y3su/formline.git
+cd formline
+node server.mjs
+```
+
+Open **http://127.0.0.1:4173**. Included snapshots and replay data work without API keys or a database installation. Network-backed views check supported sources when available.
+
+For dependency installation and the Worker build, use pnpm 10.
+
+```sh
+npm install --global pnpm@10.28.0
+pnpm install --frozen-lockfile
+node scripts/build-worker.mjs
+```
+
+The build creates a Cloudflare Worker bundle at `dist/server/index.js`. Hosting credentials and deployment identifiers are deliberately excluded from this repository. See [deployment notes](docs/ARCHITECTURE.md#deployment).
+
+## Run the checks and replays
+
+```sh
+node --test
+node scripts/demo.mjs
+node scripts/backtest.mjs
+```
+
+The main backtest writes `output/backtest.json` and `output/predictions.jsonl`. For soccer research, these additional commands regenerate versioned reports in `dist/data/`, so review their diffs.
+
+```sh
+node scripts/backtest-picks.mjs
+node scripts/early-benchmark.mjs
+```
+
+Tests cover forecasting behavior, fixture matching, source failures, lineup handling, market rules, and refresh readback. CI runs the test suite and Worker build on Node.js 22 and 24.
+
+## Four sports, different rules
+
+| Sport | Supported forecast families | Important context |
+| --- | --- | --- |
+| Basketball | Winner, score, spread, total, supported player projections | Minutes, availability, pace, rest, game length, overtime |
+| Tennis singles | Winner, set score, total games | Surface, format, opponent strength, available serve/return and workload inputs |
+| American football | Winner, spread, total, supported player yards | Quarterback status, player usage, rest, venue, available weather |
+| Soccer | Home/draw/away, scorelines, goals, BTTS, supported early-goal estimates | Team strength, home/away form, player reports, lineups, regulation and qualification rules |
+
+Coverage varies by league and market. Expanded competitions may use simpler team models and have fewer verified player inputs. The application reports the supported projections and available evaluation sample.
+
+## Evidence before confidence
+
+A forecast carries its input evidence and observation time. A failed refresh preserves the last successful data. Historical snapshots are identified as historical, and the interface uses Philippine time.
+
+Five-minute soccer estimates use the Formline cutoff **0 ≤ elapsed seconds < 300**. Team scoring and conceding history, competition baselines, and lineup experiments are evaluated separately. A high predicted probability alone does not demonstrate useful discrimination or profitable betting.
+
+The exact Philippine bookmaker contract for the five-minute market remains unverified. Those quotes remain observations and are excluded from bookmaker settlement, expected-value, and ROI claims for that contract. Read the [methodology and limitations](docs/METHODOLOGY.md).
+
+## Project layout
+
+```text
+dist/
+  core/       Sport models, probability and market calculations
+  catalog/    Competition discovery, matching and league profiles
+  live/       Provider adapters, source evidence and update services
+  data/       Dated snapshots, replay inputs and evaluation reports
+  *.mjs       Browser application and views
+scripts/      Imports, collectors, backtests and Worker build
+tests/        Node.js regression tests
+docs/         Architecture, methodology, roadmap and reference
+server.mjs    Local HTTP server
+worker.mjs    Cloudflare Worker entry point
+```
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for setup and useful issue reports. Improvements to source coverage, fixture identity, and chronological evaluation are welcome.
+
+This is an independent project under active development. It has no affiliation with 1xBet or the sports-data sources it references. Third-party data retains its source attribution and applicable terms. No open-source license has been granted for the project code at this stage.

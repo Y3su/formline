@@ -1,0 +1,35 @@
+{
+  "name": "formline",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node server.mjs",
+    "backtest:picks": "node scripts/backtest-picks.mjs",
+    "backtest:early": "node scripts/early-benchmark.mjs",
+    "backtest": "node scripts/backtest.mjs",
+    "test": "node --test",
+    "rebuild": "node scripts/build-replay.mjs",
+    "build": "node scripts/build-worker.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
+  },
+  "dependencies": {
+    "unpdf": "^2.2.3"
+  },
+  "description": "Multi-sport forecasting dashboard with fair odds, lineup analysis and reproducible backtests.",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Y3su/formline.git"
+  },
+  "homepage": "https://github.com/Y3su/formline#readme",
+  "bugs": {
+    "url": "https://github.com/Y3su/formline/issues"
+  },
+  "license": "UNLICENSED",
+  "packageManager": "pnpm@10.28.0"
+}

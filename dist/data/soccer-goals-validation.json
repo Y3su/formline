@@ -1,0 +1,518 @@
+{
+  "protocol": {
+    "fitFrom": "2022-07-01",
+    "testFrom": "2024-07-01",
+    "testUntil": "2026-07-01",
+    "effectiveFrom": "2026-08-01",
+    "cutoffMinutes": 60,
+    "resultDelayHours": 9,
+    "minMatches": 300,
+    "trials": 5000,
+    "confidence": 0.95,
+    "margins": {
+      "exactLogLoss": 0.025,
+      "totalMAE": 0.035,
+      "overBrier": 0.0075
+    }
+  },
+  "leagues": [
+    {
+      "id": "EPL",
+      "label": "Premier League",
+      "n": 760,
+      "trainN": 760,
+      "from": "2024-08-16",
+      "to": "2026-05-24",
+      "sources": [
+        {
+          "season": "2122",
+          "url": "https://www.football-data.co.uk/mmz4281/2122/E0.csv",
+          "n": 380,
+          "sha256": "658b09d9e1630811c13971f7cddf75dc28f01bd038fa45e4aaab42a8d6b877d6"
+        },
+        {
+          "season": "2223",
+          "url": "https://www.football-data.co.uk/mmz4281/2223/E0.csv",
+          "n": 380,
+          "sha256": "8442792d3b614c94ea3cf381bd2736805889cc1713169035368fff19c3d02380"
+        },
+        {
+          "season": "2324",
+          "url": "https://www.football-data.co.uk/mmz4281/2324/E0.csv",
+          "n": 380,
+          "sha256": "b2e057b0ed959f198b0f63d2391c01239f3608e6de5db68edab3f88e04d07ff3"
+        },
+        {
+          "season": "2425",
+          "url": "https://www.football-data.co.uk/mmz4281/2425/E0.csv",
+          "n": 380,
+          "sha256": "a0fb4e281b6f0e0fce66ac4c6bca53e54686d2db6054b5eb49b90decf161c12f"
+        },
+        {
+          "season": "2526",
+          "url": "https://www.football-data.co.uk/mmz4281/2526/E0.csv",
+          "n": 380,
+          "sha256": "25b1ecbf34c961fbe9a3a3b3bf906a6c7cf76121d4605ed11a1106cc4d15de7f"
+        }
+      ],
+      "metrics": {
+        "current": {
+          "exactLogLoss": 2.987066,
+          "totalMAE": 1.293704,
+          "overBrier": 0.253071,
+          "totalBias": 0.050448,
+          "calibration": {
+            "oneOne": [
+              {
+                "from": 0,
+                "to": 0.1,
+                "n": 148,
+                "forecast": 0.092478,
+                "observed": 0.162162
+              },
+              {
+                "from": 0.1,
+                "to": 0.2,
+                "n": 612,
+                "forecast": 0.115333,
+                "observed": 0.111111
+              }
+            ],
+            "over": [
+              {
+                "from": 0.3,
+                "to": 0.4,
+                "n": 18,
+                "forecast": 0.384894,
+                "observed": 0.388889
+              },
+              {
+                "from": 0.4,
+                "to": 0.5,
+                "n": 169,
+                "forecast": 0.466559,
+                "observed": 0.60355
+              },
+              {
+                "from": 0.5,
+                "to": 0.6,
+                "n": 385,
+                "forecast": 0.547965,
+                "observed": 0.558442
+              },
+              {
+                "from": 0.6,
+                "to": 0.7,
+                "n": 179,
+                "forecast": 0.636314,
+                "observed": 0.52514
+              },
+              {
+                "from": 0.7,
+                "to": 0.8,
+                "n": 9,
+                "forecast": 0.724247,
+                "observed": 0.666667
+              }
+            ]
+          }
+        },
+        "baseline": {
+          "exactLogLoss": 3.014694,
+          "totalMAE": 1.273235,
+          "overBrier": 0.247833,
+          "totalBias": 0.159086,
+          "calibration": {
+            "oneOne": [
+              {
+                "from": 0,
+                "to": 0.1,
+                "n": 1,
+                "forecast": 0.09979,
+                "observed": 0
+              },
+              {
+                "from": 0.1,
+                "to": 0.2,
+                "n": 759,
+                "forecast": 0.111159,
+                "observed": 0.121212
+              }
+            ],
+            "over": [
+              {
+                "from": 0.5,
+                "to": 0.6,
+                "n": 480,
+                "forecast": 0.547095,
+                "observed": 0.541667
+              },
+              {
+                "from": 0.6,
+                "to": 0.7,
+                "n": 280,
+                "forecast": 0.624851,
+                "observed": 0.585714
+              }
+            ]
+          }
+        },
+        "candidate": {
+          "exactLogLoss": 2.989316,
+          "totalMAE": 1.301314,
+          "overBrier": 0.253064,
+          "totalBias": 0.125379,
+          "calibration": {
+            "oneOne": [
+              {
+                "from": 0,
+                "to": 0.1,
+                "n": 209,
+                "forecast": 0.091438,
+                "observed": 0.138756
+              },
+              {
+                "from": 0.1,
+                "to": 0.2,
+                "n": 551,
+                "forecast": 0.113386,
+                "observed": 0.114338
+              }
+            ],
+            "over": [
+              {
+                "from": 0.3,
+                "to": 0.4,
+                "n": 6,
+                "forecast": 0.382023,
+                "observed": 0.333333
+              },
+              {
+                "from": 0.4,
+                "to": 0.5,
+                "n": 116,
+                "forecast": 0.460694,
+                "observed": 0.577586
+              },
+              {
+                "from": 0.5,
+                "to": 0.6,
+                "n": 394,
+                "forecast": 0.549667,
+                "observed": 0.558376
+              },
+              {
+                "from": 0.6,
+                "to": 0.7,
+                "n": 224,
+                "forecast": 0.639405,
+                "observed": 0.553571
+              },
+              {
+                "from": 0.7,
+                "to": 0.8,
+                "n": 20,
+                "forecast": 0.723246,
+                "observed": 0.55
+              }
+            ]
+          }
+        }
+      },
+      "comparison": {
+        "current": {
+          "exactLogLoss": {
+            "delta": 0.00225,
+            "low": -0.00080626,
+            "high": 0.005496336
+          },
+          "totalMAE": {
+            "delta": 0.00761,
+            "low": 0.00216777,
+            "high": 0.013342692
+          },
+          "overBrier": {
+            "delta": -0.000007,
+            "low": -0.001164926,
+            "high": 0.001172453
+          }
+        },
+        "baseline": {
+          "exactLogLoss": {
+            "delta": -0.025378,
+            "low": -0.047883959,
+            "high": -0.002843568
+          },
+          "totalMAE": {
+            "delta": 0.028079,
+            "low": 0.007630844,
+            "high": 0.048129002
+          },
+          "overBrier": {
+            "delta": 0.005231,
+            "low": 0.000551156,
+            "high": 0.009901458
+          }
+        }
+      },
+      "calibration": {
+        "scale": {
+          "home": 1.022895,
+          "away": 1.029674
+        },
+        "effectiveFrom": "2026-08-01",
+        "rho": 0.01
+      },
+      "qualifies": false
+    },
+    {
+      "id": "ph-soccer-3007689",
+      "label": "Primeira Liga",
+      "n": 612,
+      "trainN": 612,
+      "from": "2024-08-09",
+      "to": "2026-05-16",
+      "sources": [
+        {
+          "season": "2122",
+          "url": "https://www.football-data.co.uk/mmz4281/2122/P1.csv",
+          "n": 306,
+          "sha256": "c4477c4f40da93fbba978fa52b76dc962df3a998a464f9c5ae5462d1b36e3a63"
+        },
+        {
+          "season": "2223",
+          "url": "https://www.football-data.co.uk/mmz4281/2223/P1.csv",
+          "n": 306,
+          "sha256": "acb35c152f1198de9d02cdea622bc815e1438bae00d1822e0fe48a787405a84a"
+        },
+        {
+          "season": "2324",
+          "url": "https://www.football-data.co.uk/mmz4281/2324/P1.csv",
+          "n": 306,
+          "sha256": "681e132bee3948b432436e907a935ea8fc4a8ccace86dad67d61be0159035758"
+        },
+        {
+          "season": "2425",
+          "url": "https://www.football-data.co.uk/mmz4281/2425/P1.csv",
+          "n": 306,
+          "sha256": "d544fc307b08b7a7b30e21a73b7bb026341dffbe3c2e48fa6d6a1ccfdebc01d0"
+        },
+        {
+          "season": "2526",
+          "url": "https://www.football-data.co.uk/mmz4281/2526/P1.csv",
+          "n": 306,
+          "sha256": "ebff4b8123fbdcf21d9cd499eddf370734b583ce3d0b46829858c46936e04100"
+        }
+      ],
+      "metrics": {
+        "current": {
+          "exactLogLoss": 2.87203,
+          "totalMAE": 1.246073,
+          "overBrier": 0.249324,
+          "totalBias": 0.143315,
+          "calibration": {
+            "oneOne": [
+              {
+                "from": 0,
+                "to": 0.1,
+                "n": 76,
+                "forecast": 0.089274,
+                "observed": 0.052632
+              },
+              {
+                "from": 0.1,
+                "to": 0.2,
+                "n": 536,
+                "forecast": 0.117506,
+                "observed": 0.119403
+              }
+            ],
+            "over": [
+              {
+                "from": 0.3,
+                "to": 0.4,
+                "n": 31,
+                "forecast": 0.374497,
+                "observed": 0.516129
+              },
+              {
+                "from": 0.4,
+                "to": 0.5,
+                "n": 205,
+                "forecast": 0.456858,
+                "observed": 0.468293
+              },
+              {
+                "from": 0.5,
+                "to": 0.6,
+                "n": 287,
+                "forecast": 0.544516,
+                "observed": 0.508711
+              },
+              {
+                "from": 0.6,
+                "to": 0.7,
+                "n": 87,
+                "forecast": 0.634738,
+                "observed": 0.643678
+              },
+              {
+                "from": 0.7,
+                "to": 0.8,
+                "n": 2,
+                "forecast": 0.725547,
+                "observed": 0.5
+              }
+            ]
+          }
+        },
+        "baseline": {
+          "exactLogLoss": 2.966141,
+          "totalMAE": 1.255086,
+          "overBrier": 0.251602,
+          "totalBias": 0.041134,
+          "calibration": {
+            "oneOne": [
+              {
+                "from": 0.1,
+                "to": 0.2,
+                "n": 612,
+                "forecast": 0.122326,
+                "observed": 0.111111
+              }
+            ],
+            "over": [
+              {
+                "from": 0.4,
+                "to": 0.5,
+                "n": 304,
+                "forecast": 0.483566,
+                "observed": 0.539474
+              },
+              {
+                "from": 0.5,
+                "to": 0.6,
+                "n": 308,
+                "forecast": 0.51243,
+                "observed": 0.49026
+              }
+            ]
+          }
+        },
+        "candidate": {
+          "exactLogLoss": 2.870276,
+          "totalMAE": 1.237884,
+          "overBrier": 0.249674,
+          "totalBias": 0.033739,
+          "calibration": {
+            "oneOne": [
+              {
+                "from": 0,
+                "to": 0.1,
+                "n": 193,
+                "forecast": 0.091054,
+                "observed": 0.124352
+              },
+              {
+                "from": 0.1,
+                "to": 0.2,
+                "n": 419,
+                "forecast": 0.108897,
+                "observed": 0.105012
+              }
+            ],
+            "over": [
+              {
+                "from": 0.2,
+                "to": 0.3,
+                "n": 1,
+                "forecast": 0.28016,
+                "observed": 0
+              },
+              {
+                "from": 0.3,
+                "to": 0.4,
+                "n": 63,
+                "forecast": 0.372777,
+                "observed": 0.460317
+              },
+              {
+                "from": 0.4,
+                "to": 0.5,
+                "n": 268,
+                "forecast": 0.456317,
+                "observed": 0.496269
+              },
+              {
+                "from": 0.5,
+                "to": 0.6,
+                "n": 233,
+                "forecast": 0.542446,
+                "observed": 0.519313
+              },
+              {
+                "from": 0.6,
+                "to": 0.7,
+                "n": 46,
+                "forecast": 0.629859,
+                "observed": 0.673913
+              },
+              {
+                "from": 0.7,
+                "to": 0.8,
+                "n": 1,
+                "forecast": 0.724688,
+                "observed": 1
+              }
+            ]
+          }
+        }
+      },
+      "comparison": {
+        "current": {
+          "exactLogLoss": {
+            "delta": -0.001754,
+            "low": -0.010469528,
+            "high": 0.006996204
+          },
+          "totalMAE": {
+            "delta": -0.008188,
+            "low": -0.016222054,
+            "high": 0.000198189
+          },
+          "overBrier": {
+            "delta": 0.00035,
+            "low": -0.001609114,
+            "high": 0.002343564
+          }
+        },
+        "baseline": {
+          "exactLogLoss": {
+            "delta": -0.095865,
+            "low": -0.133034367,
+            "high": -0.061147407
+          },
+          "totalMAE": {
+            "delta": -0.017201,
+            "low": -0.041007733,
+            "high": 0.007686556
+          },
+          "overBrier": {
+            "delta": -0.001929,
+            "low": -0.007872903,
+            "high": 0.004155729
+          }
+        }
+      },
+      "calibration": {
+        "scale": {
+          "home": 0.955756,
+          "away": 0.966431
+        },
+        "effectiveFrom": "2026-08-01",
+        "rho": 0.12
+      },
+      "qualifies": false
+    }
+  ]
+}

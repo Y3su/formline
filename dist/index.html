@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Pregame forecasts, matchup data, fair odds and walk-forward results across four sports.">
+    <meta name="theme-color" content="#10251d">
+    <title>Formline | Daily picks</title>
+    <link rel="stylesheet" href="./styles.css">
+    <link rel="stylesheet" href="./picks.css">
+  </head>
+  <body>
+    <a class="skip" href="#content">Skip to content</a>
+    <div class="shell">
+      <aside class="sidebar" aria-label="Workspace">
+        <a class="brand" href="./#home" aria-label="Formline home">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span>formline<span class="brand-dot">.</span></span>
+        </a>
+        <nav class="side-nav" aria-label="Main navigation">
+          <a href="#home" data-page="home">Home</a>
+          <a href="#competitions" data-page="competitions">Competitions</a>
+          <a href="#forecasts" data-page="forecasts">Forecasts</a>
+          <a href="#picks" data-page="picks">My picks</a>
+          <a href="#results" data-page="results">Results</a>
+          <a href="#accuracy" data-page="accuracy">Accuracy</a>
+          <a href="#data" data-page="data">Data &amp; feeds</a>
+        </nav>
+        <div class="top-actions">
+          <span class="timezone" title="Philippine time (UTC+8)">PHT</span>
+          <button class="button import-action" type="button" data-action="import" disabled>Import data</button>
+        </div>
+      </aside>
+      <div class="main-shell">
+        <div hidden><span id="breadcrumb">Forecasts</span><span id="rail-mode">Upcoming fixtures</span><span id="rail-caption">Today and the next seven days in Philippine time</span></div>
+        <main id="content" tabindex="-1" aria-busy="true">
+          <div class="page-head"><h1>Formline</h1><p>Loading forecasts…</p></div>
+          <noscript><p>Enable JavaScript to browse Formline’s fixtures and forecasts.</p></noscript>
+        </main>
+      </div>
+    </div>
+    <dialog id="catalog-match" aria-labelledby="cat-match-title">
+      <div class="match-dialog-head">
+        <button class="button" type="button" data-cback autofocus>Back to fixtures</button>
+      </div>
+      <div id="catalog-pregame-announcement" class="sr-only" role="status"></div>
+      <div id="catalog-match-content" class="match-scroll"></div>
+    </dialog>
+    <dialog id="dialog" aria-labelledby="dialog-title"></dialog>
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <div id="pregame-announcement" class="sr-only" role="status"></div>
+    <script type="module" src="./app.mjs"></script>
+  </body>
+</html>

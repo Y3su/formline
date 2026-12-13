@@ -1,0 +1,678 @@
+{
+  "version": 1,
+  "checkedAt": "2026-12-07T18:05:39.192Z",
+  "cases": [
+    {
+      "id": "arsenal-bournemouth-20260103",
+      "league": "EPL",
+      "event": {
+        "id": "EPL-club-replay-740788",
+        "providerId": "740788",
+        "league": "EPL",
+        "sport": "soccer",
+        "start": "2026-01-03T17:30:00.000Z",
+        "home": {
+          "id": "349",
+          "name": "AFC Bournemouth",
+          "abbr": "BOU"
+        },
+        "away": {
+          "id": "359",
+          "name": "Arsenal",
+          "abbr": "ARS"
+        },
+        "source": {
+          "name": "ESPN match summary",
+          "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/summary?event=740788"
+        },
+        "neutral": false,
+        "result": {
+          "home": 2,
+          "away": 3,
+          "availableAt": "2026-01-04T02:30:00.000Z",
+          "source": {
+            "name": "ESPN match summary",
+            "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/summary?event=740788"
+          }
+        }
+      },
+      "report": {
+        "url": "https://www.arsenal.com/news/artetas-update-on-rice-calafiori-and-mosquera-aufto7k1fcB5",
+        "publishedAt": "2026-01-02T10:40:00.000Z",
+        "clubName": "Arsenal",
+        "title": "Arteta's update on Rice, Calafiori and Mosquera",
+        "publicationEvidence": "Article JSON-LD datePublished",
+        "verifiedAt": "2026-12-07T18:05:39.192Z",
+        "player": "Riccardo Calafiori",
+        "role": "DEF",
+        "status": "out",
+        "confirmed": true,
+        "statement": "Riccardo Calafiori is unavailable for the Bournemouth match.",
+        "side": "away",
+        "statementKind": "paraphrase"
+      },
+      "reports": [
+        {
+          "player": "Riccardo Calafiori",
+          "role": "DEF",
+          "status": "out",
+          "confirmed": true,
+          "statement": "Riccardo Calafiori is unavailable for the Bournemouth match.",
+          "id": "EPL-club-replay-740788:club:0",
+          "eventId": "EPL-club-replay-740788",
+          "type": "availability",
+          "side": "away",
+          "at": "2026-01-02T10:40:00.000Z",
+          "sourceUpdatedAt": "2026-01-02T10:40:00.000Z",
+          "observedAt": "2026-01-02T10:40:00.000Z",
+          "authority": "team",
+          "gameSpecific": true,
+          "source": {
+            "name": "Arsenal official website",
+            "url": "https://www.arsenal.com/news/artetas-update-on-rice-calafiori-and-mosquera-aufto7k1fcB5"
+          },
+          "note": "Club confirmed for this match",
+          "timestampKind": "reconstructed publication cutoff",
+          "statementKind": "paraphrase"
+        },
+        {
+          "player": "Cristhian Mosquera",
+          "role": "DEF",
+          "status": "out",
+          "confirmed": true,
+          "statement": "Cristhian Mosquera is unavailable for the Bournemouth match.",
+          "id": "EPL-club-replay-740788:club:1",
+          "eventId": "EPL-club-replay-740788",
+          "type": "availability",
+          "side": "away",
+          "at": "2026-01-02T10:40:00.000Z",
+          "sourceUpdatedAt": "2026-01-02T10:40:00.000Z",
+          "observedAt": "2026-01-02T10:40:00.000Z",
+          "authority": "team",
+          "gameSpecific": true,
+          "source": {
+            "name": "Arsenal official website",
+            "url": "https://www.arsenal.com/news/artetas-update-on-rice-calafiori-and-mosquera-aufto7k1fcB5"
+          },
+          "note": "Club confirmed for this match",
+          "timestampKind": "reconstructed publication cutoff",
+          "statementKind": "paraphrase"
+        },
+        {
+          "player": "Declan Rice",
+          "role": "MID",
+          "status": "questionable",
+          "confirmed": false,
+          "statement": "Declan Rice awaits a training assessment before a decision for Bournemouth.",
+          "id": "EPL-club-replay-740788:club:2",
+          "eventId": "EPL-club-replay-740788",
+          "type": "availability",
+          "side": "away",
+          "at": "2026-01-02T10:40:00.000Z",
+          "sourceUpdatedAt": "2026-01-02T10:40:00.000Z",
+          "observedAt": "2026-01-02T10:40:00.000Z",
+          "authority": "team",
+          "gameSpecific": true,
+          "source": {
+            "name": "Arsenal official website",
+            "url": "https://www.arsenal.com/news/artetas-update-on-rice-calafiori-and-mosquera-aufto7k1fcB5"
+          },
+          "note": "Club awaiting fitness assessment",
+          "timestampKind": "reconstructed publication cutoff",
+          "statementKind": "paraphrase"
+        }
+      ],
+      "history": [
+        {
+          "id": "EPL-club-replay-history-740743",
+          "league": "EPL",
+          "sport": "soccer",
+          "start": "2025-12-06T15:00:00.000Z",
+          "home": {
+            "id": "349",
+            "name": "AFC Bournemouth",
+            "abbr": "BOU"
+          },
+          "away": {
+            "id": "363",
+            "name": "Chelsea",
+            "abbr": "CHE"
+          },
+          "source": {
+            "name": "ESPN earlier result",
+            "url": "https://www.espn.com/soccer/match/_/gameId/740743/chelsea-afc-bournemouth"
+          },
+          "result": {
+            "home": 0,
+            "away": 0,
+            "availableAt": "2025-12-07T00:00:00.000Z",
+            "source": {
+              "name": "ESPN earlier result",
+              "url": "https://www.espn.com/soccer/match/_/gameId/740743/chelsea-afc-bournemouth"
+            }
+          }
+        },
+        {
+          "id": "EPL-club-replay-history-740751",
+          "league": "EPL",
+          "sport": "soccer",
+          "start": "2025-12-15T20:00:00.000Z",
+          "home": {
+            "id": "360",
+            "name": "Manchester United",
+            "abbr": "MAN"
+          },
+          "away": {
+            "id": "349",
+            "name": "AFC Bournemouth",
+            "abbr": "BOU"
+          },
+          "source": {
+            "name": "ESPN earlier result",
+            "url": "https://www.espn.com/soccer/match/_/gameId/740751/afc-bournemouth-manchester-united"
+          },
+          "result": {
+            "home": 4,
+            "away": 4,
+            "availableAt": "2025-12-16T05:00:00.000Z",
+            "source": {
+              "name": "ESPN earlier result",
+              "url": "https://www.espn.com/soccer/match/_/gameId/740751/afc-bournemouth-manchester-united"
+            }
+          }
+        },
+        {
+          "id": "EPL-club-replay-history-740764",
+          "league": "EPL",
+          "sport": "soccer",
+          "start": "2025-12-20T15:00:00.000Z",
+          "home": {
+            "id": "349",
+            "name": "AFC Bournemouth",
+            "abbr": "BOU"
+          },
+          "away": {
+            "id": "379",
+            "name": "Burnley",
+            "abbr": "BUR"
+          },
+          "source": {
+            "name": "ESPN earlier result",
+            "url": "https://www.espn.com/soccer/match/_/gameId/740764/burnley-afc-bournemouth"
+          },
+          "result": {
+            "home": 1,
+            "away": 1,
+            "availableAt": "2025-12-21T00:00:00.000Z",
+            "source": {
+              "name": "ESPN earlier result",
+              "url": "https://www.espn.com/soccer/match/_/gameId/740764/burnley-afc-bournemouth"
+            }
+          }
+        },
+        {
+          "id": "EPL-club-replay-history-740774",
+          "league": "EPL",
+          "sport": "soccer",
+          "start": "2025-12-27T15:00:00.000Z",
+          "home": {
+            "id": "337",
+            "name": "Brentford",
+            "abbr": "BRE"
+          },
+          "away": {
+            "id": "349",
+            "name": "AFC Bournemouth",
+            "abbr": "BOU"
+          },
+          "source": {
+            "name": "ESPN earlier result",
+            "url": "https://www.espn.com/soccer/match/_/gameId/740774/afc-bournemouth-brentford"
+          },
+          "result": {
+            "home": 4,
+            "away": 1,
+            "availableAt": "2025-12-28T00:00:00.000Z",
+            "source": {
+              "name": "ESPN earlier result",
+              "url": "https://www.espn.com/soccer/match/_/gameId/740774/afc-bournemouth-brentford"
+            }
+          }
+        },
+        {
+          "id": "EPL-club-replay-history-740779",
+          "league": "EPL",
+          "sport": "soccer",
+          "start": "2025-12-30T19:30:00.000Z",
+          "home": {
+            "id": "363",
+            "name": "Chelsea",
+            "abbr": "CHE"
+          },
+          "away": {
+            "id": "349",
+            "name": "AFC Bournemouth",
+            "abbr": "BOU"
+          },
+          "source": {
+            "name": "ESPN earlier result",
+            "url": "https://www.espn.com/soccer/match/_/gameId/740779/afc-bournemouth-chelsea"
+          },
+          "result": {
+            "home": 2,
+            "away": 2,
+            "availableAt": "2025-12-31T04:30:00.000Z",
+            "source": {
+              "name": "ESPN earlier result",
+              "url": "https://www.espn.com/soccer/match/_/gameId/740779/afc-bournemouth-chelsea"
+            }
+          }
+        },
+        {
+          "id": "EPL-club-replay-history-740746",
+          "league": "EPL",
+          "sport": "soccer",
+          "start": "2025-12-13T20:00:00.000Z",
+          "home": {
+            "id": "359",
+            "name": "Arsenal",
+            "abbr": "ARS"
+          },
+          "away": {
+            "id": "380",
+            "name": "Wolverhampton Wanderers",
+            "abbr": "WOL"
+          },
+          "source": {
+            "name": "ESPN earlier result",
+            "url": "https://www.espn.com/soccer/match/_/gameId/740746/wolverhampton-wanderers-arsenal"
+          },
+          "result": {
+            "home": 2,
+            "away": 1,
+            "availableAt": "2025-12-14T05:00:00.000Z",
+            "source": {
+              "name": "ESPN earlier result",
+              "url": "https://www.espn.com/soccer/match/_/gameId/740746/wolverhampton-wanderers-arsenal"
+            }
+          }
+        },
+        {
+          "id": "EPL-club-replay-history-740757",
+          "league": "EPL",
+          "sport": "soccer",
+          "start": "2025-12-20T20:00:00.000Z",
+          "home": {
+            "id": "368",
+            "name": "Everton",
+            "abbr": "EVE"
+          },
+          "away": {
+            "id": "359",
+            "name": "Arsenal",
+            "abbr": "ARS"
+          },
+          "source": {
+            "name": "ESPN earlier result",
+            "url": "https://www.espn.com/soccer/match/_/gameId/740757/arsenal-everton"
+          },
+          "result": {
+            "home": 0,
+            "away": 1,
+            "availableAt": "2025-12-21T05:00:00.000Z",
+            "source": {
+              "name": "ESPN earlier result",
+              "url": "https://www.espn.com/soccer/match/_/gameId/740757/arsenal-everton"
+            }
+          }
+        },
+        {
+          "id": "EPL-club-replay-history-740772",
+          "league": "EPL",
+          "sport": "soccer",
+          "start": "2025-12-27T15:00:00.000Z",
+          "home": {
+            "id": "359",
+            "name": "Arsenal",
+            "abbr": "ARS"
+          },
+          "away": {
+            "id": "331",
+            "name": "Brighton & Hove Albion",
+            "abbr": "BHA"
+          },
+          "source": {
+            "name": "ESPN earlier result",
+            "url": "https://www.espn.com/soccer/match/_/gameId/740772/brighton-hove-albion-arsenal"
+          },
+          "result": {
+            "home": 2,
+            "away": 1,
+            "availableAt": "2025-12-28T00:00:00.000Z",
+            "source": {
+              "name": "ESPN earlier result",
+              "url": "https://www.espn.com/soccer/match/_/gameId/740772/brighton-hove-albion-arsenal"
+            }
+          }
+        },
+        {
+          "id": "EPL-club-replay-history-740776",
+          "league": "EPL",
+          "sport": "soccer",
+          "start": "2025-12-30T20:15:00.000Z",
+          "home": {
+            "id": "359",
+            "name": "Arsenal",
+            "abbr": "ARS"
+          },
+          "away": {
+            "id": "362",
+            "name": "Aston Villa",
+            "abbr": "AVL"
+          },
+          "source": {
+            "name": "ESPN earlier result",
+            "url": "https://www.espn.com/soccer/match/_/gameId/740776/aston-villa-arsenal"
+          },
+          "result": {
+            "home": 4,
+            "away": 1,
+            "availableAt": "2025-12-31T05:15:00.000Z",
+            "source": {
+              "name": "ESPN earlier result",
+              "url": "https://www.espn.com/soccer/match/_/gameId/740776/aston-villa-arsenal"
+            }
+          }
+        }
+      ],
+      "beforeAt": "2026-01-02T10:39:59.999Z",
+      "afterAt": "2026-01-02T10:40:00.000Z",
+      "description": "Reconstructed dated-source replay. Before is a model ablation with these club reports omitted, not a saved historic Formline forecast or an archived ESPN injury claim. Earlier score availability uses a conservative nine-hour buffer. Original report publication establishes the replay cutoff. Exact original online observation times are unavailable.",
+      "leagues": []
+    },
+    {
+      "id": "benfica-nacional-20261205",
+      "league": "ph-soccer-3007689",
+      "event": {
+        "id": "ph-soccer-3007689-club-replay-401885379",
+        "providerId": "401885379",
+        "league": "ph-soccer-3007689",
+        "sport": "soccer",
+        "start": "2026-12-05T15:30:00.000Z",
+        "home": {
+          "id": "3472",
+          "name": "C.D. Nacional",
+          "abbr": "CDN"
+        },
+        "away": {
+          "id": "1929",
+          "name": "Benfica",
+          "abbr": "SLB"
+        },
+        "source": {
+          "name": "ESPN match summary",
+          "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/por.1/summary?event=401885379"
+        },
+        "neutral": false,
+        "result": {
+          "home": 0,
+          "away": 4,
+          "availableAt": "2026-12-06T00:30:00.000Z",
+          "source": {
+            "name": "ESPN match summary",
+            "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/por.1/summary?event=401885379"
+          }
+        }
+      },
+      "report": {
+        "url": "https://www.slbenfica.pt/pt-pt/agora/noticias/2026/12/04/futebol-marco-silva-antevisao-jogo-benfica-nacional-13-jornada-liga-betclic",
+        "publishedAt": "2026-12-04T16:03:00.000Z",
+        "clubName": "Benfica",
+        "title": "Benfica Nacional Antevisão Marco Silva Liga",
+        "publicationEvidence": "Visible article date: 04 dezembro 2026, 16h03. Lisbon is UTC in December.",
+        "verifiedAt": "2026-12-07T18:05:39.192Z",
+        "player": "Enzo Barrenechea",
+        "role": "MID",
+        "status": "out",
+        "confirmed": true,
+        "statement": "Enzo Barrenechea is unavailable for the Nacional match.",
+        "side": "away",
+        "statementKind": "paraphrase"
+      },
+      "reports": [
+        {
+          "player": "Enzo Barrenechea",
+          "role": "MID",
+          "status": "out",
+          "confirmed": true,
+          "statement": "Enzo Barrenechea is unavailable for the Nacional match.",
+          "id": "ph-soccer-3007689-club-replay-401885379:club:0",
+          "eventId": "ph-soccer-3007689-club-replay-401885379",
+          "type": "availability",
+          "side": "away",
+          "at": "2026-12-04T16:03:00.000Z",
+          "sourceUpdatedAt": "2026-12-04T16:03:00.000Z",
+          "observedAt": "2026-12-04T16:03:00.000Z",
+          "authority": "team",
+          "gameSpecific": true,
+          "source": {
+            "name": "Benfica official website",
+            "url": "https://www.slbenfica.pt/pt-pt/agora/noticias/2026/12/04/futebol-marco-silva-antevisao-jogo-benfica-nacional-13-jornada-liga-betclic"
+          },
+          "note": "Club confirmed for this match",
+          "timestampKind": "reconstructed publication cutoff",
+          "statementKind": "paraphrase"
+        },
+        {
+          "player": "Leandro Barreiro",
+          "role": "MID",
+          "status": "out",
+          "confirmed": true,
+          "statement": "Leandro Barreiro is unavailable for the Nacional match.",
+          "id": "ph-soccer-3007689-club-replay-401885379:club:1",
+          "eventId": "ph-soccer-3007689-club-replay-401885379",
+          "type": "availability",
+          "side": "away",
+          "at": "2026-12-04T16:03:00.000Z",
+          "sourceUpdatedAt": "2026-12-04T16:03:00.000Z",
+          "observedAt": "2026-12-04T16:03:00.000Z",
+          "authority": "team",
+          "gameSpecific": true,
+          "source": {
+            "name": "Benfica official website",
+            "url": "https://www.slbenfica.pt/pt-pt/agora/noticias/2026/12/04/futebol-marco-silva-antevisao-jogo-benfica-nacional-13-jornada-liga-betclic"
+          },
+          "note": "Club confirmed for this match",
+          "timestampKind": "reconstructed publication cutoff",
+          "statementKind": "paraphrase"
+        }
+      ],
+      "history": [
+        {
+          "id": "ph-soccer-3007689-club-replay-history-401885416",
+          "league": "ph-soccer-3007689",
+          "sport": "soccer",
+          "start": "2026-10-25T18:00:00.000Z",
+          "home": {
+            "id": "3472",
+            "name": "C.D. Nacional",
+            "abbr": "CDN"
+          },
+          "away": {
+            "id": "2994",
+            "name": "Braga",
+            "abbr": "SCB"
+          },
+          "source": {
+            "name": "ESPN earlier result",
+            "url": "https://www.espn.com/soccer/match/_/gameId/401885416/braga-cd-nacional"
+          },
+          "result": {
+            "home": 1,
+            "away": 0,
+            "availableAt": "2026-10-26T03:00:00.000Z",
+            "source": {
+              "name": "ESPN earlier result",
+              "url": "https://www.espn.com/soccer/match/_/gameId/401885416/braga-cd-nacional"
+            }
+          }
+        },
+        {
+          "id": "ph-soccer-3007689-club-replay-history-401885410",
+          "league": "ph-soccer-3007689",
+          "sport": "soccer",
+          "start": "2026-11-01T15:30:00.000Z",
+          "home": {
+            "id": "15784",
+            "name": "Arouca",
+            "abbr": "FCA"
+          },
+          "away": {
+            "id": "3472",
+            "name": "C.D. Nacional",
+            "abbr": "CDN"
+          },
+          "source": {
+            "name": "ESPN earlier result",
+            "url": "https://www.espn.com/soccer/match/_/gameId/401885410/cd-nacional-arouca"
+          },
+          "result": {
+            "home": 1,
+            "away": 0,
+            "availableAt": "2026-11-02T00:30:00.000Z",
+            "source": {
+              "name": "ESPN earlier result",
+              "url": "https://www.espn.com/soccer/match/_/gameId/401885410/cd-nacional-arouca"
+            }
+          }
+        },
+        {
+          "id": "ph-soccer-3007689-club-replay-history-401885398",
+          "league": "ph-soccer-3007689",
+          "sport": "soccer",
+          "start": "2026-11-08T15:30:00.000Z",
+          "home": {
+            "id": "3472",
+            "name": "C.D. Nacional",
+            "abbr": "CDN"
+          },
+          "away": {
+            "id": "21607",
+            "name": "Académico de Viseu",
+            "abbr": "ACV"
+          },
+          "source": {
+            "name": "ESPN earlier result",
+            "url": "https://www.espn.com/soccer/match/_/gameId/401885398/academico-de-viseu-cd-nacional"
+          },
+          "result": {
+            "home": 1,
+            "away": 0,
+            "availableAt": "2026-11-09T00:30:00.000Z",
+            "source": {
+              "name": "ESPN earlier result",
+              "url": "https://www.espn.com/soccer/match/_/gameId/401885398/academico-de-viseu-cd-nacional"
+            }
+          }
+        },
+        {
+          "id": "ph-soccer-3007689-club-replay-history-401885389",
+          "league": "ph-soccer-3007689",
+          "sport": "soccer",
+          "start": "2026-11-27T20:15:00.000Z",
+          "home": {
+            "id": "552",
+            "name": "Maritimo",
+            "abbr": "MAR"
+          },
+          "away": {
+            "id": "3472",
+            "name": "C.D. Nacional",
+            "abbr": "CDN"
+          },
+          "source": {
+            "name": "ESPN earlier result",
+            "url": "https://www.espn.com/soccer/match/_/gameId/401885389/cd-nacional-maritimo"
+          },
+          "result": {
+            "home": 1,
+            "away": 2,
+            "availableAt": "2026-11-28T05:15:00.000Z",
+            "source": {
+              "name": "ESPN earlier result",
+              "url": "https://www.espn.com/soccer/match/_/gameId/401885389/cd-nacional-maritimo"
+            }
+          }
+        },
+        {
+          "id": "ph-soccer-3007689-club-replay-history-401885401",
+          "league": "ph-soccer-3007689",
+          "sport": "soccer",
+          "start": "2026-11-08T20:30:00.000Z",
+          "home": {
+            "id": "21610",
+            "name": "Estrela",
+            "abbr": "EST"
+          },
+          "away": {
+            "id": "1929",
+            "name": "Benfica",
+            "abbr": "SLB"
+          },
+          "source": {
+            "name": "ESPN earlier result",
+            "url": "https://www.espn.com/soccer/match/_/gameId/401885401/benfica-estrela"
+          },
+          "result": {
+            "home": 2,
+            "away": 3,
+            "availableAt": "2026-11-09T05:30:00.000Z",
+            "source": {
+              "name": "ESPN earlier result",
+              "url": "https://www.espn.com/soccer/match/_/gameId/401885401/benfica-estrela"
+            }
+          }
+        },
+        {
+          "id": "ph-soccer-3007689-club-replay-history-401885386",
+          "league": "ph-soccer-3007689",
+          "sport": "soccer",
+          "start": "2026-11-30T20:15:00.000Z",
+          "home": {
+            "id": "1929",
+            "name": "Benfica",
+            "abbr": "SLB"
+          },
+          "away": {
+            "id": "12698",
+            "name": "FC Famalicao",
+            "abbr": "FCF"
+          },
+          "source": {
+            "name": "ESPN earlier result",
+            "url": "https://www.espn.com/soccer/match/_/gameId/401885386/fc-famalicao-benfica"
+          },
+          "result": {
+            "home": 4,
+            "away": 0,
+            "availableAt": "2026-12-01T05:15:00.000Z",
+            "source": {
+              "name": "ESPN earlier result",
+              "url": "https://www.espn.com/soccer/match/_/gameId/401885386/fc-famalicao-benfica"
+            }
+          }
+        }
+      ],
+      "beforeAt": "2026-12-04T16:02:59.999Z",
+      "afterAt": "2026-12-04T16:03:00.000Z",
+      "description": "Reconstructed dated-source replay. Before is a model ablation with these club reports omitted, not a saved historic Formline forecast or an archived ESPN injury claim. Earlier score availability uses a conservative nine-hour buffer. Original report publication establishes the replay cutoff. Exact original online observation times are unavailable.",
+      "leagues": [
+        {
+          "id": "ph-soccer-3007689",
+          "basedOn": "EPL",
+          "label": "Primeira Liga"
+        }
+      ]
+    }
+  ]
+}

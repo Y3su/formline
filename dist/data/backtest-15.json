@@ -1,0 +1,3682 @@
+{
+  "modelVersion": "1.0.1",
+  "predictHoursBefore": 0.25,
+  "minutesBefore": 15,
+  "minSample": 30,
+  "leagues": [
+    {
+      "id": "WC",
+      "sport": "soccer",
+      "label": "FIFA World Cup",
+      "n": 64,
+      "from": "2022-11-01",
+      "history": 58,
+      "withNews": 1,
+      "markets": [
+        {
+          "key": "winner",
+          "label": "90-minute result",
+          "baseline": {
+            "n": 64,
+            "brier": 0.65232,
+            "accuracy": 0.375,
+            "small": false,
+            "bins": [
+              {
+                "from": 0.3,
+                "to": 0.4,
+                "n": 54,
+                "forecast": 0.3793,
+                "observed": 0.3519,
+                "small": false
+              },
+              {
+                "from": 0.4,
+                "to": 0.5,
+                "n": 10,
+                "forecast": 0.4216,
+                "observed": 0.5,
+                "small": true
+              }
+            ]
+          },
+          "form": {
+            "n": 64,
+            "brier": 0.64003,
+            "accuracy": 0.45313,
+            "small": false,
+            "bins": [
+              {
+                "from": 0.3,
+                "to": 0.4,
+                "n": 27,
+                "forecast": 0.3814,
+                "observed": 0.4444,
+                "small": true
+              },
+              {
+                "from": 0.4,
+                "to": 0.5,
+                "n": 34,
+                "forecast": 0.4435,
+                "observed": 0.4706,
+                "small": false
+              },
+              {
+                "from": 0.5,
+                "to": 0.6,
+                "n": 3,
+                "forecast": 0.5119,
+                "observed": 0.3333,
+                "small": true
+              }
+            ]
+          },
+          "withoutNews": {
+            "n": 64,
+            "brier": 0.64003,
+            "accuracy": 0.45313,
+            "small": false,
+            "bins": [
+              {
+                "from": 0.3,
+                "to": 0.4,
+                "n": 27,
+                "forecast": 0.3814,
+                "observed": 0.4444,
+                "small": true
+              },
+              {
+                "from": 0.4,
+                "to": 0.5,
+                "n": 34,
+                "forecast": 0.4435,
+                "observed": 0.4706,
+                "small": false
+              },
+              {
+                "from": 0.5,
+                "to": 0.6,
+                "n": 3,
+                "forecast": 0.5119,
+                "observed": 0.3333,
+                "small": true
+              }
+            ]
+          },
+          "full": {
+            "n": 64,
+            "brier": 0.64016,
+            "accuracy": 0.45313,
+            "small": false,
+            "bins": [
+              {
+                "from": 0.3,
+                "to": 0.4,
+                "n": 28,
+                "forecast": 0.3814,
+                "observed": 0.4286,
+                "small": true
+              },
+              {
+                "from": 0.4,
+                "to": 0.5,
+                "n": 33,
+                "forecast": 0.4448,
+                "observed": 0.4848,
+                "small": false
+              },
+              {
+                "from": 0.5,
+                "to": 0.6,
+                "n": 3,
+                "forecast": 0.5119,
+                "observed": 0.3333,
+                "small": true
+              }
+            ]
+          }
+        },
+        {
+          "key": "total",
+          "label": "Total goals · 2.5",
+          "baseline": {
+            "n": 64,
+            "brier": 0.49933,
+            "accuracy": 0.53125,
+            "small": false,
+            "bins": [
+              {
+                "from": 0.5,
+                "to": 0.6,
+                "n": 64,
+                "forecast": 0.5079,
+                "observed": 0.5313,
+                "small": false
+              }
+            ]
+          },
+          "form": {
+            "n": 64,
+            "brier": 0.51363,
+            "accuracy": 0.42188,
+            "small": false,
+            "bins": [
+              {
+                "from": 0.5,
+                "to": 0.6,
+                "n": 63,
+                "forecast": 0.529,
+                "observed": 0.4286,
+                "small": false
+              },
+              {
+                "from": 0.6,
+                "to": 0.7,
+                "n": 1,
+                "forecast": 0.6143,
+                "observed": 0,
+                "small": true
+              }
+            ]
+          },
+          "withoutNews": {
+            "n": 64,
+            "brier": 0.51363,
+            "accuracy": 0.42188,
+            "small": false,
+            "bins": [
+              {
+                "from": 0.5,
+                "to": 0.6,
+                "n": 63,
+                "forecast": 0.529,
+                "observed": 0.4286,
+                "small": false
+              },
+              {
+                "from": 0.6,
+                "to": 0.7,
+                "n": 1,
+                "forecast": 0.6143,
+                "observed": 0,
+                "small": true
+              }
+            ]
+          },
+          "full": {
+            "n": 64,
+            "brier": 0.51286,
+            "accuracy": 0.4375,
+            "small": false,
+            "bins": [
+              {
+                "from": 0.5,
+                "to": 0.6,
+                "n": 63,
+                "forecast": 0.529,
+                "observed": 0.4444,
+                "small": false
+              },
+              {
+                "from": 0.6,
+                "to": 0.7,
+                "n": 1,
+                "forecast": 0.6143,
+                "observed": 0,
+                "small": true
+              }
+            ]
+          }
+        },
+        {
+          "key": "btts",
+          "label": "Both teams to score",
+          "baseline": {
+            "n": 64,
+            "brier": 0.50718,
+            "accuracy": 0.46875,
+            "small": false,
+            "bins": [
+              {
+                "from": 0.5,
+                "to": 0.6,
+                "n": 64,
+                "forecast": 0.5368,
+                "observed": 0.4688,
+                "small": false
+              }
+            ]
+          },
+          "form": {
+            "n": 64,
+            "brier": 0.5112,
+            "accuracy": 0.40625,
+            "small": false,
+            "bins": [
+              {
+                "from": 0.5,
+                "to": 0.6,
+                "n": 64,
+                "forecast": 0.5267,
+                "observed": 0.4063,
+                "small": false
+              }
+            ]
+          },
+          "withoutNews": {
+            "n": 64,
+            "brier": 0.5112,
+            "accuracy": 0.40625,
+            "small": false,
+            "bins": [
+              {
+                "from": 0.5,
+                "to": 0.6,
+                "n": 64,
+                "forecast": 0.5267,
+                "observed": 0.4063,
+                "small": false
+              }
+            ]
+          },
+          "full": {
+            "n": 64,
+            "brier": 0.51061,
+            "accuracy": 0.40625,
+            "small": false,
+            "bins": [
+              {
+                "from": 0.5,
+                "to": 0.6,
+                "n": 64,
+                "forecast": 0.527,
+                "observed": 0.4063,
+                "small": false
+              }
+            ]
+          }
+        },
+        {
+          "key": "qualify",
+          "label": "To qualify",
+          "baseline": {
+            "n": 16,
+            "brier": 0.48799,
+            "accuracy": 0.625,
+            "small": true,
+            "bins": [
+              {
+                "from": 0.5,
+                "to": 0.6,
+                "n": 16,
+                "forecast": 0.5166,
+                "observed": 0.625,
+                "small": true
+              }
+            ]
+          },
+          "form": {
+            "n": 16,
+            "brier": 0.4531,
+            "accuracy": 0.75,
+            "small": true,
+            "bins": [
+              {
+                "from": 0.5,
+                "to": 0.6,
+                "n": 13,
+                "forecast": 0.5438,
+                "observed": 0.6923,
+                "small": true
+              },
+              {
+                "from": 0.6,
+                "to": 0.7,
+                "n": 3,
+                "forecast": 0.6329,
+                "observed": 1,
+                "small": true
+              }
+            ]
+          },
+          "withoutNews": {
+            "n": 16,
+            "brier": 0.4531,
+            "accuracy": 0.75,
+            "small": true,
+            "bins": [
+              {
+                "from": 0.5,
+                "to": 0.6,
+                "n": 13,
+                "forecast": 0.5438,
+                "observed": 0.6923,
+                "small": true
+              },
+              {
+                "from": 0.6,
+                "to": 0.7,
+                "n": 3,
+                "forecast": 0.6329,
+                "observed": 1,
+                "small": true
+              }
+            ]
+          },
+          "full": {
+            "n": 16,
+            "brier": 0.44961,
+            "accuracy": 0.75,
+            "small": true,
+            "bins": [
+              {
+                "from": 0.5,
+                "to": 0.6,
+                "n": 13,
+                "forecast": 0.5418,
+                "observed": 0.6923,
+                "small": true
+              },
+              {
+                "from": 0.6,
+                "to": 0.7,
+                "n": 3,
+                "forecast": 0.6329,
+                "observed": 1,
+                "small": true
+              }
+            ]
+          }
+        }
+      ],
+      "errors": [
+        {
+          "key": "score",
+          "label": "Score per side · goals",
+          "n": 128,
+          "events": 64,
+          "small": false,
+          "baseline": 1.0344,
+          "form": 1.0173,
+          "withoutNews": 1.0173,
+          "full": 1.0165
+        },
+        {
+          "key": "total",
+          "label": "Total goals",
+          "n": 64,
+          "events": 64,
+          "small": false,
+          "baseline": 1.478,
+          "form": 1.5013,
+          "withoutNews": 1.5013,
+          "full": 1.4997
+        }
+      ],
+      "news": {
+        "baseline": {
+          "n": 1,
+          "brier": 0.82392,
+          "accuracy": 0,
+          "small": true,
+          "bins": [
+            {
+              "from": 0.4,
+              "to": 0.5,
+              "n": 1,
+              "forecast": 0.4085,
+              "observed": 0,
+              "small": true
+            }
+          ]
+        },
+        "form": {
+          "n": 1,
+          "brier": 0.82076,
+          "accuracy": 0,
+          "small": true,
+          "bins": [
+            {
+              "from": 0.4,
+              "to": 0.5,
+              "n": 1,
+              "forecast": 0.4036,
+              "observed": 0,
+              "small": true
+            }
+          ]
+        },
+        "withoutNews": {
+          "n": 1,
+          "brier": 0.82076,
+          "accuracy": 0,
+          "small": true,
+          "bins": [
+            {
+              "from": 0.4,
+              "to": 0.5,
+              "n": 1,
+              "forecast": 0.4036,
+              "observed": 0,
+              "small": true
+            }
+          ]
+        },
+        "full": {
+          "n": 1,
+          "brier": 0.82947,
+          "accuracy": 0,
+          "small": true,
+          "bins": [
+            {
+              "from": 0.3,
+              "to": 0.4,
+              "n": 1,
+              "forecast": 0.3825,
+              "observed": 0,
+              "small": true
+            }
+          ]
+        }
+      },
+      "latestNews": {
+        "baseline": {
+          "n": 1,
+          "brier": 0.82392,
+          "accuracy": 0,
+          "small": true,
+          "bins": [
+            {
+              "from": 0.4,
+              "to": 0.5,
+              "n": 1,
+              "forecast": 0.4085,
+              "observed": 0,
+              "small": true
+            }
+          ]
+        },
+        "form": {
+          "n": 1,
+          "brier": 0.82054,
+          "accuracy": 0,
+          "small": true,
+          "bins": [
+            {
+              "from": 0.4,
+              "to": 0.5,
+              "n": 1,
+              "forecast": 0.4032,
+              "observed": 0,
+              "small": true
+            }
+          ]
+        },
+        "withoutNews": {
+          "n": 1,
+          "brier": 0.82054,
+          "accuracy": 0,
+          "small": true,
+          "bins": [
+            {
+              "from": 0.4,
+              "to": 0.5,
+              "n": 1,
+              "forecast": 0.4032,
+              "observed": 0,
+              "small": true
+            }
+          ]
+        },
+        "full": {
+          "n": 1,
+          "brier": 0.82931,
+          "accuracy": 0,
+          "small": true,
+          "bins": [
+            {
+              "from": 0.3,
+              "to": 0.4,
+              "n": 1,
+              "forecast": 0.3822,
+              "observed": 0,
+              "small": true
+            }
+          ]
+        }
+      },
+      "matched": [
+        {
+          "bookmaker": "FanDuel",
+          "market": "h2h",
+          "rule": "90_min",
+          "events": 1,
+          "model": {
+            "n": 1,
+            "brier": 0.81829,
+            "accuracy": 0,
+            "small": true,
+            "bins": [
+              {
+                "from": 0.4,
+                "to": 0.5,
+                "n": 1,
+                "forecast": 0.4,
+                "observed": 0,
+                "small": true
+              }
+            ]
+          },
+          "book": {
+            "n": 1,
+            "brier": 0.70135,
+            "accuracy": 0,
+            "small": true,
+            "bins": [
+              {
+                "from": 0.3,
+                "to": 0.4,
+                "n": 1,
+                "forecast": 0.345,
+                "observed": 0,
+                "small": true
+              }
+            ]
+          }
+        },
+        {
+          "bookmaker": "FanDuel",
+          "market": "qualify",
+          "rule": "qualify",
+          "events": 1,
+          "model": {
+            "n": 1,
+            "brier": 0.57297,
+            "accuracy": 0,
+            "small": true,
+            "bins": [
+              {
+                "from": 0.5,
+                "to": 0.6,
+                "n": 1,
+                "forecast": 0.5352,
+                "observed": 0,
+                "small": true
+              }
+            ]
+          },
+          "book": {
+            "n": 1,
+            "brier": 0.49113,
+            "accuracy": 1,
+            "small": true,
+            "bins": [
+              {
+                "from": 0.5,
+                "to": 0.6,
+                "n": 1,
+                "forecast": 0.5045,
+                "observed": 1,
+                "small": true
+              }
+            ]
+          }
+        },
+        {
+          "bookmaker": "FanDuel",
+          "market": "total",
+          "rule": "90_min",
+          "events": 1,
+          "model": {
+            "n": 1,
+            "brier": 0.52929,
+            "accuracy": 0,
+            "small": true,
+            "bins": [
+              {
+                "from": 0.5,
+                "to": 0.6,
+                "n": 1,
+                "forecast": 0.5144,
+                "observed": 0,
+                "small": true
+              }
+            ]
+          },
+          "book": {
+            "n": 1,
+            "brier": 0.72674,
+            "accuracy": 0,
+            "small": true,
+            "bins": [
+              {
+                "from": 0.6,
+                "to": 0.7,
+                "n": 1,
+                "forecast": 0.6028,
+                "observed": 0,
+                "small": true
+              }
+            ]
+          }
+        },
+        {
+          "bookmaker": "FanDuel",
+          "market": "btts",
+          "rule": "90_min",
+          "events": 1,
+          "model": {
+            "n": 1,
+            "brier": 0.43962,
+            "accuracy": 1,
+            "small": true,
+            "bins": [
+              {
+                "from": 0.5,
+                "to": 0.6,
+                "n": 1,
+                "forecast": 0.5312,
+                "observed": 1,
+                "small": true
+              }
+            ]
+          },
+          "book": {
+            "n": 1,
+            "brier": 0.5507,
+            "accuracy": 0,
+            "small": true,
+            "bins": [
+              {
+                "from": 0.5,
+                "to": 0.6,
+                "n": 1,
+                "forecast": 0.5247,
+                "observed": 0,
+                "small": true
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "ATP",
+      "sport": "tennis",
+      "label": "ATP singles",
+      "n": 558,
+      "from": "2024-01-01",
+      "history": 546,
+      "withNews": 0,
+      "markets": [
+        {
+          "key": "winner",
+          "label": "Match winner",
+          "baseline": {
+            "n": 558,
+            "brier": 0.37561,
+            "accuracy": 0.71864,
+            "small": false,
+            "bins": [
+              {
+                "from": 0.5,
+                "to": 0.6,
+                "n": 116,
+                "forecast": 0.5547,
+                "observed": 0.5603,
+                "small": false
+              },
+              {
+                "from": 0.6,
+                "to": 0.7,
+                "n": 90,
+                "forecast": 0.6486,
+                "observed": 0.6444,
+                "small": false
+              },
+              {
+                "from": 0.7,
+                "to": 0.8,
+                "n": 96,
+                "forecast": 0.7531,
+                "observed": 0.6563,
+                "small": false
+              },
+              {
+                "from": 0.8,
+                "to": 0.9,
+                "n": 80,
+                "forecast": 0.8449,
+                "observed": 0.675,
+                "small": false
+              },
+              {
+                "from": 0.9,
+                "to": 1,
+                "n": 176,
+                "forecast": 0.961,
+                "observed": 0.9148,
+                "small": false
+              }
+            ]
+          },
+          "form": {
+            "n": 558,
+            "brier": 0.36677,
+            "accuracy": 0.71505,
+            "small": false,
+            "bins": [
+              {
+                "from": 0.5,
+                "to": 0.6,
+                "n": 112,
+                "forecast": 0.5454,
+                "observed": 0.5179,
+                "small": false
+              },
+              {
+                "from": 0.6,
+                "to": 0.7,
+                "n": 94,
+                "forecast": 0.6513,
+                "observed": 0.5745,
+                "small": false
+              },
+              {
+                "from": 0.7,
+                "to": 0.8,
+                "n": 79,
+                "forecast": 0.7502,
+                "observed": 0.7215,
+                "small": false
+              },
+              {
+                "from": 0.8,
+                "to": 0.9,
+                "n": 96,
+                "forecast": 0.8521,
+                "observed": 0.7188,
+                "small": false
+              },
+              {
+                "from": 0.9,
+                "to": 1,
+                "n": 177,
+                "forecast": 0.9682,
+                "observed": 0.9096,
+                "small": false
+              }
+            ]
+          },
+          "withoutNews": {
+            "n": 558,
+            "brier": 0.36677,
+            "accuracy": 0.71505,
+            "small": false,
+            "bins": [
+              {
+                "from": 0.5,
+                "to": 0.6,
+                "n": 112,
+                "forecast": 0.5454,
+                "observed": 0.5179,
+                "small": false
+              },
+              {
+                "from": 0.6,
+                "to": 0.7,
+                "n": 94,
+                "forecast": 0.6513,
+                "observed": 0.5745,
+                "small": false
+              },
+              {
+                "from": 0.7,
+                "to": 0.8,
+                "n": 79,
+                "forecast": 0.7502,
+                "observed": 0.7215,
+                "small": false
+              },
+              {
+                "from": 0.8,
+                "to": 0.9,
+                "n": 96,
+                "forecast": 0.8521,
+                "observed": 0.7188,
+                "small": false
+              },
+              {
+                "from": 0.9,
+                "to": 1,
+                "n": 177,
+                "forecast": 0.9682,
+                "observed": 0.9096,
+                "small": false
+              }
+            ]
+          },
+          "full": {
+            "n": 558,
+            "brier": 0.36677,
+            "accuracy": 0.71505,
+            "small": false,
+            "bins": [
+              {
+                "from": 0.5,
+                "to": 0.6,
+                "n": 112,
+                "forecast": 0.5454,
+                "observed": 0.5179,
+                "small": false
+              },
+              {
+                "from": 0.6,
+                "to": 0.7,
+                "n": 94,
+                "forecast": 0.6513,
+                "observed": 0.5745,
+                "small": false
+              },
+              {
+                "from": 0.7,
+                "to": 0.8,
+                "n": 79,
+                "forecast": 0.7502,
+                "observed": 0.7215,
+                "small": false
+              },
+              {
+                "from": 0.8,
+                "to": 0.9,
+                "n": 96,
+                "forecast": 0.8521,
+                "observed": 0.7188,
+                "small": false
+              },
+              {
+                "from": 0.9,
+                "to": 1,
+                "n": 177,
+                "forecast": 0.9682,
+                "observed": 0.9096,
+                "small": false
+              }
+            ]
+          }
+        },
+        {
+          "key": "total",
+          "label": "Total games · format-specific line",
+          "baseline": {
+            "n": 558,
+            "brier": 0.5081,
+            "accuracy": 0.56452,
+            "small": false,
+            "bins": [
+              {
+                "from": 0.5,
+                "to": 0.6,
+                "n": 130,
+                "forecast": 0.5532,
+                "observed": 0.5231,
+                "small": false
+              },
+              {
+                "from": 0.6,
+                "to": 0.7,
+                "n": 264,
+                "forecast": 0.6603,
+                "observed": 0.5455,
+                "small": false
+              },
+              {
+                "from": 0.7,
+                "to": 0.8,
+                "n": 126,
+                "forecast": 0.7208,
+                "observed": 0.5794,
+                "small": false
+              },
+              {
+                "from": 0.8,
+                "to": 0.9,
+                "n": 23,
+                "forecast": 0.8498,
+                "observed": 0.7391,
+                "small": true
+              },
+              {
+                "from": 0.9,
+                "to": 1,
+                "n": 15,
+                "forecast": 0.9261,
+                "observed": 0.8667,
+                "small": true
+              }
+            ]
+          },
+          "form": {
+            "n": 558,
+            "brier": 0.49543,
+            "accuracy": 0.58244,
+            "small": false,
+            "bins": [
+              {
+                "from": 0.5,
+                "to": 0.6,
+                "n": 124,
+                "forecast": 0.5517,
+                "observed": 0.5081,
+                "small": false
+              },
+              {
+                "from": 0.6,
+                "to": 0.7,
+                "n": 238,
+                "forecast": 0.6594,
+                "observed": 0.542,
+                "small": false
+              },
+              {
+                "from": 0.7,
+                "to": 0.8,
+                "n": 150,
+                "forecast": 0.7252,
+                "observed": 0.6533,
+                "small": false
+              },
+              {
+                "from": 0.8,
+                "to": 0.9,
+                "n": 26,
+                "forecast": 0.8554,
+                "observed": 0.7308,
+                "small": true
+              },
+              {
+                "from": 0.9,
+                "to": 1,
+                "n": 20,
+                "forecast": 0.9438,
+                "observed": 0.8,
+                "small": true
+              }
+            ]
+          },
+          "withoutNews": {
+            "n": 558,
+            "brier": 0.49543,
+            "accuracy": 0.58244,
+            "small": false,
+            "bins": [
+              {
+                "from": 0.5,
+                "to": 0.6,
+                "n": 124,
+                "forecast": 0.5517,
+                "observed": 0.5081,
+                "small": false
+              },
+              {
+                "from": 0.6,
+                "to": 0.7,
+                "n": 238,
+                "forecast": 0.6594,
+                "observed": 0.542,
+                "small": false
+              },
+              {
+                "from": 0.7,
+                "to": 0.8,
+                "n": 150,
+                "forecast": 0.7252,
+                "observed": 0.6533,
+                "small": false
+              },
+              {
+                "from": 0.8,
+                "to": 0.9,
+                "n": 26,
+                "forecast": 0.8554,
+                "observed": 0.7308,
+                "small": true
+              },
+              {
+                "from": 0.9,
+                "to": 1,
+                "n": 20,
+                "forecast": 0.9438,
+                "observed": 0.8,
+                "small": true
+              }
+            ]
+          },
+          "full": {
+            "n": 558,
+            "brier": 0.49543,
+            "accuracy": 0.58244,
+            "small": false,
+            "bins": [
+              {
+                "from": 0.5,
+                "to": 0.6,
+                "n": 124,
+                "forecast": 0.5517,
+                "observed": 0.5081,
+                "small": false
+              },
+              {
+                "from": 0.6,
+                "to": 0.7,
+                "n": 238,
+                "forecast": 0.6594,
+                "observed": 0.542,
+                "small": false
+              },
+              {
+                "from": 0.7,
+                "to": 0.8,
+                "n": 150,
+                "forecast": 0.7252,
+                "observed": 0.6533,
+                "small": false
+              },
+              {
+                "from": 0.8,
+                "to": 0.9,
+                "n": 26,
+                "forecast": 0.8554,
+                "observed": 0.7308,
+                "small": true
+              },
+              {
+                "from": 0.9,
+                "to": 1,
+                "n": 20,
+                "forecast": 0.9438,
+                "observed": 0.8,
+                "small": true
+              }
+            ]
+          }
+        }
+      ],
+      "errors": [
+        {
+          "key": "score",
+          "label": "Score per side · sets",
+          "n": 1116,
+          "events": 558,
+          "small": false,
+          "baseline": 0.7975,
+          "form": 0.7912,
+          "withoutNews": 0.7912,
+          "full": 0.7912
+        },
+        {
+          "key": "total",
+          "label": "Total games",
+          "n": 558,
+          "events": 558,
+          "small": false,
+          "baseline": 7.2501,
+          "form": 7.1617,
+          "withoutNews": 7.1617,
+          "full": 7.1617
+        }
+      ],
+      "matched": [
+        {
+          "bookmaker": "DraftKings",
+          "market": "h2h",
+          "rule": "tennis_retire_refund",
+          "events": 1,
+          "model": {
+            "n": 1,
+            "brier": 0.04687,
+            "accuracy": 1,
+            "small": true,
+            "bins": [
+              {
+                "from": 0.8,
+                "to": 0.9,
+                "n": 1,
+                "forecast": 0.8469,
+                "observed": 1,
+                "small": true
+              }
+            ]
+          },
+          "book": {
+            "n": 1,
+            "brier": 0.16562,
+            "accuracy": 1,
+            "small": true,
+            "bins": [
+              {
+                "from": 0.7,
+                "to": 0.8,
+                "n": 1,
+                "forecast": 0.7122,
+                "observed": 1,
+                "small": true
+              }
+            ]
+          }
+        },
+        {
+          "bookmaker": "DraftKings",
+          "market": "total",
+          "rule": "tennis_determined",
+          "events": 1,
+          "model": {
+            "n": 1,
+            "brier": 0.44351,
+            "accuracy": 1,
+            "small": true,
+            "bins": [
+              {
+                "from": 0.5,
+                "to": 0.6,
+                "n": 1,
+                "forecast": 0.5291,
+                "observed": 1,
+                "small": true
+              }
+            ]
+          },
+          "book": {
+            "n": 1,
+            "brier": 0.44527,
+            "accuracy": 1,
+            "small": true,
+            "bins": [
+              {
+                "from": 0.5,
+                "to": 0.6,
+                "n": 1,
+                "forecast": 0.5282,
+                "observed": 1,
+                "small": true
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "WTA",
+      "sport": "tennis",
+      "label": "WTA singles",
+      "n": 578,
+      "from": "2024-01-01",
+      "history": 568,
+      "withNews": 0,
+      "markets": [
+        {
+          "key": "winner",
+          "label": "Match winner",
+          "baseline": {
+            "n": 578,
+            "brier": 0.43235,
+            "accuracy": 0.66782,
+            "small": false,
+            "bins": [
+              {
+                "from": 0.5,
+                "to": 0.6,
+                "n": 118,
+                "forecast": 0.5555,
+                "observed": 0.5593,
+                "small": false
+              },
+              {
+                "from": 0.6,
+                "to": 0.7,
+                "n": 128,
+                "forecast": 0.6466,
+                "observed": 0.5547,
+                "small": false
+              },
+              {
+                "from": 0.7,
+                "to": 0.8,
+                "n": 111,
+                "forecast": 0.7436,
+                "observed": 0.6757,
+                "small": false
+              },
+              {
+                "from": 0.8,
+                "to": 0.9,
+                "n": 121,
+                "forecast": 0.8508,
+                "observed": 0.719,
+                "small": false
+              },
+              {
+                "from": 0.9,
+                "to": 1,
+                "n": 100,
+                "forecast": 0.9576,
+                "observed": 0.87,
+                "small": false
+              }
+            ]
+          },
+          "form": {
+            "n": 578,
+            "brier": 0.43011,
+            "accuracy": 0.6782,
+            "small": false,
+            "bins": [
+              {
+                "from": 0.5,
+                "to": 0.6,
+                "n": 112,
+                "forecast": 0.551,
+                "observed": 0.5625,
+                "small": false
+              },
+              {
+                "from": 0.6,
+                "to": 0.7,
+                "n": 116,
+                "forecast": 0.6495,
+                "observed": 0.5948,
+                "small": false
+              },
+              {
+                "from": 0.7,
+                "to": 0.8,
+                "n": 124,
+                "forecast": 0.7473,
+                "observed": 0.6613,
+                "small": false
+              },
+              {
+                "from": 0.8,
+                "to": 0.9,
+                "n": 104,
+                "forecast": 0.8497,
+                "observed": 0.7308,
+                "small": false
+              },
+              {
+                "from": 0.9,
+                "to": 1,
+                "n": 122,
+                "forecast": 0.9573,
+                "observed": 0.8361,
+                "small": false
+              }
+            ]
+          },
+          "withoutNews": {
+            "n": 578,
+            "brier": 0.43011,
+            "accuracy": 0.6782,
+            "small": false,
+            "bins": [
+              {
+                "from": 0.5,
+                "to": 0.6,
+                "n": 112,
+                "forecast": 0.551,
+                "observed": 0.5625,
+                "small": false
+              },
+              {
+                "from": 0.6,
+                "to": 0.7,
+                "n": 116,
+                "forecast": 0.6495,
+                "observed": 0.5948,
+                "small": false
+              },
+              {
+                "from": 0.7,
+                "to": 0.8,
+                "n": 124,
+                "forecast": 0.7473,
+                "observed": 0.6613,
+                "small": false
+              },
+              {
+                "from": 0.8,
+                "to": 0.9,
+                "n": 104,
+                "forecast": 0.8497,
+                "observed": 0.7308,
+                "small": false
+              },
+              {
+                "from": 0.9,
+                "to": 1,
+                "n": 122,
+                "forecast": 0.9573,
+                "observed": 0.8361,
+                "small": false
+              }
+            ]
+          },
+          "full": {
+            "n": 578,
+            "brier": 0.43011,
+            "accuracy": 0.6782,
+            "small": false,
+            "bins": [
+              {
+                "from": 0.5,
+                "to": 0.6,
+                "n": 112,
+                "forecast": 0.551,
+                "observed": 0.5625,
+                "small": false
+              },
+              {
+                "from": 0.6,
+                "to": 0.7,
+                "n": 116,
+                "forecast": 0.6495,
+                "observed": 0.5948,
+                "small": false
+              },
+              {
+                "from": 0.7,
+                "to": 0.8,
+                "n": 124,
+                "forecast": 0.7473,
+                "observed": 0.6613,
+                "small": false
+              },
+              {
+                "from": 0.8,
+                "to": 0.9,
+                "n": 104,
+                "forecast": 0.8497,
+                "observed": 0.7308,
+                "small": false
+              },
+              {
+                "from": 0.9,
+                "to": 1,
+                "n": 122,
+                "forecast": 0.9573,
+                "observed": 0.8361,
+                "small": false
+              }
+            ]
+          }
+        },
+        {
+          "key": "total",
+          "label": "Total games · format-specific line",
+          "baseline": {
+            "n": 578,
+            "brier": 0.49044,
+            "accuracy": 0.56401,
+            "small": false,
+            "bins": [
+              {
+                "from": 0.5,
+                "to": 0.6,
+                "n": 258,
+                "forecast": 0.5531,
+                "observed": 0.5581,
+                "small": false
+              },
+              {
+                "from": 0.6,
+                "to": 0.7,
+                "n": 265,
+                "forecast": 0.6286,
+                "observed": 0.517,
+                "small": false
+              },
+              {
+                "from": 0.7,
+                "to": 0.8,
+                "n": 34,
+                "forecast": 0.7439,
+                "observed": 0.7941,
+                "small": false
+              },
+              {
+                "from": 0.8,
+                "to": 0.9,
+                "n": 16,
+                "forecast": 0.8424,
+                "observed": 0.875,
+                "small": true
+              },
+              {
+                "from": 0.9,
+                "to": 1,
+                "n": 5,
+                "forecast": 0.9089,
+                "observed": 0.8,
+                "small": true
+              }
+            ]
+          },
+          "form": {
+            "n": 578,
+            "brier": 0.49433,
+            "accuracy": 0.5346,
+            "small": false,
+            "bins": [
+              {
+                "from": 0.5,
+                "to": 0.6,
+                "n": 258,
+                "forecast": 0.5543,
+                "observed": 0.5,
+                "small": false
+              },
+              {
+                "from": 0.6,
+                "to": 0.7,
+                "n": 254,
+                "forecast": 0.6276,
+                "observed": 0.5157,
+                "small": false
+              },
+              {
+                "from": 0.7,
+                "to": 0.8,
+                "n": 29,
+                "forecast": 0.7548,
+                "observed": 0.6207,
+                "small": true
+              },
+              {
+                "from": 0.8,
+                "to": 0.9,
+                "n": 24,
+                "forecast": 0.8516,
+                "observed": 0.8333,
+                "small": true
+              },
+              {
+                "from": 0.9,
+                "to": 1,
+                "n": 13,
+                "forecast": 0.9293,
+                "observed": 0.8462,
+                "small": true
+              }
+            ]
+          },
+          "withoutNews": {
+            "n": 578,
+            "brier": 0.49433,
+            "accuracy": 0.5346,
+            "small": false,
+            "bins": [
+              {
+                "from": 0.5,
+                "to": 0.6,
+                "n": 258,
+                "forecast": 0.5543,
+                "observed": 0.5,
+                "small": false
+              },
+              {
+                "from": 0.6,
+                "to": 0.7,
+                "n": 254,
+                "forecast": 0.6276,
+                "observed": 0.5157,
+                "small": false
+              },
+              {
+                "from": 0.7,
+                "to": 0.8,
+                "n": 29,
+                "forecast": 0.7548,
+                "observed": 0.6207,
+                "small": true
+              },
+              {
+                "from": 0.8,
+                "to": 0.9,
+                "n": 24,
+                "forecast": 0.8516,
+                "observed": 0.8333,
+                "small": true
+              },
+              {
+                "from": 0.9,
+                "to": 1,
+                "n": 13,
+                "forecast": 0.9293,
+                "observed": 0.8462,
+                "small": true
+              }
+            ]
+          },
+          "full": {
+            "n": 578,
+            "brier": 0.49433,
+            "accuracy": 0.5346,
+            "small": false,
+            "bins": [
+              {
+                "from": 0.5,
+                "to": 0.6,
+                "n": 258,
+                "forecast": 0.5543,
+                "observed": 0.5,
+                "small": false
+              },
+              {
+                "from": 0.6,
+                "to": 0.7,
+                "n": 254,
+                "forecast": 0.6276,
+                "observed": 0.5157,
+                "small": false
+              },
+              {
+                "from": 0.7,
+                "to": 0.8,
+                "n": 29,
+                "forecast": 0.7548,
+                "observed": 0.6207,
+                "small": true
+              },
+              {
+                "from": 0.8,
+                "to": 0.9,
+                "n": 24,
+                "forecast": 0.8516,
+                "observed": 0.8333,
+                "small": true
+              },
+              {
+                "from": 0.9,
+                "to": 1,
+                "n": 13,
+                "forecast": 0.9293,
+                "observed": 0.8462,
+                "small": true
+              }
+            ]
+          }
+        }
+      ],
+      "errors": [
+        {
+          "key": "score",
+          "label": "Score per side · sets",
+          "n": 1156,
+          "events": 578,
+          "small": false,
+          "baseline": 0.686,
+          "form": 0.6756,
+          "withoutNews": 0.6756,
+          "full": 0.6756
+        },
+        {
+          "key": "total",
+          "label": "Total games",
+          "n": 578,
+          "events": 578,
+          "small": false,
+          "baseline": 4.9331,
+          "form": 4.9409,
+          "withoutNews": 4.9409,
+          "full": 4.9409
+        }
+      ],
+      "matched": []
+    },
+    {
+      "id": "EPL",
+      "sport": "soccer",
+      "label": "Premier League",
+      "n": 380,
+      "from": "2024-08-01",
+      "history": 377,
+      "withNews": 0,
+      "markets": [
+        {
+          "key": "winner",
+          "label": "90-minute result",
+          "baseline": {
+            "n": 380,
+            "brier": 0.62344,
+            "accuracy": 0.46316,
+            "small": false,
+            "bins": [
+              {
+                "from": 0.3,
+                "to": 0.4,
+                "n": 54,
+                "forecast": 0.3893,
+                "observed": 0.3519,
+                "small": false
+              },
+              {
+                "from": 0.4,
+                "to": 0.5,
+                "n": 258,
+                "forecast": 0.4437,
+                "observed": 0.4341,
+                "small": false
+              },
+              {
+                "from": 0.5,
+                "to": 0.6,
+                "n": 67,
+                "forecast": 0.5335,
+                "observed": 0.6567,
+                "small": false
+              },
+              {
+                "from": 0.6,
+                "to": 0.7,
+                "n": 1,
+                "forecast": 0.6259,
+                "observed": 1,
+                "small": true
+              }
+            ]
+          },
+          "form": {
+            "n": 380,
+            "brier": 0.60378,
+            "accuracy": 0.51842,
+            "small": false,
+            "bins": [
+              {
+                "from": 0.3,
+                "to": 0.4,
+                "n": 37,
+                "forecast": 0.3901,
+                "observed": 0.2973,
+                "small": false
+              },
+              {
+                "from": 0.4,
+                "to": 0.5,
+                "n": 148,
+                "forecast": 0.447,
+                "observed": 0.5,
+                "small": false
+              },
+              {
+                "from": 0.5,
+                "to": 0.6,
+                "n": 106,
+                "forecast": 0.547,
+                "observed": 0.5094,
+                "small": false
+              },
+              {
+                "from": 0.6,
+                "to": 0.7,
+                "n": 65,
+                "forecast": 0.644,
+                "observed": 0.6,
+                "small": false
+              },
+              {
+                "from": 0.7,
+                "to": 0.8,
+                "n": 21,
+                "forecast": 0.7413,
+                "observed": 0.7619,
+                "small": true
+              },
+              {
+                "from": 0.8,
+                "to": 0.9,
+                "n": 3,
+                "forecast": 0.8266,
+                "observed": 1,
+                "small": true
+              }
+            ]
+          },
+          "withoutNews": {
+            "n": 380,
+            "brier": 0.60378,
+            "accuracy": 0.51842,
+            "small": false,
+            "bins": [
+              {
+                "from": 0.3,
+                "to": 0.4,
+                "n": 37,
+                "forecast": 0.3901,
+                "observed": 0.2973,
+                "small": false
+              },
+              {
+                "from": 0.4,
+                "to": 0.5,
+                "n": 148,
+                "forecast": 0.447,
+                "observed": 0.5,
+                "small": false
+              },
+              {
+                "from": 0.5,
+                "to": 0.6,
+                "n": 106,
+                "forecast": 0.547,
+                "observed": 0.5094,
+                "small": false
+              },
+              {
+                "from": 0.6,
+                "to": 0.7,
+                "n": 65,
+                "forecast": 0.644,
+                "observed": 0.6,
+                "small": false
+              },
+              {
+                "from": 0.7,
+                "to": 0.8,
+                "n": 21,
+                "forecast": 0.7413,
+                "observed": 0.7619,
+                "small": true
+              },
+              {
+                "from": 0.8,
+                "to": 0.9,
+                "n": 3,
+                "forecast": 0.8266,
+                "observed": 1,
+                "small": true
+              }
+            ]
+          },
+          "full": {
+            "n": 380,
+            "brier": 0.60378,
+            "accuracy": 0.51842,
+            "small": false,
+            "bins": [
+              {
+                "from": 0.3,
+                "to": 0.4,
+                "n": 37,
+                "forecast": 0.3901,
+                "observed": 0.2973,
+                "small": false
+              },
+              {
+                "from": 0.4,
+                "to": 0.5,
+                "n": 148,
+                "forecast": 0.447,
+                "observed": 0.5,
+                "small": false
+              },
+              {
+                "from": 0.5,
+                "to": 0.6,
+                "n": 106,
+                "forecast": 0.547,
+                "observed": 0.5094,
+                "small": false
+              },
+              {
+                "from": 0.6,
+                "to": 0.7,
+                "n": 65,
+                "forecast": 0.644,
+                "observed": 0.6,
+                "small": false
+              },
+              {
+                "from": 0.7,
+                "to": 0.8,
+                "n": 21,
+                "forecast": 0.7413,
+                "observed": 0.7619,
+                "small": true
+              },
+              {
+                "from": 0.8,
+                "to": 0.9,
+                "n": 3,
+                "forecast": 0.8266,
+                "observed": 1,
+                "small": true
+              }
+            ]
+          }
+        },
+        {
+          "key": "total",
+          "label": "Total goals · 2.5",
+          "baseline": {
+            "n": 380,
+            "brier": 0.49064,
+            "accuracy": 0.56579,
+            "small": false,
+            "bins": [
+              {
+                "from": 0.5,
+                "to": 0.6,
+                "n": 380,
+                "forecast": 0.5602,
+                "observed": 0.5658,
+                "small": false
+              }
+            ]
+          },
+          "form": {
+            "n": 380,
+            "brier": 0.49328,
+            "accuracy": 0.57632,
+            "small": false,
+            "bins": [
+              {
+                "from": 0.5,
+                "to": 0.6,
+                "n": 221,
+                "forecast": 0.5553,
+                "observed": 0.5701,
+                "small": false
+              },
+              {
+                "from": 0.6,
+                "to": 0.7,
+                "n": 152,
+                "forecast": 0.637,
+                "observed": 0.5987,
+                "small": false
+              },
+              {
+                "from": 0.7,
+                "to": 0.8,
+                "n": 7,
+                "forecast": 0.7175,
+                "observed": 0.2857,
+                "small": true
+              }
+            ]
+          },
+          "withoutNews": {
+            "n": 380,
+            "brier": 0.49328,
+            "accuracy": 0.57632,
+            "small": false,
+            "bins": [
+              {
+                "from": 0.5,
+                "to": 0.6,
+                "n": 221,
+                "forecast": 0.5553,
+                "observed": 0.5701,
+                "small": false
+              },
+              {
+                "from": 0.6,
+                "to": 0.7,
+                "n": 152,
+                "forecast": 0.637,
+                "observed": 0.5987,
+                "small": false
+              },
+              {
+                "from": 0.7,
+                "to": 0.8,
+                "n": 7,
+                "forecast": 0.7175,
+                "observed": 0.2857,
+                "small": true
+              }
+            ]
+          },
+          "full": {
+            "n": 380,
+            "brier": 0.49328,
+            "accuracy": 0.57632,
+            "small": false,
+            "bins": [
+              {
+                "from": 0.5,
+                "to": 0.6,
+                "n": 221,
+                "forecast": 0.5553,
+                "observed": 0.5701,
+                "small": false
+              },
+              {
+                "from": 0.6,
+                "to": 0.7,
+                "n": 152,
+                "forecast": 0.637,
+                "observed": 0.5987,
+                "small": false
+              },
+              {
+                "from": 0.7,
+                "to": 0.8,
+                "n": 7,
+                "forecast": 0.7175,
+                "observed": 0.2857,
+                "small": true
+              }
+            ]
+          }
+        },
+        {
+          "key": "btts",
+          "label": "Both teams to score",
+          "baseline": {
+            "n": 380,
+            "brier": 0.48961,
+            "accuracy": 0.57368,
+            "small": false,
+            "bins": [
+              {
+                "from": 0.5,
+                "to": 0.6,
+                "n": 380,
+                "forecast": 0.5816,
+                "observed": 0.5737,
+                "small": false
+              }
+            ]
+          },
+          "form": {
+            "n": 380,
+            "brier": 0.49354,
+            "accuracy": 0.57632,
+            "small": false,
+            "bins": [
+              {
+                "from": 0.5,
+                "to": 0.6,
+                "n": 238,
+                "forecast": 0.5551,
+                "observed": 0.5882,
+                "small": false
+              },
+              {
+                "from": 0.6,
+                "to": 0.7,
+                "n": 139,
+                "forecast": 0.6327,
+                "observed": 0.5683,
+                "small": false
+              },
+              {
+                "from": 0.7,
+                "to": 0.8,
+                "n": 3,
+                "forecast": 0.717,
+                "observed": 0,
+                "small": true
+              }
+            ]
+          },
+          "withoutNews": {
+            "n": 380,
+            "brier": 0.49354,
+            "accuracy": 0.57632,
+            "small": false,
+            "bins": [
+              {
+                "from": 0.5,
+                "to": 0.6,
+                "n": 238,
+                "forecast": 0.5551,
+                "observed": 0.5882,
+                "small": false
+              },
+              {
+                "from": 0.6,
+                "to": 0.7,
+                "n": 139,
+                "forecast": 0.6327,
+                "observed": 0.5683,
+                "small": false
+              },
+              {
+                "from": 0.7,
+                "to": 0.8,
+                "n": 3,
+                "forecast": 0.717,
+                "observed": 0,
+                "small": true
+              }
+            ]
+          },
+          "full": {
+            "n": 380,
+            "brier": 0.49354,
+            "accuracy": 0.57632,
+            "small": false,
+            "bins": [
+              {
+                "from": 0.5,
+                "to": 0.6,
+                "n": 238,
+                "forecast": 0.5551,
+                "observed": 0.5882,
+                "small": false
+              },
+              {
+                "from": 0.6,
+                "to": 0.7,
+                "n": 139,
+                "forecast": 0.6327,
+                "observed": 0.5683,
+                "small": false
+              },
+              {
+                "from": 0.7,
+                "to": 0.8,
+                "n": 3,
+                "forecast": 0.717,
+                "observed": 0,
+                "small": true
+              }
+            ]
+          }
+        }
+      ],
+      "errors": [
+        {
+          "key": "score",
+          "label": "Score per side · goals",
+          "n": 760,
+          "events": 380,
+          "small": false,
+          "baseline": 0.9601,
+          "form": 0.944,
+          "withoutNews": 0.944,
+          "full": 0.944
+        },
+        {
+          "key": "total",
+          "label": "Total goals",
+          "n": 380,
+          "events": 380,
+          "small": false,
+          "baseline": 1.2687,
+          "form": 1.3113,
+          "withoutNews": 1.3113,
+          "full": 1.3113
+        }
+      ],
+      "matched": []
+    },
+    {
+      "id": "NFL",
+      "sport": "nfl",
+      "label": "NFL",
+      "n": 285,
+      "from": "2024-09-01",
+      "history": 285,
+      "withNews": 1,
+      "markets": [
+        {
+          "key": "winner",
+          "label": "Match winner",
+          "baseline": {
+            "n": 285,
+            "brier": 0.44225,
+            "accuracy": 0.65263,
+            "small": false,
+            "bins": [
+              {
+                "from": 0.4,
+                "to": 0.5,
+                "n": 29,
+                "forecast": 0.4924,
+                "observed": 0.4828,
+                "small": true
+              },
+              {
+                "from": 0.5,
+                "to": 0.6,
+                "n": 160,
+                "forecast": 0.5447,
+                "observed": 0.6125,
+                "small": false
+              },
+              {
+                "from": 0.6,
+                "to": 0.7,
+                "n": 80,
+                "forecast": 0.6451,
+                "observed": 0.7625,
+                "small": false
+              },
+              {
+                "from": 0.7,
+                "to": 0.8,
+                "n": 15,
+                "forecast": 0.7428,
+                "observed": 0.8,
+                "small": true
+              },
+              {
+                "from": 0.8,
+                "to": 0.9,
+                "n": 1,
+                "forecast": 0.8005,
+                "observed": 1,
+                "small": true
+              }
+            ]
+          },
+          "form": {
+            "n": 285,
+            "brier": 0.43331,
+            "accuracy": 0.67719,
+            "small": false,
+            "bins": [
+              {
+                "from": 0.4,
+                "to": 0.5,
+                "n": 20,
+                "forecast": 0.4914,
+                "observed": 0.45,
+                "small": true
+              },
+              {
+                "from": 0.5,
+                "to": 0.6,
+                "n": 128,
+                "forecast": 0.5476,
+                "observed": 0.6563,
+                "small": false
+              },
+              {
+                "from": 0.6,
+                "to": 0.7,
+                "n": 90,
+                "forecast": 0.6439,
+                "observed": 0.7111,
+                "small": false
+              },
+              {
+                "from": 0.7,
+                "to": 0.8,
+                "n": 36,
+                "forecast": 0.7405,
+                "observed": 0.7222,
+                "small": false
+              },
+              {
+                "from": 0.8,
+                "to": 0.9,
+                "n": 11,
+                "forecast": 0.8322,
+                "observed": 0.9091,
+                "small": true
+              }
+            ]
+          },
+          "withoutNews": {
+            "n": 285,
+            "brier": 0.43331,
+            "accuracy": 0.67719,
+            "small": false,
+            "bins": [
+              {
+                "from": 0.4,
+                "to": 0.5,
+                "n": 20,
+                "forecast": 0.4914,
+                "observed": 0.45,
+                "small": true
+              },
+              {
+                "from": 0.5,
+                "to": 0.6,
+                "n": 128,
+                "forecast": 0.5476,
+                "observed": 0.6563,
+                "small": false
+              },
+              {
+                "from": 0.6,
+                "to": 0.7,
+                "n": 90,
+                "forecast": 0.6439,
+                "observed": 0.7111,
+                "small": false
+              },
+              {
+                "from": 0.7,
+                "to": 0.8,
+                "n": 36,
+                "forecast": 0.7405,
+                "observed": 0.7222,
+                "small": false
+              },
+              {
+                "from": 0.8,
+                "to": 0.9,
+                "n": 11,
+                "forecast": 0.8322,
+                "observed": 0.9091,
+                "small": true
+              }
+            ]
+          },
+          "full": {
+            "n": 285,
+            "brier": 0.43321,
+            "accuracy": 0.67719,
+            "small": false,
+            "bins": [
+              {
+                "from": 0.4,
+                "to": 0.5,
+                "n": 20,
+                "forecast": 0.4914,
+                "observed": 0.45,
+                "small": true
+              },
+              {
+                "from": 0.5,
+                "to": 0.6,
+                "n": 128,
+                "forecast": 0.5476,
+                "observed": 0.6563,
+                "small": false
+              },
+              {
+                "from": 0.6,
+                "to": 0.7,
+                "n": 89,
+                "forecast": 0.6435,
+                "observed": 0.7079,
+                "small": false
+              },
+              {
+                "from": 0.7,
+                "to": 0.8,
+                "n": 37,
+                "forecast": 0.7395,
+                "observed": 0.7297,
+                "small": false
+              },
+              {
+                "from": 0.8,
+                "to": 0.9,
+                "n": 11,
+                "forecast": 0.8322,
+                "observed": 0.9091,
+                "small": true
+              }
+            ]
+          }
+        },
+        {
+          "key": "spread",
+          "label": "Home −3.5 spread",
+          "baseline": {
+            "n": 285,
+            "brier": 0.44398,
+            "accuracy": 0.64912,
+            "small": false,
+            "bins": [
+              {
+                "from": 0.5,
+                "to": 0.6,
+                "n": 160,
+                "forecast": 0.5497,
+                "observed": 0.5813,
+                "small": false
+              },
+              {
+                "from": 0.6,
+                "to": 0.7,
+                "n": 101,
+                "forecast": 0.6402,
+                "observed": 0.7426,
+                "small": false
+              },
+              {
+                "from": 0.7,
+                "to": 0.8,
+                "n": 22,
+                "forecast": 0.7274,
+                "observed": 0.7273,
+                "small": true
+              },
+              {
+                "from": 0.8,
+                "to": 0.9,
+                "n": 2,
+                "forecast": 0.8336,
+                "observed": 0.5,
+                "small": true
+              }
+            ]
+          },
+          "form": {
+            "n": 285,
+            "brier": 0.4294,
+            "accuracy": 0.67719,
+            "small": false,
+            "bins": [
+              {
+                "from": 0.5,
+                "to": 0.6,
+                "n": 126,
+                "forecast": 0.552,
+                "observed": 0.5794,
+                "small": false
+              },
+              {
+                "from": 0.6,
+                "to": 0.7,
+                "n": 101,
+                "forecast": 0.6481,
+                "observed": 0.7624,
+                "small": false
+              },
+              {
+                "from": 0.7,
+                "to": 0.8,
+                "n": 49,
+                "forecast": 0.7383,
+                "observed": 0.7347,
+                "small": false
+              },
+              {
+                "from": 0.8,
+                "to": 0.9,
+                "n": 9,
+                "forecast": 0.838,
+                "observed": 0.7778,
+                "small": true
+              }
+            ]
+          },
+          "withoutNews": {
+            "n": 285,
+            "brier": 0.4294,
+            "accuracy": 0.67719,
+            "small": false,
+            "bins": [
+              {
+                "from": 0.5,
+                "to": 0.6,
+                "n": 126,
+                "forecast": 0.552,
+                "observed": 0.5794,
+                "small": false
+              },
+              {
+                "from": 0.6,
+                "to": 0.7,
+                "n": 101,
+                "forecast": 0.6481,
+                "observed": 0.7624,
+                "small": false
+              },
+              {
+                "from": 0.7,
+                "to": 0.8,
+                "n": 49,
+                "forecast": 0.7383,
+                "observed": 0.7347,
+                "small": false
+              },
+              {
+                "from": 0.8,
+                "to": 0.9,
+                "n": 9,
+                "forecast": 0.838,
+                "observed": 0.7778,
+                "small": true
+              }
+            ]
+          },
+          "full": {
+            "n": 285,
+            "brier": 0.42963,
+            "accuracy": 0.67719,
+            "small": false,
+            "bins": [
+              {
+                "from": 0.5,
+                "to": 0.6,
+                "n": 125,
+                "forecast": 0.5517,
+                "observed": 0.584,
+                "small": false
+              },
+              {
+                "from": 0.6,
+                "to": 0.7,
+                "n": 102,
+                "forecast": 0.6478,
+                "observed": 0.7549,
+                "small": false
+              },
+              {
+                "from": 0.7,
+                "to": 0.8,
+                "n": 49,
+                "forecast": 0.7383,
+                "observed": 0.7347,
+                "small": false
+              },
+              {
+                "from": 0.8,
+                "to": 0.9,
+                "n": 9,
+                "forecast": 0.838,
+                "observed": 0.7778,
+                "small": true
+              }
+            ]
+          }
+        },
+        {
+          "key": "total",
+          "label": "Total points · 44.5",
+          "baseline": {
+            "n": 285,
+            "brier": 0.50177,
+            "accuracy": 0.47719,
+            "small": false,
+            "bins": [
+              {
+                "from": 0.5,
+                "to": 0.6,
+                "n": 285,
+                "forecast": 0.5147,
+                "observed": 0.4772,
+                "small": false
+              }
+            ]
+          },
+          "form": {
+            "n": 285,
+            "brier": 0.48726,
+            "accuracy": 0.5614,
+            "small": false,
+            "bins": [
+              {
+                "from": 0.5,
+                "to": 0.6,
+                "n": 248,
+                "forecast": 0.5434,
+                "observed": 0.5524,
+                "small": false
+              },
+              {
+                "from": 0.6,
+                "to": 0.7,
+                "n": 37,
+                "forecast": 0.6236,
+                "observed": 0.6216,
+                "small": false
+              }
+            ]
+          },
+          "withoutNews": {
+            "n": 285,
+            "brier": 0.48729,
+            "accuracy": 0.5614,
+            "small": false,
+            "bins": [
+              {
+                "from": 0.5,
+                "to": 0.6,
+                "n": 248,
+                "forecast": 0.5433,
+                "observed": 0.5524,
+                "small": false
+              },
+              {
+                "from": 0.6,
+                "to": 0.7,
+                "n": 37,
+                "forecast": 0.6236,
+                "observed": 0.6216,
+                "small": false
+              }
+            ]
+          },
+          "full": {
+            "n": 285,
+            "brier": 0.48772,
+            "accuracy": 0.5614,
+            "small": false,
+            "bins": [
+              {
+                "from": 0.5,
+                "to": 0.6,
+                "n": 248,
+                "forecast": 0.5431,
+                "observed": 0.5524,
+                "small": false
+              },
+              {
+                "from": 0.6,
+                "to": 0.7,
+                "n": 37,
+                "forecast": 0.6236,
+                "observed": 0.6216,
+                "small": false
+              }
+            ]
+          }
+        }
+      ],
+      "errors": [
+        {
+          "key": "score",
+          "label": "Score per side · points",
+          "n": 570,
+          "events": 285,
+          "small": false,
+          "baseline": 7.4994,
+          "form": 7.3513,
+          "withoutNews": 7.3516,
+          "full": 7.3555
+        },
+        {
+          "key": "total",
+          "label": "Total points",
+          "n": 285,
+          "events": 285,
+          "small": false,
+          "baseline": 10.1649,
+          "form": 9.9497,
+          "withoutNews": 9.9504,
+          "full": 9.9582
+        },
+        {
+          "key": "spread",
+          "label": "Point margin",
+          "n": 285,
+          "events": 285,
+          "small": false,
+          "baseline": 10.363,
+          "form": 10.2092,
+          "withoutNews": 10.2092,
+          "full": 10.2124
+        },
+        {
+          "key": "passing",
+          "label": "passing",
+          "n": 570,
+          "events": 278,
+          "small": false,
+          "baseline": 68.1749,
+          "form": 68.7503,
+          "withoutNews": 68.7519,
+          "full": 68.7571
+        },
+        {
+          "key": "rushing",
+          "label": "rushing",
+          "n": 1527,
+          "events": 279,
+          "small": false,
+          "baseline": 21.3801,
+          "form": 21.4633,
+          "withoutNews": 21.4633,
+          "full": 21.4628
+        },
+        {
+          "key": "receiving",
+          "label": "receiving",
+          "n": 3102,
+          "events": 279,
+          "small": false,
+          "baseline": 21.7373,
+          "form": 22.0246,
+          "withoutNews": 22.0246,
+          "full": 22.0268
+        }
+      ],
+      "news": {
+        "baseline": {
+          "n": 1,
+          "brier": 0.23146,
+          "accuracy": 1,
+          "small": true,
+          "bins": [
+            {
+              "from": 0.6,
+              "to": 0.7,
+              "n": 1,
+              "forecast": 0.6468,
+              "observed": 1,
+              "small": true
+            }
+          ]
+        },
+        "form": {
+          "n": 1,
+          "brier": 0.1907,
+          "accuracy": 1,
+          "small": true,
+          "bins": [
+            {
+              "from": 0.6,
+              "to": 0.7,
+              "n": 1,
+              "forecast": 0.6788,
+              "observed": 1,
+              "small": true
+            }
+          ]
+        },
+        "withoutNews": {
+          "n": 1,
+          "brier": 0.1907,
+          "accuracy": 1,
+          "small": true,
+          "bins": [
+            {
+              "from": 0.6,
+              "to": 0.7,
+              "n": 1,
+              "forecast": 0.6788,
+              "observed": 1,
+              "small": true
+            }
+          ]
+        },
+        "full": {
+          "n": 1,
+          "brier": 0.16164,
+          "accuracy": 1,
+          "small": true,
+          "bins": [
+            {
+              "from": 0.7,
+              "to": 0.8,
+              "n": 1,
+              "forecast": 0.7038,
+              "observed": 1,
+              "small": true
+            }
+          ]
+        }
+      },
+      "latestNews": {
+        "baseline": {
+          "n": 1,
+          "brier": 0.23146,
+          "accuracy": 1,
+          "small": true,
+          "bins": [
+            {
+              "from": 0.6,
+              "to": 0.7,
+              "n": 1,
+              "forecast": 0.6468,
+              "observed": 1,
+              "small": true
+            }
+          ]
+        },
+        "form": {
+          "n": 1,
+          "brier": 0.1907,
+          "accuracy": 1,
+          "small": true,
+          "bins": [
+            {
+              "from": 0.6,
+              "to": 0.7,
+              "n": 1,
+              "forecast": 0.6788,
+              "observed": 1,
+              "small": true
+            }
+          ]
+        },
+        "withoutNews": {
+          "n": 1,
+          "brier": 0.1907,
+          "accuracy": 1,
+          "small": true,
+          "bins": [
+            {
+              "from": 0.6,
+              "to": 0.7,
+              "n": 1,
+              "forecast": 0.6788,
+              "observed": 1,
+              "small": true
+            }
+          ]
+        },
+        "full": {
+          "n": 1,
+          "brier": 0.14317,
+          "accuracy": 1,
+          "small": true,
+          "bins": [
+            {
+              "from": 0.7,
+              "to": 0.8,
+              "n": 1,
+              "forecast": 0.7209,
+              "observed": 1,
+              "small": true
+            }
+          ]
+        }
+      },
+      "matched": [
+        {
+          "bookmaker": "DraftKings",
+          "market": "h2h",
+          "rule": "incl_ot",
+          "events": 1,
+          "model": {
+            "n": 1,
+            "brier": 0.15426,
+            "accuracy": 1,
+            "small": true,
+            "bins": [
+              {
+                "from": 0.7,
+                "to": 0.8,
+                "n": 1,
+                "forecast": 0.7223,
+                "observed": 1,
+                "small": true
+              }
+            ]
+          },
+          "book": {
+            "n": 1,
+            "brier": 0.19122,
+            "accuracy": 1,
+            "small": true,
+            "bins": [
+              {
+                "from": 0.6,
+                "to": 0.7,
+                "n": 1,
+                "forecast": 0.6908,
+                "observed": 1,
+                "small": true
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "NBA",
+      "sport": "basketball",
+      "label": "NBA",
+      "n": 309,
+      "from": "2024-12-01",
+      "history": 309,
+      "withNews": 3,
+      "markets": [
+        {
+          "key": "winner",
+          "label": "Match winner",
+          "baseline": {
+            "n": 309,
+            "brier": 0.45429,
+            "accuracy": 0.61812,
+            "small": false,
+            "bins": [
+              {
+                "from": 0.5,
+                "to": 0.6,
+                "n": 168,
+                "forecast": 0.552,
+                "observed": 0.5595,
+                "small": false
+              },
+              {
+                "from": 0.6,
+                "to": 0.7,
+                "n": 107,
+                "forecast": 0.6412,
+                "observed": 0.6542,
+                "small": false
+              },
+              {
+                "from": 0.7,
+                "to": 0.8,
+                "n": 31,
+                "forecast": 0.7376,
+                "observed": 0.7742,
+                "small": false
+              },
+              {
+                "from": 0.8,
+                "to": 0.9,
+                "n": 3,
+                "forecast": 0.8393,
+                "observed": 1,
+                "small": true
+              }
+            ]
+          },
+          "form": {
+            "n": 309,
+            "brier": 0.44309,
+            "accuracy": 0.65372,
+            "small": false,
+            "bins": [
+              {
+                "from": 0.5,
+                "to": 0.6,
+                "n": 151,
+                "forecast": 0.5506,
+                "observed": 0.6291,
+                "small": false
+              },
+              {
+                "from": 0.6,
+                "to": 0.7,
+                "n": 90,
+                "forecast": 0.643,
+                "observed": 0.6,
+                "small": false
+              },
+              {
+                "from": 0.7,
+                "to": 0.8,
+                "n": 57,
+                "forecast": 0.7395,
+                "observed": 0.7368,
+                "small": false
+              },
+              {
+                "from": 0.8,
+                "to": 0.9,
+                "n": 10,
+                "forecast": 0.835,
+                "observed": 1,
+                "small": true
+              },
+              {
+                "from": 0.9,
+                "to": 1,
+                "n": 1,
+                "forecast": 0.901,
+                "observed": 1,
+                "small": true
+              }
+            ]
+          },
+          "withoutNews": {
+            "n": 309,
+            "brier": 0.44309,
+            "accuracy": 0.65372,
+            "small": false,
+            "bins": [
+              {
+                "from": 0.5,
+                "to": 0.6,
+                "n": 151,
+                "forecast": 0.5506,
+                "observed": 0.6291,
+                "small": false
+              },
+              {
+                "from": 0.6,
+                "to": 0.7,
+                "n": 90,
+                "forecast": 0.643,
+                "observed": 0.6,
+                "small": false
+              },
+              {
+                "from": 0.7,
+                "to": 0.8,
+                "n": 57,
+                "forecast": 0.7395,
+                "observed": 0.7368,
+                "small": false
+              },
+              {
+                "from": 0.8,
+                "to": 0.9,
+                "n": 10,
+                "forecast": 0.835,
+                "observed": 1,
+                "small": true
+              },
+              {
+                "from": 0.9,
+                "to": 1,
+                "n": 1,
+                "forecast": 0.901,
+                "observed": 1,
+                "small": true
+              }
+            ]
+          },
+          "full": {
+            "n": 309,
+            "brier": 0.44385,
+            "accuracy": 0.65372,
+            "small": false,
+            "bins": [
+              {
+                "from": 0.5,
+                "to": 0.6,
+                "n": 150,
+                "forecast": 0.5509,
+                "observed": 0.6333,
+                "small": false
+              },
+              {
+                "from": 0.6,
+                "to": 0.7,
+                "n": 91,
+                "forecast": 0.6429,
+                "observed": 0.5934,
+                "small": false
+              },
+              {
+                "from": 0.7,
+                "to": 0.8,
+                "n": 57,
+                "forecast": 0.7395,
+                "observed": 0.7368,
+                "small": false
+              },
+              {
+                "from": 0.8,
+                "to": 0.9,
+                "n": 10,
+                "forecast": 0.835,
+                "observed": 1,
+                "small": true
+              },
+              {
+                "from": 0.9,
+                "to": 1,
+                "n": 1,
+                "forecast": 0.901,
+                "observed": 1,
+                "small": true
+              }
+            ]
+          }
+        },
+        {
+          "key": "spread",
+          "label": "Home −4.5 spread",
+          "baseline": {
+            "n": 309,
+            "brier": 0.43438,
+            "accuracy": 0.66019,
+            "small": false,
+            "bins": [
+              {
+                "from": 0.5,
+                "to": 0.6,
+                "n": 188,
+                "forecast": 0.549,
+                "observed": 0.5851,
+                "small": false
+              },
+              {
+                "from": 0.6,
+                "to": 0.7,
+                "n": 84,
+                "forecast": 0.6469,
+                "observed": 0.7143,
+                "small": false
+              },
+              {
+                "from": 0.7,
+                "to": 0.8,
+                "n": 35,
+                "forecast": 0.739,
+                "observed": 0.9143,
+                "small": false
+              },
+              {
+                "from": 0.8,
+                "to": 0.9,
+                "n": 2,
+                "forecast": 0.8363,
+                "observed": 1,
+                "small": true
+              }
+            ]
+          },
+          "form": {
+            "n": 309,
+            "brier": 0.42285,
+            "accuracy": 0.64725,
+            "small": false,
+            "bins": [
+              {
+                "from": 0.5,
+                "to": 0.6,
+                "n": 150,
+                "forecast": 0.5531,
+                "observed": 0.5067,
+                "small": false
+              },
+              {
+                "from": 0.6,
+                "to": 0.7,
+                "n": 94,
+                "forecast": 0.6426,
+                "observed": 0.734,
+                "small": false
+              },
+              {
+                "from": 0.7,
+                "to": 0.8,
+                "n": 49,
+                "forecast": 0.7347,
+                "observed": 0.8163,
+                "small": false
+              },
+              {
+                "from": 0.8,
+                "to": 0.9,
+                "n": 16,
+                "forecast": 0.8288,
+                "observed": 0.9375,
+                "small": true
+              }
+            ]
+          },
+          "withoutNews": {
+            "n": 309,
+            "brier": 0.42285,
+            "accuracy": 0.64725,
+            "small": false,
+            "bins": [
+              {
+                "from": 0.5,
+                "to": 0.6,
+                "n": 150,
+                "forecast": 0.5531,
+                "observed": 0.5067,
+                "small": false
+              },
+              {
+                "from": 0.6,
+                "to": 0.7,
+                "n": 94,
+                "forecast": 0.6426,
+                "observed": 0.734,
+                "small": false
+              },
+              {
+                "from": 0.7,
+                "to": 0.8,
+                "n": 49,
+                "forecast": 0.7347,
+                "observed": 0.8163,
+                "small": false
+              },
+              {
+                "from": 0.8,
+                "to": 0.9,
+                "n": 16,
+                "forecast": 0.8288,
+                "observed": 0.9375,
+                "small": true
+              }
+            ]
+          },
+          "full": {
+            "n": 309,
+            "brier": 0.42367,
+            "accuracy": 0.64725,
+            "small": false,
+            "bins": [
+              {
+                "from": 0.5,
+                "to": 0.6,
+                "n": 150,
+                "forecast": 0.5531,
+                "observed": 0.5067,
+                "small": false
+              },
+              {
+                "from": 0.6,
+                "to": 0.7,
+                "n": 93,
+                "forecast": 0.6426,
+                "observed": 0.7419,
+                "small": false
+              },
+              {
+                "from": 0.7,
+                "to": 0.8,
+                "n": 50,
+                "forecast": 0.735,
+                "observed": 0.8,
+                "small": false
+              },
+              {
+                "from": 0.8,
+                "to": 0.9,
+                "n": 16,
+                "forecast": 0.8288,
+                "observed": 0.9375,
+                "small": true
+              }
+            ]
+          }
+        },
+        {
+          "key": "total",
+          "label": "Total points · 225.5",
+          "baseline": {
+            "n": 309,
+            "brier": 0.50574,
+            "accuracy": 0.50162,
+            "small": false,
+            "bins": [
+              {
+                "from": 0.5,
+                "to": 0.6,
+                "n": 309,
+                "forecast": 0.5552,
+                "observed": 0.5016,
+                "small": false
+              }
+            ]
+          },
+          "form": {
+            "n": 309,
+            "brier": 0.46629,
+            "accuracy": 0.62136,
+            "small": false,
+            "bins": [
+              {
+                "from": 0.5,
+                "to": 0.6,
+                "n": 239,
+                "forecast": 0.5443,
+                "observed": 0.5858,
+                "small": false
+              },
+              {
+                "from": 0.6,
+                "to": 0.7,
+                "n": 68,
+                "forecast": 0.6282,
+                "observed": 0.7353,
+                "small": false
+              },
+              {
+                "from": 0.7,
+                "to": 0.8,
+                "n": 2,
+                "forecast": 0.7068,
+                "observed": 1,
+                "small": true
+              }
+            ]
+          },
+          "withoutNews": {
+            "n": 309,
+            "brier": 0.46629,
+            "accuracy": 0.62136,
+            "small": false,
+            "bins": [
+              {
+                "from": 0.5,
+                "to": 0.6,
+                "n": 239,
+                "forecast": 0.5443,
+                "observed": 0.5858,
+                "small": false
+              },
+              {
+                "from": 0.6,
+                "to": 0.7,
+                "n": 68,
+                "forecast": 0.6282,
+                "observed": 0.7353,
+                "small": false
+              },
+              {
+                "from": 0.7,
+                "to": 0.8,
+                "n": 2,
+                "forecast": 0.7068,
+                "observed": 1,
+                "small": true
+              }
+            ]
+          },
+          "full": {
+            "n": 309,
+            "brier": 0.46568,
+            "accuracy": 0.61812,
+            "small": false,
+            "bins": [
+              {
+                "from": 0.5,
+                "to": 0.6,
+                "n": 237,
+                "forecast": 0.5446,
+                "observed": 0.5781,
+                "small": false
+              },
+              {
+                "from": 0.6,
+                "to": 0.7,
+                "n": 70,
+                "forecast": 0.6287,
+                "observed": 0.7429,
+                "small": false
+              },
+              {
+                "from": 0.7,
+                "to": 0.8,
+                "n": 2,
+                "forecast": 0.7068,
+                "observed": 1,
+                "small": true
+              }
+            ]
+          }
+        }
+      ],
+      "errors": [
+        {
+          "key": "score",
+          "label": "Score per side · points",
+          "n": 618,
+          "events": 309,
+          "small": false,
+          "baseline": 9.9188,
+          "form": 9.4896,
+          "withoutNews": 9.4896,
+          "full": 9.4974
+        },
+        {
+          "key": "total",
+          "label": "Total points",
+          "n": 309,
+          "events": 309,
+          "small": false,
+          "baseline": 15.8447,
+          "form": 14.9312,
+          "withoutNews": 14.9312,
+          "full": 14.9097
+        },
+        {
+          "key": "spread",
+          "label": "Point margin",
+          "n": 309,
+          "events": 309,
+          "small": false,
+          "baseline": 11.6963,
+          "form": 11.506,
+          "withoutNews": 11.506,
+          "full": 11.5176
+        },
+        {
+          "key": "points",
+          "label": "points",
+          "n": 608,
+          "events": 59,
+          "small": false,
+          "baseline": 5.7786,
+          "form": 5.7806,
+          "withoutNews": 5.7806,
+          "full": 5.801
+        },
+        {
+          "key": "rebounds",
+          "label": "rebounds",
+          "n": 608,
+          "events": 59,
+          "small": false,
+          "baseline": 2.2749,
+          "form": 2.2754,
+          "withoutNews": 2.2754,
+          "full": 2.2834
+        },
+        {
+          "key": "assists",
+          "label": "assists",
+          "n": 608,
+          "events": 59,
+          "small": false,
+          "baseline": 1.6484,
+          "form": 1.6472,
+          "withoutNews": 1.6472,
+          "full": 1.6485
+        }
+      ],
+      "news": {
+        "baseline": {
+          "n": 3,
+          "brier": 0.31249,
+          "accuracy": 1,
+          "small": true,
+          "bins": [
+            {
+              "from": 0.5,
+              "to": 0.6,
+              "n": 1,
+              "forecast": 0.5577,
+              "observed": 1,
+              "small": true
+            },
+            {
+              "from": 0.6,
+              "to": 0.7,
+              "n": 2,
+              "forecast": 0.6312,
+              "observed": 1,
+              "small": true
+            }
+          ]
+        },
+        "form": {
+          "n": 3,
+          "brier": 0.42847,
+          "accuracy": 0.66667,
+          "small": true,
+          "bins": [
+            {
+              "from": 0.5,
+              "to": 0.6,
+              "n": 2,
+              "forecast": 0.5257,
+              "observed": 0.5,
+              "small": true
+            },
+            {
+              "from": 0.6,
+              "to": 0.7,
+              "n": 1,
+              "forecast": 0.6588,
+              "observed": 1,
+              "small": true
+            }
+          ]
+        },
+        "withoutNews": {
+          "n": 3,
+          "brier": 0.42847,
+          "accuracy": 0.66667,
+          "small": true,
+          "bins": [
+            {
+              "from": 0.5,
+              "to": 0.6,
+              "n": 2,
+              "forecast": 0.5257,
+              "observed": 0.5,
+              "small": true
+            },
+            {
+              "from": 0.6,
+              "to": 0.7,
+              "n": 1,
+              "forecast": 0.6588,
+              "observed": 1,
+              "small": true
+            }
+          ]
+        },
+        "full": {
+          "n": 3,
+          "brier": 0.50687,
+          "accuracy": 0.66667,
+          "small": true,
+          "bins": [
+            {
+              "from": 0.5,
+              "to": 0.6,
+              "n": 1,
+              "forecast": 0.5397,
+              "observed": 1,
+              "small": true
+            },
+            {
+              "from": 0.6,
+              "to": 0.7,
+              "n": 2,
+              "forecast": 0.6451,
+              "observed": 0.5,
+              "small": true
+            }
+          ]
+        }
+      },
+      "latestNews": {
+        "baseline": {
+          "n": 3,
+          "brier": 0.31249,
+          "accuracy": 1,
+          "small": true,
+          "bins": [
+            {
+              "from": 0.5,
+              "to": 0.6,
+              "n": 1,
+              "forecast": 0.5577,
+              "observed": 1,
+              "small": true
+            },
+            {
+              "from": 0.6,
+              "to": 0.7,
+              "n": 2,
+              "forecast": 0.6312,
+              "observed": 1,
+              "small": true
+            }
+          ]
+        },
+        "form": {
+          "n": 3,
+          "brier": 0.42847,
+          "accuracy": 0.66667,
+          "small": true,
+          "bins": [
+            {
+              "from": 0.5,
+              "to": 0.6,
+              "n": 2,
+              "forecast": 0.5257,
+              "observed": 0.5,
+              "small": true
+            },
+            {
+              "from": 0.6,
+              "to": 0.7,
+              "n": 1,
+              "forecast": 0.6588,
+              "observed": 1,
+              "small": true
+            }
+          ]
+        },
+        "withoutNews": {
+          "n": 3,
+          "brier": 0.42847,
+          "accuracy": 0.66667,
+          "small": true,
+          "bins": [
+            {
+              "from": 0.5,
+              "to": 0.6,
+              "n": 2,
+              "forecast": 0.5257,
+              "observed": 0.5,
+              "small": true
+            },
+            {
+              "from": 0.6,
+              "to": 0.7,
+              "n": 1,
+              "forecast": 0.6588,
+              "observed": 1,
+              "small": true
+            }
+          ]
+        },
+        "full": {
+          "n": 3,
+          "brier": 0.50687,
+          "accuracy": 0.66667,
+          "small": true,
+          "bins": [
+            {
+              "from": 0.5,
+              "to": 0.6,
+              "n": 1,
+              "forecast": 0.5397,
+              "observed": 1,
+              "small": true
+            },
+            {
+              "from": 0.6,
+              "to": 0.7,
+              "n": 2,
+              "forecast": 0.6451,
+              "observed": 0.5,
+              "small": true
+            }
+          ]
+        }
+      },
+      "matched": [
+        {
+          "bookmaker": "DraftKings",
+          "market": "h2h",
+          "rule": "incl_ot",
+          "events": 1,
+          "model": {
+            "n": 1,
+            "brier": 0.76294,
+            "accuracy": 0,
+            "small": true,
+            "bins": [
+              {
+                "from": 0.6,
+                "to": 0.7,
+                "n": 1,
+                "forecast": 0.6176,
+                "observed": 0,
+                "small": true
+              }
+            ]
+          },
+          "book": {
+            "n": 1,
+            "brier": 0.99414,
+            "accuracy": 0,
+            "small": true,
+            "bins": [
+              {
+                "from": 0.7,
+                "to": 0.8,
+                "n": 1,
+                "forecast": 0.705,
+                "observed": 0,
+                "small": true
+              }
+            ]
+          }
+        },
+        {
+          "bookmaker": "DraftKings",
+          "market": "spread",
+          "rule": "incl_ot",
+          "events": 1,
+          "model": {
+            "n": 1,
+            "brier": 0.3375,
+            "accuracy": 1,
+            "small": true,
+            "bins": [
+              {
+                "from": 0.5,
+                "to": 0.6,
+                "n": 1,
+                "forecast": 0.5892,
+                "observed": 1,
+                "small": true
+              }
+            ]
+          },
+          "book": {
+            "n": 1,
+            "brier": 0.49138,
+            "accuracy": 1,
+            "small": true,
+            "bins": [
+              {
+                "from": 0.5,
+                "to": 0.6,
+                "n": 1,
+                "forecast": 0.5043,
+                "observed": 1,
+                "small": true
+              }
+            ]
+          }
+        },
+        {
+          "bookmaker": "DraftKings",
+          "market": "total",
+          "rule": "incl_ot",
+          "events": 1,
+          "model": {
+            "n": 1,
+            "brier": 0.53904,
+            "accuracy": 0,
+            "small": true,
+            "bins": [
+              {
+                "from": 0.5,
+                "to": 0.6,
+                "n": 1,
+                "forecast": 0.5192,
+                "observed": 0,
+                "small": true
+              }
+            ]
+          },
+          "book": {
+            "n": 1,
+            "brier": 0.49138,
+            "accuracy": 1,
+            "small": true,
+            "bins": [
+              {
+                "from": 0.5,
+                "to": 0.6,
+                "n": 1,
+                "forecast": 0.5043,
+                "observed": 1,
+                "small": true
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "events": 2174,
+  "matched": 10
+}

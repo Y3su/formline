@@ -1,0 +1,66 @@
+# Forecasts and evaluation
+
+Formline reports estimated probabilities and projections with the input evidence available at the forecast cutoff. Model performance must be measured on future matches held out from training.
+
+## Sport-specific modeling
+
+Basketball combines available team and player context with minutes, pace, rest and competition scoring rules. Tennis uses surface and format-aware match calculations. American football models team scoring and available passing, rushing and receiving inputs. Soccer builds goal-rate and outcome distributions with competition context, home/away form and supported player evidence.
+
+Coverage differs by provider and competition. A missing lineup is not evidence that a player is unavailable. Reported starters, confirmed starters and uncertain availability remain distinct.
+
+## Soccer scores and early goals
+
+A most likely exact score is one outcome in a distribution. It can differ from the expected total goals, which averages over that entire distribution. The interface presents both concepts where supported.
+
+Early-goal research tests team scoring and conceding history against competition averages. Promoted and relegated teams can use adjusted previous-division history where the adjustment has supporting evaluation. Small samples can require a competition-level estimate.
+
+The five-minute Formline event is a goal occurring at elapsed time greater than or equal to zero and strictly below 300 seconds. Rounded published goal minutes can leave the boundary unresolved. Such records need separate treatment from verified event-clock observations.
+
+Lineup and pressure features are experiments. Their presence in a model does not establish that they improve accuracy. Retain a tested team model or competition baseline when richer inputs have insufficient evidence.
+
+## Chronological testing
+
+1. Order games and forecast cutoffs by time.
+2. Restrict training records and source observations to information available at that cutoff.
+3. Save the original prediction and timestamped revisions.
+4. Join the eventual outcome with matching competition and event identity.
+5. Compare candidate and baseline probabilities on the same held-out games.
+6. Report league-level samples, uncertainty and source gaps.
+
+Where source publication times are unavailable, the observation time limits what can be claimed about historical availability. Current player reports must never be silently reused as historical pregame evidence.
+
+## Measures
+
+| Measure | Interpretation |
+| --- | --- |
+| Brier score | Mean squared error of outcome probabilities. Lower is better. |
+| Calibration | Whether events assigned similar probabilities occur at roughly that frequency. |
+| Projection error | Average size of the difference between projected and actual scores or statistics. |
+| Exact-score evaluation | Quality of the predicted scoreline distribution and most likely score |
+| Sample size | Number of eligible evaluated events, reported with the relevant market and competition |
+
+For example, events assigned around 70% should occur around seven times out of ten over a sufficiently large sample. A small sample cannot establish that level of reliability.
+
+Release decisions should require one clear improvement with no meaningful deterioration in other target measures, considered with test uncertainty. Review the stored reports rather than assuming the most complex model performs best.
+
+## Odds and settlement
+
+Fair decimal odds equal `1 / model probability`. Bookmaker implied probabilities use all outcomes from the same bookmaker, market and observation time. Normalizing their sum is one way to remove the quoted margin for comparison.
+
+Market identity includes outcome, line and settlement rules. Soccer regulation and qualification are different contracts. Basketball overtime treatment must match the projection. A suspended or stale quote cannot be treated as an active offer.
+
+The exact 1xBet Philippines five-minute goal contract remains unverified. Formline's cutoff is explicit, and observed quotes remain separate from claims of bookmaker settlement, expected value or ROI for that market.
+
+## Reproduce
+
+```sh
+node scripts/demo.mjs
+node scripts/backtest.mjs
+node scripts/backtest.mjs --minutes 15
+node scripts/backtest-picks.mjs
+node scripts/early-benchmark.mjs
+```
+
+The main backtest writes reports under `output/`. The picks and early-goal research commands regenerate report files in `dist/data/`. Review those changes before committing.
+
+For detailed source-specific procedures and existing audits, see [REFERENCE.md](REFERENCE.md), [DIVISIONS.md](../DIVISIONS.md) and the report files shipped in `dist/data/`. Static snapshots document their recorded checks, not a guarantee of today's live coverage.

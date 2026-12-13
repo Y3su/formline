@@ -1,0 +1,17 @@
+.cache/
+.openai/
+.hallmark/
+node_modules/
+dist/server/
+output/
+outputs/
+.env
+.env.*
+!.env.example
+*.log
+*.tar.gz
+*.zip
+.DS_Store
+Thumbs.db
+formline-schedule.json
+formline-odds.json
