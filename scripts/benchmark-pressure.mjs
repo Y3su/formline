@@ -87,3 +87,4 @@ fs.mkdirSync('output',{recursive:true});
 fs.writeFileSync('output/pressure-predictions.jsonl',[...samples,...confirmed].sort((a,b)=>a.start.localeCompare(b.start)).map(x=>JSON.stringify(x)).join('\n')+'\n');
 fs.writeFileSync('dist/data/pressure-validation.json',JSON.stringify(report)+'\n');
 for(const [id,v] of Object.entries({...leagues,pooled:report.pooled,confirmed:report.confirmed}))console.log(id,v.team.n,...['average','team','pace','tactics','full'].map(k=>v[k].brier?.toFixed(5)??'-'),v.vsAverage.improves,v.vsTeam.improves);
+

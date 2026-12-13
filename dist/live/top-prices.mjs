@@ -98,3 +98,4 @@ export async function enrichChecks(games,bucket){
  await Promise.all(days.map(async d=>docs.set(d,(await read(bucket,d)).records)));
  return games.map(g=>g.pricesFrozen?g:attachChecks(g,docs.get(dayKey(g.start))?.[g.id]));
 }
+

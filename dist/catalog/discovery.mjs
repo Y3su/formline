@@ -352,3 +352,4 @@ export async function discoverSport(sport,{previous=[],maxPages=8,maxDirectoryPa
     checkedAt:directoryError?null:checkedAt,attemptedAt:checkedAt,excluded:[...excluded.values()],attempted:cursor,successful,listedCount:size,
     nextOffset:size?(start+cursor)%size:0,competitions:[...current,...inactive]};
 }
+

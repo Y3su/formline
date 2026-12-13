@@ -254,3 +254,4 @@ export function pickPage(root,id,notify){
  main.innerHTML='<div id="pickRoot"></div>';
  if(!busy&&(!data||Date.now()-updated>60000))sync();else draw();
 }
+

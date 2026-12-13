@@ -49,3 +49,4 @@ export function nflBoxes(summary, contestants) {
     return [side.homeAway, { players: [...players.values()] }];
   }));
 }
+

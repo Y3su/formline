@@ -40,3 +40,4 @@ for(const c of seed.candidates.filter(c=>!c.competitionIds.length))rows.push({
   board_source:c.sourceUrl,board_last_success:c.checkedAt,access_gap:'Await a new fixture listing',captured_at:capturedAt});
 await writeFile(new URL('../dist/data/competition-coverage.csv',import.meta.url),encodeCSV(Object.keys(rows[0]),rows));
 console.log(rows.length+' coverage rows');
+
