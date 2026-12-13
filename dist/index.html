@@ -5,9 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="description" content="Pregame forecasts, matchup data, fair odds and walk-forward results across four sports.">
     <meta name="theme-color" content="#10251d">
+    <meta name="color-scheme" content="light dark">
+    <script>try{const theme=localStorage.getItem('fl-theme')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');document.documentElement.dataset.theme=theme;document.querySelector('meta[name=color-scheme]').content=theme}catch{}</script>
     <title>Formline | Daily picks</title>
     <link rel="stylesheet" href="./styles.css">
     <link rel="stylesheet" href="./picks.css">
+    <link rel="stylesheet" href="./workspace.css">
   </head>
   <body>
     <a class="skip" href="#content">Skip to content</a>

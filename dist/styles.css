@@ -1,8 +1,9 @@
 
-/* Hallmark · shape: app screen · genre: modern-minimal · theme: Formline brand · redesign: polish · v2.0.0
- * nav: shared green header · signature: responsive fixture ledger and aligned market prices
+/* Hallmark · shape: app screen · genre: modern-minimal · theme: Formline brand · redesign: full · v2.0.0
+ * nav: sidebar and bottom bar · signature: responsive fixture ledger and aligned market prices
  * axes: light/Manrope/green · states: loading, results, fixture only, source unavailable */
 /* Hallmark · pre-emit critique: P4 H5 E4 S4 R5 V4 · weakest: execution, long matchup names need their own wrapping column */
+/* Hallmark · dropped https://ak-static.cms.nba.com/referee/injury/Injury-Report_2026-12-13_11_45AM.pdf · the selected game links to its latest report, which changes with injury updates. */
 /* Hallmark · dropped "SPORTS LAB", "WORKSPACE" · nav labels and the wordmark already identify this workspace */
 /* Hallmark · dropped https://1xbet-ph-mobi.com/en/line/basketball/, https://api-live.euroleague.net/v2/competitions/ · the fixture source links now render in Sources and forecast inputs when the selected fixture opens */
 /* Hallmark · dropped https://site.api.espn.com/apis/site/v2/sports/basketball/nba/ · the forecast source links follow the scheduled fixture and report inputs for that game */

@@ -1,3 +1,4 @@
+import './workspace.mjs';
 import { createEngine, revisionTimes, MODEL_VERSION } from './core/engine.mjs';
 import { addBundle, bundleFromCSV, combine, quoteKey } from './core/import.mjs';
 import { encodeCSV } from './core/csv.mjs';

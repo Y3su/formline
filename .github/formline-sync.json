@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "sourceCommit": "b55a5d96fe83062bd0ced05737bd3c4be1050528",
+  "sourceCommit": "d7237bc96bfc3103fa671d229f2a7f00585eda18",
   "paths": [
     "DIVISIONS.md",
     "TOP-PRICES.md",
@@ -216,6 +216,8 @@
     "dist/styles.css",
     "dist/tokens.css",
     "dist/views.mjs",
+    "dist/workspace.css",
+    "dist/workspace.mjs",
     "docs/REFERENCE.md",
     "package.json",
     "pnpm-lock.yaml",

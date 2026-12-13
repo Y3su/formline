@@ -16,7 +16,12 @@ export const number = (n, digits = 1) => Number.isFinite(n) ? n.toFixed(digits) 
 export const signed = (n, digits = 1) => (n > 0 ? '+' : n < 0 ? '−' : '') + number(Math.abs(n), digits);
 export const e = (value = '') => String(value ?? '').replace(/[&<>"']/g, char =>
   ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
-export const crest = participant => '<span class="crest" aria-hidden="true">' + e(participant.abbr) + '</span>';
+export function crest(participant,sport,league){
+ const id=String(participant.id??''),abbr=String(participant.abbr||participant.name?.slice(0,2)||'').toUpperCase();
+ const logo=sport==='soccer'&&/^\d+$/.test(id)?'soccer/500/'+id:
+  ['NBA','NFL'].includes(league)&&/^[A-Z]{2,4}$/.test(abbr)?league.toLowerCase()+'/500/'+abbr.toLowerCase():null;
+ return '<span class="crest" aria-hidden="true">'+e(abbr)+(logo?'<img class="team-art" width="48" height="48" loading="lazy" referrerpolicy="no-referrer" src="https://a.espncdn.com/i/teamlogos/'+logo+'.png" alt="">':'')+'</span>';
+}
 export const empty = (title, message, extra = '') => '<div class="empty"><h2>' + e(title) + '</h2><p>' + e(message) + '</p>' + extra + '</div>';
 export const small = (label, color = '') => '<span class="tag ' + color + '">' + e(label) + '</span>';
 export const winner = forecast => Object.entries(forecast.probability).sort((a, b) => b[1] - a[1])[0][0];
@@ -31,7 +36,7 @@ export function sourceLink(source) {
 export function fixture(event, selected, label, state) {
   return '<button class="fixture ' + (selected ? 'active' : '') + '" data-action="fixture" data-id="' + e(event.id) +
     '" aria-pressed="' + selected + '"><div class="fixture-meta"><span>' + e(label) + '</span><span>' + (state==='upcoming' ? e(ph(event.start).replace(/,? 20\d{2}/,'')) : fullDay(event.start)) + '</span></div>' +
-    sides.map(side => '<div class="fixture-row">' + crest(event[side]) + '<span>' + e(event[side].name) + '</span><span>' +
+    sides.map(side => '<div class="fixture-row">' + crest(event[side], event.sport, event.league) + '<span>' + e(event[side].name) + '</span><span>' +
       (state === 'replay' && event.result ? e(event.result[side]) : '') + '</span></div>').join('') + '</button>';
 }
 
@@ -55,7 +60,7 @@ export function soccerGoalSummary(forecast, exact = forecast.scores[0]) {
 
 function heroSide(event, side) {
   const label = event.sport === 'tennis' ? 'SINGLES' : event.neutral ? 'NEUTRAL VENUE' : side;
-  return '<section class="hero-side ' + side + '">' + crest(event[side]) + '<h2>' + e(event[side].name) +
+  return '<section class="hero-side ' + side + '">' + crest(event[side], event.sport, event.league) + '<h2>' + e(event[side].name) +
     '</h2><span class="kicker">' + e(label) + '</span></section>';
 }
 
@@ -181,9 +186,13 @@ function recent(event, context) {
     name: event[side].name,
     age: context[side].recent[0] ? (ms(context.at) - ms(context[side].recent[0].event.start)) / 86_400_000 : null
   })).filter(side => side.age > 90);
+  const meetings=context.home.recent.filter(row=>event.away.id!=null&&row.opponent.id===event.away.id).slice(0,5);
+  const h2h=meetings.length?'<h4>Head to head</h4><ul class="recent-list">'+meetings.map(r=>
+    '<li><span>'+e(day(r.event.start))+' · '+e(event.home.name)+' vs '+e(event.away.name)+'</span><strong>'+r.own+'–'+r.against+'</strong></li>').join('')+'</ul>':
+    '<p class="source-line">No head-to-head games in the supplied recent history.</p>';
   return group('Recent results', (stale.length ? '<p class="source-line">' +
     stale.map(side => e(side.name) + ' latest result is ' + Math.floor(side.age) + ' days old').join(' · ') + '</p>' : '') +
-    '<div class="two">' + lists + '</div>', 'Only results available before the selected cutoff are shown.');
+    '<div class="two">' + lists + '</div>' + h2h, 'Only results available before the selected cutoff are shown.');
 }
 
 const wrapTable = (headers, rows, caption) => '<div class="table-scroll" tabindex="0" aria-label="' + e(caption) +
@@ -226,7 +235,7 @@ function surface(event, forecast) {
 }
 
 function scoreMarkets(event, forecast) {
-  const options = forecast.scores.slice(0, 4).map(row => '<li><strong>' + score(row) + '</strong><span>' + pct(row.p, 1) + '</span></li>').join('');
+  const options = forecast.scores.slice(0, 4).map(row => '<li style="--shade-pct:'+Math.round(22*row.p/(forecast.scores[0].p||1))+'%"><strong>' + score(row) + '</strong><span>' + pct(row.p, 1) + '</span></li>').join('');
   const over = event.sport === 'soccer' ? soccerGoalChance(forecast) : null;
   const qualification = forecast.qualification ? '<p class="source-line"><strong>To qualify:</strong> ' +
     sides.map(side => e(event[side].name) + ' ' + pct(forecast.qualification[side], 1)).join(' · ') + '</p>' : '';

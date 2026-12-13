@@ -384,7 +384,7 @@ function schedule(games){
    leagues.get(c.id).fixtures.push(f);
  }
  return [...days].map(([day,leagues])=>'<section class="schedule-day"><h2>'+e(day)+'</h2>'+
-    [...leagues.values()].map(({c,fixtures})=>'<section class="schedule-league"><h3>'+e(c.name)+'</h3>'+
+    [...leagues.values()].map(({c,fixtures})=>'<section class="schedule-league"><div class="league-head"><h3>'+e(c.name)+'</h3>'+star(c)+'</div>'+
       fixtures.map(f=>calendar(f,c)).join('')+'</section>').join('')+'</section>').join('');
 }
 function catalogMatchMarkup(g,c){
@@ -411,7 +411,7 @@ function catalogMatchMarkup(g,c){
    '</p>'+score('home',g.home)+score('away',g.away))+'</div>'+
    '<div class="match-outlook"><strong>'+lead+(tied?'':' <span>'+pct(p.probability[leader],1)+'</span>')+'</strong>'+
    '<p class="match-probs">'+sides.map(k=>'<span>'+e(label(k))+' <b>'+pct(p.probability[k],1)+'</b></span>').join('')+'</p>'+
-   '<p class="match-reason">'+e(p.reason??'')+'</p></div>':
+   '<div class="splitbar" aria-hidden="true">'+sides.map(k=>'<i style="flex:'+p.probability[k]+'"></i>').join('')+'</div><p class="match-reason">'+e(p.reason??'')+'</p></div>':
    '<p class="match-unavailable">'+(g.legacy?'Checking forecast inputs…':'Fixture only. Forecast unavailable for this matchup.')+'</p>';
  const trace='<details class="match-disclosure match-sources"><summary>Sources and forecast inputs</summary>'+
    '<p>'+(g.independent?'Sports schedule checked ':'Listing checked ')+stamp+'</p><p>'+source+'</p>'+
@@ -567,8 +567,9 @@ export function catalogInteraction(el,type){
    const id=b.dataset.cfav;
    favorites.has(id)?favorites.delete(id):favorites.add(id);
    const saved=favorites.has(id);
-   b.setAttribute('aria-pressed',String(saved));
-   b.textContent=saved?'★':'☆';
+   for(const el of document.querySelectorAll('[data-cfav]'))if(el.dataset.cfav===id){
+     el.setAttribute('aria-pressed',String(saved));el.textContent=saved?'★':'☆';
+   }
    try{localStorage.setItem('formline-favorite-competitions',JSON.stringify([...favorites]));}catch{}
  }
  else if(b.hasAttribute('data-cfavorites')){state.favorites=!state.favorites;openCompetition('');}

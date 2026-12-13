@@ -1,6 +1,13 @@
 import {pct,e,ph,number,sourceLink} from '../views.mjs';
-import {styleURL} from '../core/opening-style.mjs';
+import {formation,styleURL} from '../core/opening-style.mjs';
 import spelling from '../data/style-names.json' with {type:'json'};
+
+
+function shapeDiagram(shape){
+ if(!formation(shape))return '';
+ const lines=['1',...shape.split('-')].reverse();
+ return '<div class="shape-pitch" aria-hidden="true">'+lines.map(n=>'<div>'+'<i></i>'.repeat(Number(n))+'</div>').join('')+'</div>';
+}
 
 export function pressurePanel(event,forecast,compact=false){
  const version=forecast.pressure;
@@ -16,7 +23,7 @@ export function pressurePanel(event,forecast,compact=false){
   const label=c.xi==='Last XI'?'Based on previous starters':c.xi==='Confirmed'?'Confirmed starters':'Reported starters · unconfirmed';
   return '<section class="goal-team"><h4>'+e(team.name)+'</h4><p>'+label+' · '+c.shape+
    (c.shapeFromReport?' reported':' from last lineup')+'</p>'+
-   '<p>First five minutes across '+c.n+' games · '+c.shots+' shots, '+c.box+' from inside the box, '+c.corners+
+   shapeDiagram(c.shape)+'<p>First five minutes across '+c.n+' games · '+c.shots+' shots, '+c.box+' from inside the box, '+c.corners+
    ' corners and '+c.allowed+' shots allowed.</p><p>'+c.shape+' used in '+c.shapeMatches+' of those games. '+c.matched+
    ' of '+c.names.length+' players matched to previous starts.</p>'+
    (names.length?'<p class="source-line">'+e(names.join(' · '))+(names.length<c.names.length?' · Some names unavailable':'')+'</p>':'')+

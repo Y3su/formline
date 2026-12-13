@@ -24,7 +24,7 @@ const sources = [
 export function dataView(workspace) {
   const catalog = workspace.catalog;
   return '<div class="page-head"><div><h1>Data &amp; feeds</h1><p>Import fixtures, results, pregame updates and sportsbook snapshots.</p></div></div>' +
-    '<div class="page-stack"><section class="card card-pad"><h2>Official soccer club checks</h2><p>Premier League and Primeira Liga clubs are checked when you open a pregame matchup. Match-specific confirmations, uncertain reports and source failures retain their evidence and times.</p><p><a href="./club-coverage.html">Club coverage audit and dated replays</a></p></section><section class="card card-pad"><div class="block-title"><h2>Your workspace</h2><p>' +
+    '<div class="page-stack"><section class="card card-pad"><h2>Official soccer club checks</h2><p>Premier League and Primeira Liga clubs are checked when you open a pregame matchup. Match-specific confirmations, uncertain reports and source failures retain their evidence and times.</p><p><a href="./club-coverage.html">Club audit &amp; replays</a></p></section><section class="card card-pad"><div class="block-title"><h2>Your workspace</h2><p>' +
     e(catalog.events.length) + ' imported events · ' + e(catalog.updates.length) + ' updates · ' + e(catalog.odds.length) +
     ' odds snapshots · ' + e(Object.keys(workspace.snapshots).length) + ' saved forecasts</p></div>' +
     '<div class="toolbar"><button class="button primary" data-action="import">↑ Import CSV or JSON</button>' +
