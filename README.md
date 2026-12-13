@@ -23,6 +23,7 @@ The project started with a practical question for Philippine sports fans. When y
 
 ## What you can explore
 
+- **Daily picks** with ranked soccer forecasts, desktop match previews, and a personal list saved on your device.
 - **Competition discovery** across four sports, with sport, country or tour, competition filters, participant search, aliases, and favorites.
 - **Matchup analysis** with favored outcomes, projected scores, available player inputs, and timestamped forecast revisions.
 - **Fair odds comparison** with source-specific prices and explicit handling of unavailable, suspended, or stale observations.
@@ -35,16 +36,21 @@ A listed fixture, an eligible forecast, and a verified Philippine price are sepa
 
 ## Interface preview
 
+Use **Ctrl K** (or **⌘ K** on Mac) to find pages and upcoming picks. On a phone, tap the search icon or **More**. The app follows your system theme until you choose light or dark mode. Use the compact view to scan more fixtures.
+
+Select **Preview** on a desktop pick or expand **Analysis** on a phone for score probabilities and team comparisons where available. In Results, select a day to inspect its graded sample or sort the performance table by a column.
+
 ![Formline desktop dashboard](docs/assets/dashboard-desktop.png)
 
 <details>
-<summary>View the phone layout</summary>
+<summary>View the phone layout in both themes</summary>
 
 <img src="docs/assets/dashboard-mobile.png" alt="Formline phone dashboard with Top 10 early-goal forecasts" width="390">
+<img src="docs/assets/dashboard-dark.png" alt="Formline daily picks in dark mode" width="390">
 
 </details>
 
-Captured during development on 13 December 2026. Fixtures, prices and probabilities in these images are dated examples.
+Captured during development on 14 December 2026. Fixtures, prices and probabilities in these images are dated examples.
 
 ## Start locally
 
