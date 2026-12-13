@@ -120,8 +120,13 @@ server.mjs    Local HTTP server
 worker.mjs    Cloudflare Worker entry point
 ```
 
+## Automatic source updates
+
+This workspace automatically exports saved Formline source commits to this repository. See [GitHub sync](docs/GITHUB-SYNC.md) for the trigger, exclusions, reconnect instructions and retry behavior.
+
 ## Contributing
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for setup and useful issue reports. Improvements to source coverage, fixture identity, and chronological evaluation are welcome.
 
 This is an independent project under active development. It has no affiliation with 1xBet or the sports-data sources it references. Third-party data retains its source attribution and applicable terms. No open-source license has been granted for the project code at this stage.
+
