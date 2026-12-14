@@ -36,7 +36,9 @@ A listed fixture, an eligible forecast, and a verified Philippine price are sepa
 
 ### Automatic results
 
-The local monitor checks pending soccer results every 15 minutes while the computer is awake, even with the dashboard closed. It starts checking 100 minutes after kickoff and retries missing evidence for up to seven days. Start it with `node scripts/formline-refresh.mjs start` in a private terminal on the configured owner machine. The service credential stays in memory, so restart the monitor after a reboot. Inspect it with `node scripts/formline-refresh.mjs status`.
+The [GitHub Actions results workflow](https://github.com/Y3su/formline/actions/workflows/results.yml) checks saved soccer picks at minutes 07, 22, 37 and 52 each hour. It runs with the dashboard closed and the owner computer off. It uses a protected main-only environment, checks the saved timestamp after every sweep, and needs no Codex session. GitHub can delay runs or pause the schedule after 60 days of repository inactivity. This job only grades saved forecasts. Odds collection and lineup updates remain separate.
+
+The local monitor remains available as a fallback. It starts checking 100 minutes after kickoff and retries missing evidence for up to seven days. Start it with `node scripts/formline-refresh.mjs start` in a private terminal on the configured owner machine. The service credential stays in memory, so restart the monitor after a reboot. Inspect it with `node scripts/formline-refresh.mjs status`.
 
 Results shows the last completed background sweep, latest match check, and pending and upcoming counts. The five-minute forecast uses elapsed seconds 0 through 299. A missing ESPN period field requires verified regulation evidence and a reconciled goal log. An unverified result stays outside the hit rate. Formline grades model outcomes separately from sportsbook settlement.
 
