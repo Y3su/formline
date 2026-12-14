@@ -44,6 +44,7 @@ async function main(){
   const {collectPrices}=await import('../../scripts/update-top-prices.mjs');
   const targets=read('targets');
   // Diagnose directory redirects without fetching an untrusted destination.
+  let unavailable=false;
   const example=targets.find(t=>t.league?.startsWith('https://1xbet-ph-mobi.com/en/line/football/'));
   if(example){
    const probe=await fetch(example.league,{redirect:'manual',signal:AbortSignal.timeout(10000)}).catch(()=>null);
@@ -52,10 +53,19 @@ async function main(){
     await probe.body?.cancel();
     if(loc){
      const dest=new URL(loc,example.league);
-     info('Directory HTTP '+probe.status+' to '+dest.hostname+' (same path: '+(dest.pathname===new URL(example.league).pathname)+')');
+     const same=dest.pathname.replace(/\/$/,'')===new URL(example.league).pathname.replace(/\/$/,'');
+     const label=/^\/(?:[a-z]{2}\/)?[a-z-]{0,25}\/?$/.test(dest.pathname)?dest.pathname:'[other path]';
+     info('Directory HTTP '+probe.status+' to '+dest.hostname+' '+label+' (same path: '+same+')');
+     unavailable=!same&&!dest.pathname.startsWith('/en/line/football/');
     }else info('Directory HTTP '+probe.status);
     if(probe.status===429)throw Error('Rate limited');
    }
+  }
+  if(unavailable){
+   info('Directory redirected outside the competition. Skipped further requests to this board.');
+   save('observations',[]);
+   console.log('::warning::No Philippine odds available from this runner.');
+   return;
   }
   let items=[];
   // Stage only public observations. The separate publishing step verifies actual storage.
@@ -78,7 +88,7 @@ async function main(){
  });
  if(batch.length!==items.length)info('Preserved fresher observations or skipped changed targets: '+(batch.length-items.length));
  if(batch.length&&batch.every(i=>i.status==='redirect'))console.log('::warning::Philippine board redirected every cloud check.');
- if(!items.length){info('No remaining pregame targets.');return}
+ if(!items.length){info('No publishable observations. Previous prices retain their original timestamps.');return}
  const result=await api.prices(items);
  const {targets}=await api.prices();
  const confirmed=items.filter(i=>result.saved.includes(i.id)&&targets.some(t=>t.id===i.id&&t.last?.at===i.at&&t.last.status===i.status&&t.last.yes===i.yes&&t.last.no===i.no));
