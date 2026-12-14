@@ -1,4 +1,4 @@
-// Only these two requests can receive the private Site credential.
+// Only these requests can receive the private Site credential.
 const base='https://formline-match-lab.yukiiithegreat.chatgpt.site/api/';
 export const minute=60_000;
 export function retryAfter(value,now=Date.now()){
@@ -18,6 +18,7 @@ export function formline(token,send=fetch){
   return response.json();
  }
  return {
+  training:body=>request('picks','training',body?'POST':'GET',body),
   results:(path='',method='GET')=>request('picks'+path,'results',method),
   prices:items=>request('top-prices','ph-prices',items?'POST':'GET',items),
   monitor:(method='GET')=>request('lineup-monitor','pregame',method)

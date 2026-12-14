@@ -1,3 +1,4 @@
+import {features,policy} from './core/five-ml.mjs';
 import {icon,searchGames} from './workspace.mjs';
 import replay from './data/daily-replay.json' with {type:'json'};
 import {scoreTable} from './core/soccer.mjs';
@@ -44,6 +45,38 @@ function save(r){
  const marked=!!tracked[r.id];
  return '<button type="button" class="pk-save" aria-pressed="'+marked+'" aria-label="'+e((marked?'Untrack ':'Track ')+label(r.g,r.m)+' for '+r.g.home+' vs '+r.g.away)+'" data-pk="track" data-ref="'+e(r.id)+'">'+bookmark+(marked?'Saved':'Track')+'</button>';
 }
+const titles={league:'Competition',original:'Original model',current:'Live model',logistic:'Logistic regression',bayes:'Empirical Bayes',boost:'Boosted trees',calibration:'Recalibration'};
+function audit(g,v){
+ const a=g.history.find(x=>x.early),b=g.history.findLast(x=>x.early);
+ if(!a||!b)return '';
+ const locked=g.fixed;
+ const context=b.early.context;
+ const tier=policy(features(v.early),1-v.early.yes);
+ return '<p><b>'+tier+'</b> · '+(tier==='Qualified'?'At least 15 matches per team and 90% estimated.':tier==='Excluded'?'Fewer than eight matches for a team or missing inputs.':'Below 90% or fewer than 15 matches per team.')+' Experimental screen.</p>'+
+ '<p>No early goal · First '+fmt(1-a.early.yes)+(locked?' / '+(locked.reconstructed?'Reconstructed':'Locked')+' #'+locked.rank+' at '+time(locked.at)+' · '+fmt(locked.p):'')+' / Latest '+fmt(1-b.early.yes)+' · '+(b.confirmed?'Both XIs confirmed':'Both XIs unverified')+'</p>'+
+ (context?'<p>Rest in days '+context.slice(0,2).map(n=>n?num(n,1):'unknown').join(' / ')+' (capped at 14). '+(context[2]?'Opening pressure available. ':'Opening pressure unavailable. ')+(context[5]?'Both lineups matched to player history.':'No confirmed personnel adjustment.')+'</p>':'')+
+ (b.ml?'<p>Shadow estimates for No · '+Object.entries(b.ml.estimates).map(([k,p])=>titles[k]+' '+fmt(p)).join(' / ')+' · Trained '+time(b.ml.run)+'</p>':'');
+}
+function trainingView(games){
+ const run=data.training;
+ if(!run)return '<p class="pk-caption">Five-minute training · Waiting for the first verified run.</p>';
+ const {progress:p,report:r}=run;
+ const tableFor=(label,scores)=>Object.keys(scores).length?'<h3>'+label+'</h3><div class="pk-table" tabindex="0"><table><thead><tr><th>Forecast</th><th>Games</th><th>Model</th><th>Hit rate</th><th>Brier</th><th>Log loss</th></tr></thead><tbody>'+
+ Object.entries(scores).map(([k,x])=>'<tr><th>'+titles[k]+'</th><td>'+x.n+'</td><td>'+fmt(x.mean)+'</td><td>'+fmt(x.hit)+'</td><td>'+num(x.brier,5)+'</td><td>'+num(x.log,5)+'</td></tr>').join('')+'</tbody></table></div>':'';
+ const no=games.flatMap(g=>{
+  const v=latest(g);
+  return v.early?[{g,v,m:{market:'five',side:'no',p:1-v.early.yes}}]:[];
+ });
+ const period=n=>no.filter(x=>dayKey(x.g.start)>=today(1-n)&&dayKey(x.g.start)<=today());
+ const ranked=no.filter(x=>x.g.fixed&&!x.g.fixed.reconstructed);
+ const locked=ranked.map(x=>({...x,m:{...x.m,p:x.g.fixed.p}}));
+ return '<details class="pk-analysis"><summary>Five-minute learning · '+titles[run.active]+' live · '+p.locked+' locked tests</summary>'+
+ '<p>'+(Date.now()-Date.parse(run.savedAt)>36*3600000?'Training overdue. ':'')+'Last trained '+time(run.savedAt)+' on '+r.n+' games, including '+r.live+' recorded results. '+r.pressure+' with pressure history, '+r.xi+' with matched starting lineups.</p>'+
+ '<p>Four candidates run alongside the live picks. A switch requires a clear Brier improvement and no higher log loss on all eligible forecasts and the locked list. Progress since the last switch · '+p.n+' live comparisons, '+p.locked+' of 200 locked games over '+p.days+' of 30 required match days. Lower scores are better.</p>'+
+ tableFor('Latest pregame · live comparisons',r.forward)+tableFor('Daily members · latest pregame',r.locked)+tableFor('Historical replay · reconstructed',r.replay)+
+ '<h3>No goal before 05:00 · all dates</h3>'+table([['Last 30 days',period(30)],['Last 90 days',period(90)],['At daily lock',locked],['Same picks at kickoff',ranked],...groupBy(no,x=>policy(features(x.v.early),x.m.p)),...groupBy(no,x=>x.v.confirmed?'Confirmed lineups':'Preliminary')])+
+ '<p>The replay uses earlier results only. Missing player data stays unknown. The experimental screen has no established advantage and does not remove games from the research list.</p></details>';
+}
 function explanation(r){
  const {g,m,v,q}=r,o=m.market==='five'?v.early:null;
  const risk=[!v.confirmed?'Starting lineups are unconfirmed.':'',o&&!o.clubs?'Competition average only.':'',
@@ -51,6 +84,7 @@ function explanation(r){
  m.market==='first'?'Assumes scoring rates stay constant.':'',m.market==='half'?'Uses the league’s observed first-half goal share.':'',
  o?'The team and XI adjustments are experimental.':'Team scoring model. Player changes do not directly adjust these rates.'].filter(Boolean).join(' ');
  let html='<p>'+e(o?o.method+' using '+o.sample+' audited games. '+o.noGoals+' had no early goal. Chance of an early goal '+fmt(o.yes)+'.':v.reason+' Based on '+v.n+' completed games. '+(v.tested??0)+' winner forecasts tested. '+(m.market==='half'?v.halfN+' half-time results.':''))+'</p>';
+ if(o)html+=audit(g,v);
  if(o?.clubs)html+='<div class="pk-clubs">'+o.clubs.map((c,i)=>'<div><b>'+e(i?g.away:g.home)+'</b><br>'+num(c.scoredFirst,1)+' scored first, '+num(c.concededFirst,1)+' conceded first in the opening five across '+c.n+' games.<br>No early goal in '+o.trends[i].filter(x=>x[1]).map(x=>x.join('/')).join(', ')+' recent matches.</div>').join('')+'</div>';
  html+='<p>'+e(risk)+'</p><p>'+e(o?'Formline clock 00:00–04:59.':m.market==='half'?'First half plus stoppage time.':'90 minutes plus stoppage time. '+(m.push?'A draw refunds the stake.':''))+' '+(q?ref(q.source,'1xBet PH')+' observed '+time(q.at)+' ('+q.status+'). '+(q.implied?'Margin-adjusted '+fmt(q.implied)+'.':''):g.board||v.board?ref(v.board,'PH listing')+' / Market unverified.':'Philippine listing unverified.')+'</p>';
  html+='<p>'+ref(g.source,g.sourceName)+' / Forecast '+time(v.at)+' / Last check '+time([g.checked,v.at].filter(Boolean).sort().at(-1))+'</p>';
@@ -66,7 +100,7 @@ function explanation(r){
   return p?'<li>'+time(h.at)+' / '+fmt(p.m.p)+' / '+(h.confirmed?'Confirmed XI':'Preliminary')+' / PH '+(m.market==='five'&&h.observedFive&&!p.q?num(h.observedFive[m.side],3)+' observed':odds(p.q))+'</li>':'';
  }).join('');
  return html+'<details><summary>Forecast and price history ('+g.history.length+')</summary><ol>'+revisions+'</ol>'+
- (pos.length?'Daily positions '+pos.map(z=>z[key(m)]?'#'+z[key(m)]+' at '+clock(z.at):'').filter(Boolean).join(', '):'')+'</details>';
+ (pos.length?'Rolling positions '+pos.map(z=>z[key(m)]?'#'+z[key(m)]+' at '+clock(z.at):'').filter(Boolean).join(', '):'')+'</details>';
 }
 function badge(g,i){
  return crest({id:g.teams?.[i],abbr:(i?g.away:g.home).split(/\s+/).map(x=>x[0]).join('').slice(0,3)},'soccer')
@@ -104,13 +138,13 @@ function card(r,i,lead=false){
  const check=m.market==='five'?g.priceCheck:null;
  const status=raw?(check?.status==='suspended'?'suspended':check&&check.status!=='observed'?'last seen':Date.now()-Date.parse(raw.at)>600000?'stale':'observed'):'';
  const price=raw?num(raw[m.side],3):odds(q);
- const heading='<div class="pk-top"><span class="pk-number">'+(i+1)+'</span>'+flag(g.country)+'<span>'+e(g.competition)+'</span><time>'+clock(g.start)+' PHT</time><button class="preview-open" data-pk="preview" aria-haspopup="dialog" data-ref="'+e(r.id)+'">Preview</button></div>';
+ const heading='<div class="pk-top"><span class="pk-number">'+(f.mode==='five'?(g.fixed?.rank??r.rank):i+1)+'</span>'+flag(g.country)+'<span>'+e(g.competition)+'</span><time>'+clock(g.start)+' PHT</time><button class="preview-open" data-pk="preview" aria-haspopup="dialog" data-ref="'+e(r.id)+'">Preview</button></div>';
  const clubs='<strong class="clubpair">'+badge(g,0)+'<span>'+e(g.home)+'</span><em>vs</em>'+badge(g,1)+'<span>'+e(g.away)+'</span></strong>';
  const intro=lead?'<small class="lead-note">'+e(m.market==='five'?v.early.method:v.reason||'Team scoring model')+'</small>':'';
  const progress=lead?'<svg class="ring" aria-hidden="true" viewBox="0 0 100 100"><circle cx="50" cy="50" r="45"/><circle cx="50" cy="50" r="45" pathLength="100" stroke-dasharray="'+(m.p*100)+' 100"/></svg>':graph(m.p);
  const detail=lead?'<span data-start-in="'+e(g.start)+'"></span>':'';
  const proj=v.expected?scoreTable(v.expected.home,v.expected.away).scores[0]:null;
- return '<li class="pk-row'+(lead?' pk-lead':'')+'">'+heading+'<div class="pk-line"><a class="pk-game" href="'+e(pickLink(g))+'">'+clubs+'<span class="pk-title">'+e(title)+'</span>'+intro+'</a>'+
+ return '<li class="pk-row'+(lead?' pk-lead':'')+'">'+heading+'<div class="pk-line"><a class="pk-game" href="'+e(pickLink(g))+'">'+clubs+'<span class="pk-title">'+e(title)+'</span>'+(m.market==='five'&&m.side==='no'?'<small>'+policy(features(v.early),m.p)+(g.fixed?' · Locked '+fmt(g.fixed.p):'')+'</small>':'')+intro+'</a>'+
  '<div class="pk-prob"><b>'+fmt(m.p)+'</b><small>'+(Math.abs(delta)>=.05?(delta>0?'+':'')+num(delta,1)+' pp':'Model')+'</small>'+progress+'</div></div>'+
  '<div class="pk-line pk-meta"><div>'+(proj?'<span>Projected <b>'+proj.home+'–'+proj.away+'</b></span>':'')+'<span>Fair <b>'+num(fair(m))+'</b></span><span>1xBet PH <b data-price-id="'+e(r.id)+'" data-price="'+(raw?.[m.side]??q?.d??'')+'">'+e(price)+'</b> '+status+'</span>'+(q?.ev!=null?'<span>EV '+fmt(q.ev)+'</span>':'')+'</div>'+save(r)+'</div>'+
  (check||raw?'<small class="pk-checked">'+(raw?'Price seen '+clock(raw.at)+' PHT':'No price')+(check&&check.status!=='observed'?' / '+e(check.status)+' at '+clock(check.at):'')+'</small>':'')+
@@ -127,7 +161,7 @@ function performanceView(list){
 }
 
 
-const modes={five:'5-minute top 10',best:'Top picks',winners:'Winners',goals:'Goals & BTTS',waiting:'Awaiting lineups',changed:'Changes',all:'All markets'};
+const modes={five:'5-minute top 10',screen:'Qualified',watch:'Watchlist',excluded:'Excluded',best:'Top picks',winners:'Winners',goals:'Goals & BTTS',waiting:'Awaiting lineups',changed:'Changes',all:'All markets'};
 function basics(games){
  const last=data.checks.map(c=>c.checked).filter(Boolean).sort().at(-1);
  const bad=data.checks.filter(c=>c.issue||c.failed);
@@ -140,7 +174,9 @@ function home(games){
  const todayGames=unique(list).map(x=>x.g);
  list=list.filter(({m,v,g,q})=>(!f.ph||(f.ph==='price'?q?.status==='active':!!q||m.market==='five'&&v.observedFive))&&(!f.league||g.competition===f.league)&&(!f.country||g.country===f.country)&&(!f.market||f.market===m.market)&&m.p*100>=Number(f.min)&&(!f.xi||v.confirmed===(f.xi==='yes')));
  const common=list.slice(),winners=winRows(common);
- if(f.mode==='five')list=earlyRows(list);
+ const locked=todayGames.some(g=>g.dayLocked);
+ if(f.mode==='five')list=earlyRows(list).filter(x=>locked?x.g.fixed:x.rank<=10);
+ if(['screen','watch','excluded'].includes(f.mode))list=earlyRows(list).filter(x=>policy(features(x.v.early),x.m.p)===modes[f.mode]);
  if(f.mode==='winners')list=winners.slice();
  if(f.mode==='goals')list=list.filter(r=>['btts','first','half','home','away','total','cleanHome','cleanAway'].includes(r.m.market));
  if(f.mode==='waiting')list=list.filter(r=>!r.v.confirmed);
@@ -153,6 +189,7 @@ function home(games){
   list=list.filter(r=>{r.perf=rates.get(r.g.code+key(r.m));return r.v.confirmed&&r.perf?.n>=50&&Math.abs(r.perf.mean-r.perf.hit)<.05}).sort((a,b)=>a.perf.brier-b.perf.brier);
  }
  if(!['goals','all'].includes(f.mode))list=unique(list);
+ if(f.mode==='five'&&f.order==='prob')list.sort((a,b)=>(a.g.fixed?.rank??a.rank)-(b.g.fixed?.rank??b.rank));
  const title=f.mode==='five'?'No goal before 05:00':modes[f.mode];
  const empty=f.order==='value'?'No qualifying pick. No fresh, verified positive-value quote for this selection.':f.order==='reliable'?'No qualifying pick. Requires confirmed lineups, 50 graded picks and a calibration gap under five points.':'No eligible picks for these filters. Try another market or match day.';
  const side=f.mode==='winners'?earlyRows(common).sort(byProb):winners;
@@ -160,7 +197,7 @@ function home(games){
  return '<div class="page-head"><div><h1>'+(f.date==='0'?'Today’s':'Tomorrow’s')+' picks</h1><p>Soccer / '+date(today(+f.date)+'T00:00:00Z')+' / '+todayGames.length+' upcoming matches</p></div><button class="button" data-pk="refresh">'+icon("refresh")+(busy?'Checking…':'Refresh')+'</button></div>'+
  '<div class="pk-tabs" aria-label="Pick categories">' +Object.entries(modes).map(([id,t])=>'<button data-pk="'+id+'" aria-pressed="'+(f.mode===id)+'">'+t+'</button>').join('')+'</div>'+filters(games)+
  '<div class="pk-grid"><section><h2>'+title+'</h2>'+
- '<p class="pk-caption">'+(f.mode==='five'?('Top '+Math.min(10,list.length)+' of '+list.length+' eligible forecasts. '+(list.some(x=>x.q?.status==='active')?'Check individual market prices.':list.some(r=>r.v.observedFive)?'1xBet PH cutoff unverified. Observed prices excluded from value.':'1xBet PH market unverified.')):'Showing '+Math.min(f.limit,list.length)+' of '+list.length+' selections.')+'</p>'+
+ '<p class="pk-caption">'+(f.mode==='five'?((locked?'Fixed daily list · '+list.length+' upcoming here. Latest probabilities shown. ':'Provisional list until the first complete PHT sweep. ')+'Research rankings. '+(list.some(x=>x.q?.status==='active')?'Check individual market prices.':list.some(r=>r.v.observedFive)?'1xBet PH cutoff unverified. Observed prices excluded from value.':'1xBet PH market unverified.')):(['screen','watch','excluded'].includes(f.mode)?'Experimental screen · No goal before 05:00. ':'')+'Showing '+Math.min(f.limit,list.length)+' of '+list.length+' selections.')+'</p>'+
  (list.length?'<ol class="pk-list">'+list.slice(0,f.mode==='five'?10:f.limit).map((r,i)=>card(r,i,!i)).join('')+'</ol>':blank(empty))+
  (f.mode!=='five'&&list.length>f.limit?'<button class="button" data-pk="more">Show more</button>':'')+'</section>'+
  '<aside><h2>'+(f.mode==='winners'?'No goal before 05:00':'Most likely winners')+'</h2><p class="pk-caption">Highest probabilities across matching fixtures</p>'+
@@ -183,7 +220,7 @@ function resultRow(r,mine=false){
  '<details data-row="'+e(r.id)+'"><summary>Review forecast'+(r.rank?' / Rank '+r.rank:'')+'</summary><div>'+
  (g.result?'<p>'+ref(g.result.source,'Result source')+(g.result.scoreSource?' / '+ref(g.result.scoreSource,'Scoreboard'):'')+' / '+time(g.result.at)+'</p>':'')+
  (gradeText==='Lost'?'<p>Missed at '+fmt(m.p)+' probability. '+(v.confirmed?'Starting XIs confirmed.':'Lineups were uncertain.')+' One loss alone cannot establish a model error.</p>':'')+
- explanation(r)+'</div></details>'+(Date.parse(g.start)>Date.now()?'<div class="pk-line"><a href="'+e(pickLink(g))+'">Matchup</a>'+save(r)+'</div>':'')+'</li>';
+ explanation(r)+movement(g,m)+'</div></details>'+(Date.parse(g.start)>Date.now()?'<div class="pk-line"><a href="'+e(pickLink(g))+'">Matchup</a>'+save(r)+'</div>':'')+'</li>';
 }
 function resultStatus(list){
  const last=data.lastResultSweep;
@@ -198,7 +235,7 @@ function resultStatus(list){
   ' · Last completed sweep '+(last?time(last):'not recorded')+
   (attempt?' · Latest match check '+time(attempt):'')+
   '<br>'+waiting+' awaiting verification · '+upcoming+' upcoming. Only graded picks count toward the hit rate.'+
-  (late?' Keep the computer running the monitor awake. Use Refresh to check available updates.':'')+'</section>';
+  (late?' Check the cloud monitor or use Refresh.':'')+'</section>';
 }
 function summary(list){
  const t=metrics(list);
@@ -215,8 +252,10 @@ function review(games){
  let list;
  if(mine)list=Object.values(tracked).map(t=>({...t,g:games.find(g=>g.id===t.g.id)??t.g}));
  else{
-  const snapshots=stats.stage==='final'?games:games.map(g=>({...g,history:[g.history[0]],ranks:g.ranks?.slice(0,1)}));
-  list=pastRows(snapshots);
+  list=stats.stage==='final'?pastRows(games):games.flatMap(g=>{
+   const v=g.history[0];
+   return rows(g,v,Date.parse(v.at)).map(r=>({...r,rank:key(r.m)==='five//no'?g.fixed?.rank:g.ranks?.[0]?.[key(r.m)]}));
+  });
  }
  const period=stats.period,yr=Number(today().slice(0,4))-(Number(today().slice(5,7))<7?1:0);
  list=list.filter(r=>{
@@ -234,12 +273,12 @@ function review(games){
  const candidate=challenger(allFive);
  const band=metrics(allFive.filter(r=>r.m.p>=.85&&r.m.p<.95));
  return '<div class="page-head"><div><h1>'+(mine?'My picks':'Results')+'</h1><p>'+(mine?'Paper tracking on this device. Saved at the original model probability and available price.':'Model outcomes by kickoff date in PHT. Settlement follows the displayed Formline rules.')+'</p></div><button class="button" data-pk="refresh">'+icon("refresh")+'Refresh</button></div>'+
- '<div class="pk-bar">'+select('period','Period',{1:'Today',yesterday:'Yesterday',7:'Last 7 days',30:'Last 30 days',season:'Season from July',all:'All time'},period)+
+ '<div class="pk-bar">'+select('period','Period',{1:'Today',yesterday:'Yesterday',7:'Last 7 days',30:'Last 30 days',90:'Last 90 days',season:'Season from July',all:'All time'},period)+
  (mine?'':select('market','Show',menu,stats.market)+select('stage','Forecast',{final:'Latest pregame',original:'First published'},stats.stage))+select('by','Group by',groups,stats.by)+'</div>'+
  (mine&&unique(list).length<list.length?'<p class="pk-alert">Several picks share a match. Their outcomes can be correlated.</p>':'')+
- resultStatus(list)+summary(list)+performanceView(list)+(list.length?'<details class="pk-analysis"><summary>Performance by '+groups[stats.by].toLowerCase()+'</summary>'+table(batch)+'</details>':'')+
- (!mine?'<details class="pk-analysis"><summary>Five-minute ranking and calibration</summary>'+table([['Top 10',five],['All eligible',allFive],['Outside top 10',allFive.filter(r=>r.rank>10)]])+
- '<p>'+(band.n?'Of '+band.n+' picks given 85–95%, '+fmt(band.hit)+' actually hit.':'No graded picks in the 85–95% range yet.')+'</p><p>Rank is relative to other upcoming selections of the same type on the same PHT day. Multiple markets from one game share evidence.</p>'+
+ (!mine&&stats.market==='top'?'<p class="pk-caption">Fixed PHT membership · '+five.filter(x=>x.g.fixed?.reconstructed).length+' reconstructed from earlier rankings. Open a pick to compare its locked and latest estimates.</p>':'')+resultStatus(list)+summary(list)+(mine?'':trainingView(games))+performanceView(list)+(list.length?'<details class="pk-analysis"><summary>Performance by '+groups[stats.by].toLowerCase()+'</summary>'+table(batch)+'</details>':'')+
+ (!mine?'<details class="pk-analysis"><summary>Five-minute ranking and calibration</summary>'+table([['Top 10',five],['All eligible',allFive],['Outside list or unranked',allFive.filter(r=>!r.rank)]])+
+ '<p>'+(band.n?'Of '+band.n+' picks given 85–95%, '+fmt(band.hit)+' actually hit.':'No graded picks in the 85–95% range yet.')+'</p><p>Daily ranks stay fixed as games begin. Older lists reconstructed from rank changes are excluded from model promotion.</p>'+
  '<h3>Calibration trial</h3><p>'+candidate.n+' unseen picks after 30 prior results. Original Brier '+num(candidate.brier,4)+', recalibrated '+num(candidate.alt,4)+'. Log loss '+num(candidate.log,4)+' vs '+num(candidate.altLog,4)+'. '+(candidate.review?'Candidate ready for review.':'Current model retained.')+' A change requires at least 200 test picks, a clear Brier gain and no worse log loss.</p></details>':'')+
  (!mine?'<details class="pk-analysis"><summary>Historical replay / '+replay.days+' match days</summary><p>'+replay.from+' to '+replay.to+' PHT. Ranked at midnight using earlier results on days with over ten eligible fixtures. These are reconstructed fixtures, separate from published picks.</p><p>Top 10 hit '+Math.round(replay.top.hit*replay.top.n)+' of '+replay.top.n+' ('+fmt(replay.top.hit)+'). All eligible hit '+fmt(replay.all.hit)+' across '+replay.all.n+' games. The top 10 averaged '+fmt(replay.top.mean)+' predicted.</p><p>Brier on all eligible games '+num(replay.all.brier,5)+' versus competition average '+num(replay.all.baseline,5)+'. No clear advantage. Historical prices unavailable.</p></details>':'')+
  '<h2>Pick history</h2>'+(list.length?'<ul class="pk-list">'+list.slice(0,stats.limit).map(r=>resultRow(r,mine)).join('')+'</ul>':blank(mine?'Use Track on Home to save a paper pick.':'No published selections in this period.'))+
@@ -317,7 +356,7 @@ export function pickPage(root,id,notify){
     const r=choices.get(b.dataset.ref);
     if(!r||Date.parse(r.g.start)<=Date.now()){draw();return}
     const next={...tracked};
-    if(next[r.id])delete next[r.id];else {const current=rows(r.g).find(x=>x.id===r.id);if(!current)return;next[r.id]={...current,rank:r.rank,saved:Date.now()}}
+    if(next[r.id])delete next[r.id];else {const current=rows(r.g).find(x=>x.id===r.id);if(!current)return;next[r.id]={...current,rank:key(r.m)==='five//no'?r.g.fixed?.rank:r.rank,saved:Date.now()}}
     try{localStorage.setItem(storage,JSON.stringify(next));tracked=next;toast(next[r.id]?'Saved to My picks':'Removed from My picks')}catch{toast('Could not save pick on this device.')}
    }
    if(act==='reset')Object.assign(f,defaults);

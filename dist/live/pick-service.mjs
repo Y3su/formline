@@ -1,3 +1,6 @@
+import {forecastML,context} from '../core/five-ml.mjs';
+import {freeze,attachDaily} from '../core/daily-five.mjs';
+import {modelKey,status,training} from './training.mjs';
 import {topResponse,enrichChecks} from './top-prices.mjs';
 import {competitionProfiles,dailyProfile,majorSoccerAliases,enrichCompetition} from '../catalog/models.mjs';
 import catalog from '../data/competitions.json' with {type:'json'};
@@ -45,6 +48,7 @@ export function snapshot(s,f,profile,inputs,at,prices={}){
  const early=Number.isFinite(o?.yes)&&o.kind!=='minute'?{
   yes:pressure?.yes??o.yes,base:o.yes,method:pressure?'Confirmed XI experiment':o.pair?'Team matchup experiment':o.method??'Competition average',
   version:pressure?.version??o.version,sample:o.sample,noGoals:o.noGoals,average:o.average,clubs:o.pair?.clubs,asOf:o.asOf,
+  context:o.pair?context(o,historyIndex[s.id]??[],event,at,!!pressure):undefined,
   trends:o.pair?.clubs.map((_,i)=>{
    const id=event[['home','away'][i]].id;
    const games=historyIndex[s.id]?.filter(r=>r[5]&&r[6]===o.phase&&(r[3]===id||r[4]===id)&&Date.parse(r[2])+21600000<Date.parse(at)&&(!r[9]||Date.parse(r[9])<=Date.parse(at)))??[];
@@ -98,6 +102,7 @@ async function updateLeague(s,old,bucket,refresh,preview,renderPage){
    try{addClocks(s.id,await refresh(s.id,bucket))}catch{}
   }
  }
+ const model=fixtures.length&&bucket?await get(bucket,modelKey):null;
  const checkedAt=iso(Date.now());
  for(const g of games){
   if(Date.parse(g.start)>now&&!fixtures.some(f=>fixture(s,f).id===g.id)){
@@ -119,9 +124,9 @@ async function updateLeague(s,old,bucket,refresh,preview,renderPage){
   const at=preview?profile.checkedAt:iso(Date.now());
   const v=snapshot(s,f,profile,inputs,at,evidence);
   if(!v)continue;
-  if(latest(g)?.confirmed&&!v.confirmed){v.confirmed=true;v.early=latest(g).early;v.xi=latest(g).xi}
+  if(latest(g)?.confirmed&&!v.confirmed){v.confirmed=true;v.early=originalEarly(latest(g));v.xi=latest(g).xi}
   g.missing=false;g.checked=at;g.issue=issue;
-  record(g,v);
+  record(g,forecastML(v,model));
   if(base===g&&g.history.length)games.push(g);
  }
  return {code:s.id,games,issue,checked:preview?profile.checkedAt:checkedAt};
@@ -162,7 +167,12 @@ async function publish(bucket,docs){
   const series=log[id]??=[];
   if(JSON.stringify(series.at(-1)?.positions)!==JSON.stringify(rs)){series.push({at,positions:rs});changed=true}
  }
- if(changed)await put(bucket,k,log,obj);
+ const day=dayKey(now);
+ if(!log._daily?.[day]&&docs.every(Boolean)&&!contents(docs).some(d=>d.failed)){
+  const slots=freeze(games,at);
+  if(slots.length){(log._daily??={})[day]=slots;changed=true}
+ }
+ if(changed&&!await put(bucket,k,log,obj))return await get(bucket,k)??{};
  return log;
 }
 // Apply a new match-specific lineup without refreshing the entire league.
@@ -184,7 +194,7 @@ export async function applyLineup(data,bucket){
  if(!next)return;
  next.baseline=prev.baseline;
  const count=g.history.length;
- record(g,next);
+ record(g,forecastML(next,await get(bucket,modelKey)));
  if(g.history.length!==count&&Date.now()<Date.parse(g.start))await put(bucket,id,doc,obj);
 }
 export async function pickJob(state,bucket,refresh,renderPage){
@@ -230,11 +240,35 @@ async function checkResults(request,bucket,url){
  if(batch.length&&!await put(bucket,k,doc,old))return new Response(null,{status:409});
  return json({checked:batch.length,more:pending.length>batch.length});
 }
+function originalEarly(v){
+ return v.ml?{...v.early,yes:v.ml.originalYes??1-v.ml.original,method:v.ml.method,version:v.ml.version}:v.early;
+}
+async function scoreUpcoming(bucket){
+ const model=await get(bucket,modelKey);
+ if(!model)return;
+ for(const [i] of chunks.entries()){
+  const id=storeKey(i),old=await bucket.get(id),doc=await old?.json();
+  let changed=false;
+  for(const g of contents([doc]).flatMap(d=>d.games)){
+   const v=latest(g),at=iso(Date.now());
+   if(g.missing||g.result||!v?.early||v.ml?.run===model.savedAt||Date.parse(g.start)<=Date.now())continue;
+   const next=forecastML({...v,early:originalEarly(v),at},model);
+   if(next.ml?.run===model.savedAt){record(g,next);changed=true}
+  }
+  // A concurrent refresh wins. Its next scheduled sweep also applies the latest fit.
+  if(changed)await put(bucket,id,doc,old);
+ }
+}
 export async function ledgerResponse(request,env,refresh,renderPage){
  const bucket=env.BUCKET??localLedger;
  const url=new URL(request.url);
  if(request.headers.get('X-Formline-Job')==='results')return checkResults(request,bucket,url);
- if(url.pathname==='/api/top-prices')return topResponse(request,bucket,contents(await all(bucket)).flatMap(d=>d.games));
+ if(request.headers.get('X-Formline-Job')==='training'){
+  const reply=await training(request,bucket,contents(await all(bucket)).flatMap(d=>d.games),await get(bucket,prefix+'ranking')??{});
+  if(reply.ok&&request.method==='POST')await scoreUpcoming(bucket);
+  return reply;
+ }
+ if(url.pathname==='/api/top-prices')return topResponse(request,bucket,attachDaily(contents(await all(bucket)).flatMap(d=>d.games),await get(bucket,prefix+'ranking')??{}));
  if(request.method==='POST'){
   const i=Number(url.searchParams.get('batch'));
   if(request.headers.get('X-Formline-Job')!=='dashboard'||!Number.isInteger(i)||!chunks[i])return new Response('Invalid batch',{status:400});
@@ -247,5 +281,6 @@ export async function ledgerResponse(request,env,refresh,renderPage){
  const groups=contents(docs);
  const log=due.length?await get(bucket,prefix+'ranking')??{}:await publish(bucket,docs);
  const games=groups.flatMap(d=>d.games).map(g=>({...observationHistory(g),ranks:(log[g.id]??[]).map(r=>({...r.positions,at:r.at}))}));
- return json({lastResultSweep:await get(bucket,heartbeat),games:await enrichChecks(games,bucket),due,preview:bucket===localLedger,checks:groups.map(({games,...meta})=>meta),total:leagues.length});
+ attachDaily(games,log);
+ return json({training:status(await get(bucket,modelKey)),lastResultSweep:await get(bucket,heartbeat),games:await enrichChecks(games,bucket),due,preview:bucket===localLedger,checks:groups.map(({games,...meta})=>meta),total:leagues.length});
 }

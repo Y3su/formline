@@ -109,7 +109,7 @@ export function groupBy(list,fn){
  return [...map];
 }
 export function pastRows(games){
- return games.flatMap(g=>rows(g,latest(g),Date.parse(latest(g).at)).map(r=>({...r,rank:g.ranks?.at(-1)?.[key(r.m)]})));
+ return games.flatMap(g=>rows(g,latest(g),Date.parse(latest(g).at)).map(r=>({...r,rank:key(r.m)==='five//no'?g.fixed?.rank:g.ranks?.at(-1)?.[key(r.m)]})));
 }
 // Prequential calibration. Teams in simultaneous games see identical prior evidence.
 // Shrink towards previously settled outcomes. Evaluate one selection per match per market.

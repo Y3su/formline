@@ -7,9 +7,9 @@ export function target(g){
 }
 export function topGames(games,now){
  const day=dayKey(now);
- const list=ranks(games,now).filter(x=>x.m.market==='five'&&x.m.side==='no');
+ const list=ranks(games,now).filter(x=>x.m.market==='five'&&x.m.side==='no'&&(!x.g.dayLocked||x.g.fixed));
  const use=list.some(x=>dayKey(x.g.start)===day)?day:dayKey(now+86400000);
- return list.filter(x=>dayKey(x.g.start)===use&&x.rank<=10).map(x=>target(x.g));
+ return list.filter(x=>dayKey(x.g.start)===use&&(x.g.fixed?.rank??x.rank)<=10).sort((a,b)=>(a.g.fixed?.rank??a.rank)-(b.g.fixed?.rank??b.rank)).map(x=>target(x.g));
 }
 export function fixtureMatch(g,f){
  if(!g.league||typeof f?.url!=='string'||!f.url.startsWith(g.league+'/')||!/^\d+-[a-z0-9-]+$/.test(f.url.slice(g.league.length+1)))return false;
