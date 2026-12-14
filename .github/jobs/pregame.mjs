@@ -1,0 +1,67 @@
+import {appendFileSync,readFileSync,writeFileSync} from 'node:fs';
+import {formline,refreshSoccer} from '../../scripts/refresh-service.mjs';
+
+const task=process.argv[2],token=process.env.SITE_ACCESS;
+delete process.env.SITE_ACCESS;
+const api=formline(token);
+const local=name=>process.env.RUNNER_TEMP+'/formline-'+name+'.json';
+const read=name=>JSON.parse(readFileSync(local(name),'utf8'));
+const save=(name,data)=>writeFileSync(local(name),JSON.stringify(data),{mode:0o600});
+const info=text=>{
+ console.log(text);
+ if(process.env.GITHUB_STEP_SUMMARY)appendFileSync(process.env.GITHUB_STEP_SUMMARY,text+'\n');
+};
+async function main(){
+ if(task!=='collect'&&!token)throw Error('Missing Site access');
+ if(task==='lineups'){
+  const state=await api.monitor();
+  const interval=state.fixtures?4:14;
+  if(!state.more&&Date.now()-Date.parse(state.completedAt)<interval*60000&&process.env.GITHUB_EVENT_NAME!=='workflow_dispatch'){
+   info('Recent sweep still current.');return;
+  }
+  const run=await refreshSoccer(api.monitor);
+  info('Verified '+run.verified+'/'+run.checked+' competitions. Upcoming fixtures in scan: '+run.fixtures+'. Confirmed: '+(run.results?.confirmed??0)+'. Sweep saved '+new Date(run.completedAt).toISOString());
+  if(!run.verified)throw Error('No schedules verified');
+  if(run.gaps?.length||run.results?.failed)console.log('::warning::Some pregame sources were unavailable.');
+  return;
+ }
+ if(task==='targets'){
+  const {targets}=await api.prices();
+  if(!Array.isArray(targets)||targets.length>10)throw Error('Invalid targets');
+  const due=targets.filter(t=>!t.last||Date.now()-Date.parse(t.last.at)>=(t.last.status==='rate limited'?15:process.env.GITHUB_EVENT_NAME==='workflow_dispatch'?0:4)*60000);
+  save('targets',due);
+  appendFileSync(process.env.GITHUB_OUTPUT,'ready='+Boolean(due.length)+'\n');
+  info('Due checks: '+due.length+' of '+targets.length);
+  return;
+ }
+ if(task==='collect'){
+  if(token)throw Error('Unexpected credential');
+  const {collectPrices}=await import('../../scripts/update-top-prices.mjs');
+  const targets=read('targets');
+  let items=[];
+  // Stage only public observations. The separate publishing step verifies actual storage.
+  await collectPrices(async batch=>{
+   if(batch){items=batch;return {saved:[]}}
+   return {targets:targets.map(t=>({...t,last:undefined}))};
+  });
+  save('observations',items);
+  info('Collected '+items.length+' board checks.');
+  return;
+ }
+ if(task!=='publish')throw Error('Unknown task');
+ const items=read('observations');
+ if(!items.length){info('No remaining pregame targets.');return}
+ const result=await api.prices(items);
+ const {targets}=await api.prices();
+ const confirmed=items.filter(i=>result.saved.includes(i.id)&&targets.some(t=>t.id===i.id&&t.last?.at===i.at&&t.last.status===i.status&&t.last.yes===i.yes&&t.last.no===i.no));
+ const priced=confirmed.filter(i=>i.status==='observed').length;
+ info('Read back '+confirmed.length+'/'+items.length+' attempts, including '+priced+' PH prices.');
+ for(const status of ['no link','no market','suspended','redirect','read failed','rate limited','ambiguous','unavailable']){
+  const n=confirmed.filter(i=>i.status===status).length;
+  if(n)info(status+' — '+n);
+ }
+ if(confirmed.length!==items.length)throw Error('Incomplete readback');
+ if(!priced)console.log('::warning::No current Philippine price verified.');
+}
+main().catch(e=>{console.error('Pregame check failed:',e.status?'HTTP '+e.status:e.name);process.exitCode=1});
+

@@ -1,0 +1,45 @@
+name: Publish pregame updates
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '3-58/5 * * * *'
+permissions:
+  contents: read
+concurrency:
+  group: formline-pregame
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.repository == 'Y3su/formline' && github.ref == 'refs/heads/main'
+    environment: formline-results
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Identify due price checks
+        id: targets
+        env:
+          SITE_ACCESS: ${{ secrets.FORMLINE_RESULTS_ACCESS }}
+        run: node .github/jobs/pregame.mjs targets
+      - name: Install pinned browser driver
+        if: steps.targets.outputs.ready == 'true'
+        run: |
+          mkdir -p .cache/node_modules/playwright-core
+          curl -fsS --retry 2 https://registry.npmjs.org/playwright-core/-/playwright-core-1.65.1.tgz -o .cache/core.tgz
+          test "$(openssl dgst -sha512 -binary .cache/core.tgz | openssl base64 -A)" = 'hqPpz7blSMPxWVdoeE1yiBSzXsKiVOd2k+kjCvmUywD2GPO2Dd9HfcWnq9NN0GHbNZDFgZ9JfBFr+X5/BLo0qw=='
+          tar -xzf .cache/core.tgz --strip-components=1 -C .cache/node_modules/playwright-core
+      - name: Read Philippine pre-match board without credentials
+        if: steps.targets.outputs.ready == 'true'
+        run: node .github/jobs/pregame.mjs collect
+      - name: Save and verify Philippine observations
+        if: steps.targets.outputs.ready == 'true'
+        env:
+          SITE_ACCESS: ${{ secrets.FORMLINE_RESULTS_ACCESS }}
+        run: node .github/jobs/pregame.mjs publish
+      - name: Check lineup sources and verify saved forecasts
+        if: ${{ !cancelled() }}
+        env:
+          SITE_ACCESS: ${{ secrets.FORMLINE_RESULTS_ACCESS }}
+        run: node .github/jobs/pregame.mjs lineups

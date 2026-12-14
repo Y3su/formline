@@ -42,6 +42,12 @@ The local monitor remains available as a fallback. It starts checking 100 minute
 
 Results shows the last completed background sweep, latest match check, and pending and upcoming counts. The five-minute forecast uses elapsed seconds 0 through 299. A missing ESPN period field requires verified regulation evidence and a reconciled goal log. An unverified result stays outside the hit rate. Formline grades model outcomes separately from sportsbook settlement.
 
+### Cloud pregame checks
+
+[Pregame updates](https://github.com/Y3su/formline/actions/workflows/pregame.yml) use a GitHub-hosted Linux runner with no Codex session. The workflow checks for due Top 10 soccer five-minute prices every five minutes. It checks lineups within 90 minutes of kickoff and refreshes schedules and forecasts through the private monitor. Quiet periods use a slower lineup cadence. GitHub may delay scheduled starts.
+
+The read-only sportsbook step runs separately from the authenticated steps and uses no betting account. League, teams, kickoff, page region and market must match. An unavailable or redirected page cannot verify a new price. The workflow reports saved attempts separately from observed prices. The Philippine settlement cutoff remains unverified. The local monitor can supplement coverage when a cloud runner cannot reach a provider.
+
 ## Interface preview
 
 Use **Ctrl K** (or **⌘ K** on Mac) to find pages and upcoming picks. On a phone, tap the search icon or **More**. The app follows your system theme until you choose light or dark mode. Use the compact view to scan more fixtures.
