@@ -4,7 +4,7 @@ import {fileURLToPath} from 'node:url';
 import {mkdirSync,readFileSync,writeFileSync,renameSync,unlinkSync,existsSync} from 'node:fs';
 import {setTimeout as sleep} from 'node:timers/promises';
 import {credential,collectPrices} from './update-top-prices.mjs';
-import {formline,refreshSoccer,nextCheck,minute} from './refresh-service.mjs';
+import {formline,refreshResults,refreshSoccer,nextCheck,minute} from './refresh-service.mjs';
 
 const dir=new URL('../.cache/refresh/',import.meta.url);
 const file=name=>new URL(name,dir);
@@ -49,7 +49,7 @@ async function worker(){
  writeFileSync(lock,String(process.pid),{flag:'wx'});
  const stop=stopFlag(process.pid);
  if(existsSync(stop))unlinkSync(stop);
- const state={pid:process.pid,started:iso(),prices:{},soccer:{}};
+ const state={pid:process.pid,started:iso(),prices:{},soccer:{},results:{}};
  function save(){
   writeFileSync(pending,JSON.stringify(state));
   renameSync(pending,status);
@@ -86,7 +86,7 @@ async function worker(){
     }
     job.error=null;
     if(name==='prices'&&result.priced)job.lastPriceReadback=iso();
-    if(name==='soccer'||(result.checked&&result.verified===result.checked))job.lastVerified=iso();
+    if(name!=='prices'||(result.checked&&result.verified===result.checked))job.lastVerified=iso();
    }catch(e){
     job.phase='failed';
     job.error=e.status?'HTTP '+e.status:'Check or readback failed';
@@ -103,7 +103,9 @@ async function worker(){
  }
  await Promise.all([
   loop('prices',5*minute,()=>collectPrices(api.prices)),
-  loop('soccer',60*minute,progress=>refreshSoccer(api.monitor,progress))
+  loop('results',15*minute,()=>refreshResults(api.results)),
+  (async()=>{while(!closing()&&!state.results.finished)await sleep(1000);
+    await loop('soccer',60*minute,progress=>refreshSoccer(api.monitor,progress))})()
  ]);
  state.stopped=iso();save();
 }

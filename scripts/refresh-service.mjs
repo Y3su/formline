@@ -18,6 +18,7 @@ export function formline(token,send=fetch){
   return response.json();
  }
  return {
+  results:(path='',method='GET')=>request('picks'+path,'results',method),
   prices:items=>request('top-prices','ph-prices',items?'POST':'GET',items),
   monitor:(method='GET')=>request('lineup-monitor','pregame',method)
  };
@@ -53,4 +54,21 @@ export function priceSummary(items,result,check,retryAt){
 export function nextCheck(start,now,interval,failures,retryAt=0){
  const due=failures?now+Math.min(60,5*2**(failures-1))*minute:Math.max(start+interval,now+minute);
  return Math.max(due,retryAt||0);
+}
+
+export async function refreshResults(request){
+ const {pending}=await request();
+ let checked=0;
+ for(const i of pending){
+  if(!Number.isInteger(i)||i<0)throw Error('Invalid group');
+  for(let n=0;n<10;n++){
+   const batch=await request('?batch='+i,'POST');
+   checked+=batch.checked;
+   if(!batch.more)break;
+   if(n===9)throw Error('Result backlog');
+  }
+ }
+ const {last}=await request('?complete=1','POST');
+ if(!last||(await request()).last!==last)throw Error('Results readback failed');
+ return {checked,last};
 }

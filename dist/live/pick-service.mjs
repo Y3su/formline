@@ -106,7 +106,7 @@ async function updateLeague(s,old,bucket,refresh,preview,renderPage){
   }
  }
  let budget=5;
- for(const g of games.filter(g=>Date.parse(g.start)+100*minute<=now&&(!g.result||g.result.status==='Final'&&!g.result.clock&&Date.parse(g.start)>now-2*day||g.result.status==='Settlement unverified'&&Date.parse(g.start)>now-7*day)).sort((a,b)=>(a.attempt??'').localeCompare(b.attempt??''))){
+ for(const g of games.filter(g=>needsResult(g,now)).sort((a,b)=>(a.attempt??'').localeCompare(b.attempt??''))){
   if(!budget--)break;
   g.attempt=checkedAt;
   g.result=await resolveGame(g,profile,now)??g.result??{status:'Settlement unverified',at:checkedAt};
@@ -198,9 +198,42 @@ export async function pickJob(state,bucket,refresh,renderPage){
  await put(bucket,id,{next,completed:state.completedAt},stored);
  return {...state,pickGroups:next,more:next<chunks.length};
 }
+export function needsResult(g,now){
+ const age=now-Date.parse(g.start);
+ return age>=100*minute&&age<7*day&&(!g.result||g.result.status==='Settlement unverified'||
+  g.result.status==='Final'&&!g.result.clock);
+}
+const heartbeat=prefix+'result-check';
+async function checkResults(request,bucket,url){
+ const now=Date.now(),ready=g=>needsResult(g,now)&&(!g.attempt||now-Date.parse(g.attempt)>=10*minute);
+ if(request.method==='GET'){
+  const docs=await all(bucket);
+  return json({pending:docs.flatMap((d,i)=>contents([d]).some(group=>group.games.some(ready))?[i]:[]),
+   last:await get(bucket,heartbeat)});
+ }
+ if(request.method!=='POST')return new Response(null,{status:405});
+ if(url.searchParams.get('complete')==='1'){
+  const last=iso(now);
+  await bucket.put(heartbeat,JSON.stringify(last));
+  return json({last});
+ }
+ const i=Number(url.searchParams.get('batch'));
+ if(!url.searchParams.has('batch')||!Number.isInteger(i)||!chunks[i])return new Response(null,{status:400});
+ const k=storeKey(i),old=await bucket.get(k),doc=await old?.json();
+ const pending=contents([doc]).flatMap(group=>group.games).filter(ready)
+  .sort((a,b)=>(a.attempt??'').localeCompare(b.attempt??''));
+ const batch=pending.slice(0,5);
+ for(const g of batch){
+  g.attempt=iso(now);
+  g.result=await resolveGame(g,{input:[]},now)??g.result??{at:g.attempt,status:'Settlement unverified'};
+ }
+ if(batch.length&&!await put(bucket,k,doc,old))return new Response(null,{status:409});
+ return json({checked:batch.length,more:pending.length>batch.length});
+}
 export async function ledgerResponse(request,env,refresh,renderPage){
  const bucket=env.BUCKET??localLedger;
  const url=new URL(request.url);
+ if(request.headers.get('X-Formline-Job')==='results')return checkResults(request,bucket,url);
  if(url.pathname==='/api/top-prices')return topResponse(request,bucket,contents(await all(bucket)).flatMap(d=>d.games));
  if(request.method==='POST'){
   const i=Number(url.searchParams.get('batch'));
@@ -214,5 +247,5 @@ export async function ledgerResponse(request,env,refresh,renderPage){
  const groups=contents(docs);
  const log=due.length?await get(bucket,prefix+'ranking')??{}:await publish(bucket,docs);
  const games=groups.flatMap(d=>d.games).map(g=>({...observationHistory(g),ranks:(log[g.id]??[]).map(r=>({...r.positions,at:r.at}))}));
- return json({games:await enrichChecks(games,bucket),due,preview:bucket===localLedger,checks:groups.map(({games,...meta})=>meta),total:leagues.length});
+ return json({lastResultSweep:await get(bucket,heartbeat),games:await enrichChecks(games,bucket),due,preview:bucket===localLedger,checks:groups.map(({games,...meta})=>meta),total:leagues.length});
 }

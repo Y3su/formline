@@ -87,3 +87,18 @@ test('PH observations remain timestamped and an unverified cutoff never creates 
  assert.equal(renderedFive(text,'url',at).rule,null);
  assert.equal(renderedFive(text.replace('5 Minutes','15 Minutes'),'url',at),undefined);
 });
+
+test('ESPN missing period requires an end marker or a matching final scoreboard',()=>{
+ const d=source(299);
+ delete d.header.competitions[0].status.period;
+ assert.equal(finalResult(game,d,'summary',at).early,true);
+ d.keyEvents.pop();
+ assert.equal(finalResult(game,d,'summary',at),null);
+ const board={status:'Final',source:'https://example.org/scoreboard',score:[1,0]};
+ assert.equal(finalResult(game,d,'summary',at,board).seconds,299);
+ assert.equal(finalResult(game,d,'summary',at,{...board,score:[2,0]}),null);
+ d.keyEvents[0].clock.value=300;
+ assert.equal(finalResult(game,d,'summary',at,board).early,false);
+ d.header.competitions[0].status.period=4;
+ assert.equal(finalResult(game,d,'summary',at,board),null);
+});

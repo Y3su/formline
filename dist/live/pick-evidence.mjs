@@ -54,7 +54,7 @@ export async function pricesFor(f,fetcher,render){
  const quotes=all.filter(q=>q.sourceUrl===f.url&&q.bookmaker==='1xBet Philippines'&&all.filter(x=>x.market===q.market&&x.line===q.line).length===1);
  return {board:f.url,detail,quotes,observedFive};
 }
-export function finalResult(g,data,source,at){
+export function finalResult(g,data,source,at,board){
  const c=data.header?.competitions?.[0];
  if(!c||String(c.id)!==g.provider||data.header.league?.slug!==g.code||
   Date.parse(c.date)!==Date.parse(g.start))return null;
@@ -62,29 +62,36 @@ export function finalResult(g,data,source,at){
  if(!teams.every((t,i)=>t&&String(t.id)===g.teams[i]))return null;
  const state=c.status?.type?.name;
  if(['STATUS_CANCELED','STATUS_CANCELLED','STATUS_POSTPONED'].includes(state))return {at,source,status:state==='STATUS_POSTPONED'?'Postponed':'Void'};
- if(!c.status?.type?.completed||state!=='STATUS_FULL_TIME'||Number(c.status.period)!==2)return null;
+ if(!c.status?.type?.completed||state!=='STATUS_FULL_TIME'||(c.status.period!=null&&Number(c.status.period)!==2))return null;
  const score=teams.map(t=>/^\d+$/.test(String(t.score))?+t.score:NaN);
  if(score.some(isNaN))return null;
  const fixture={id:g.provider,start:g.start,home:g.teams[0],away:g.teams[1],score};
- const parsed=readOpeningMatch(data,fixture);
+ // A missing period is common on ESPN. Require a regulation whistle or
+ // corroboration by the independently fetched, fixture-matched final score.
+ const matching=board?.status==='Final'&&board.source&&!String(board.source).includes('/summary')&&
+  score.every((n,i)=>board.score?.[i]===n);
+ if(board?.status==='Final'&&!score.every((n,i)=>board.score?.[i]===n))return null;
+ const parsed=readOpeningMatch(data,matching?{...fixture,regulationBoard:true,status:state}:fixture);
+ if(c.status.period==null&&!parsed)return null;
  const result={status:'Final',score,source,at};
  if(!parsed||data.keyEvents.some(p=>p.scoringPlay&&!([1,2].includes(p.period?.number))||p.scoringPlay&&/disallow|overturn|no goal/i.test(p.text??'')))return result;
  const goals=data.keyEvents.filter(p=>p.scoringPlay===true).sort((a,b)=>a.period.number-b.period.number||a.clock.value-b.clock.value);
  if(goals.length>1&&goals[0].clock.value===goals[1].clock.value&&goals[0].team.id!==goals[1].team.id)return result;
- return {...result,clock:true,early:!!parsed.openingGoals.length,seconds:goals[0]?.clock.value,
+ return {...result,...(matching?{scoreSource:board.source}:{}),clock:true,early:!!parsed.openingGoals.length,seconds:goals[0]?.clock.value,
   first:!goals.length?'none':String(goals[0].team.id)===g.teams[0]?'home':'away',half:goals.filter(p=>p.period.number===1).length};
 }
 export async function resolveGame(g,profile,now){
+ const row=profile.input.find(r=>String(r.id)===g.provider&&Date.parse(r.start)===Date.parse(g.start)&&
+  String(r.home.id)===g.teams[0]&&String(r.away.id)===g.teams[1]&&r.scores);
+ const board=row?{status:'Final',score:row.scores,source:row.source}:g.result;
  const source='https://site.api.espn.com/apis/site/v2/sports/soccer/'+g.code+'/summary?event='+g.provider;
  if(/^\d+$/.test(g.provider)){
   try{
    const data=await readJson(source,300000);
-   const result=finalResult(g,data,source,new Date().toISOString());
+   const result=finalResult(g,data,source,new Date().toISOString(),board);
    if(result)return result;
   }catch{}
  }
- const row=profile.input.find(r=>String(r.id)===g.provider&&Date.parse(r.start)===Date.parse(g.start)&&
-  String(r.home.id)===g.teams[0]&&String(r.away.id)===g.teams[1]&&r.scores);
  if(row)return {at:new Date(now).toISOString(),status:'Final',score:row.scores,half:row.half,source:row.source,
   ...(row.scores.every(x=>x===0)?{clock:true,early:false,first:'none',half:0}:{})};
  return null;

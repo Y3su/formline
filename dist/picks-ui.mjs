@@ -181,9 +181,24 @@ function resultRow(r,mine=false){
  return '<li class="pk-row"><div class="pk-result"><div><small>'+e(g.competition)+' / '+time(g.start)+'</small><strong>'+e(g.home)+' vs '+e(g.away)+'</strong><span>'+e(label(g,m))+' / '+fmt(m.p)+' / Fair '+num(fair(m))+' / PH '+(m.market==='five'&&v.observedFive&&!q?num(v.observedFive[m.side],3)+' observed':odds(q))+'</span></div><div><b class="'+(gradeText==='Lost'?'pk-lost':gradeText==='Won'?'pk-won':'pk-pending')+'">'+gradeText+'</b><small>'+reason+'</small></div></div>'+
  (mine?'<p>Tracked '+time(r.saved)+' / '+(q?.status==='active'?'One paper unit':'Unpriced pick')+'</p>':'')+
  '<details data-row="'+e(r.id)+'"><summary>Review forecast'+(r.rank?' / Rank '+r.rank:'')+'</summary><div>'+
- (g.result?'<p>'+ref(g.result.source,'Result source')+' / '+time(g.result.at)+'</p>':'')+
+ (g.result?'<p>'+ref(g.result.source,'Result source')+(g.result.scoreSource?' / '+ref(g.result.scoreSource,'Scoreboard'):'')+' / '+time(g.result.at)+'</p>':'')+
  (gradeText==='Lost'?'<p>Missed at '+fmt(m.p)+' probability. '+(v.confirmed?'Starting XIs confirmed.':'Lineups were uncertain.')+' One loss alone cannot establish a model error.</p>':'')+
  explanation(r)+'</div></details>'+(Date.parse(g.start)>Date.now()?'<div class="pk-line"><a href="'+e(pickLink(g))+'">Matchup</a>'+save(r)+'</div>':'')+'</li>';
+}
+function resultStatus(list){
+ const last=data.lastResultSweep;
+ const late=!last||Date.now()-Date.parse(last)>35*60000;
+ const statuses=list.map(r=>grade(r.g,r.m));
+ const waiting=statuses.filter(x=>x==='Settlement unverified'||x==='Awaiting confirmation').length;
+ const upcoming=statuses.filter(x=>x==='Upcoming').length;
+ const attempts=data.games.map(g=>g.attempt).filter(Boolean).sort();
+ const attempt=attempts.at(-1);
+ return '<section class="'+(late?'pk-alert':'pk-caption')+'" role="status">'+
+  '<strong>'+(busy?'Refreshing results…':late?'Background check overdue':'Background checks active')+'</strong>'+
+  ' · Last completed sweep '+(last?time(last):'not recorded')+
+  (attempt?' · Latest match check '+time(attempt):'')+
+  '<br>'+waiting+' awaiting verification · '+upcoming+' upcoming. Only graded picks count toward the hit rate.'+
+  (late?' Keep the computer running the monitor awake. Use Refresh to check available updates.':'')+'</section>';
 }
 function summary(list){
  const t=metrics(list);
@@ -222,7 +237,7 @@ function review(games){
  '<div class="pk-bar">'+select('period','Period',{1:'Today',yesterday:'Yesterday',7:'Last 7 days',30:'Last 30 days',season:'Season from July',all:'All time'},period)+
  (mine?'':select('market','Show',menu,stats.market)+select('stage','Forecast',{final:'Latest pregame',original:'First published'},stats.stage))+select('by','Group by',groups,stats.by)+'</div>'+
  (mine&&unique(list).length<list.length?'<p class="pk-alert">Several picks share a match. Their outcomes can be correlated.</p>':'')+
- summary(list)+performanceView(list)+(list.length?'<details class="pk-analysis"><summary>Performance by '+groups[stats.by].toLowerCase()+'</summary>'+table(batch)+'</details>':'')+
+ resultStatus(list)+summary(list)+performanceView(list)+(list.length?'<details class="pk-analysis"><summary>Performance by '+groups[stats.by].toLowerCase()+'</summary>'+table(batch)+'</details>':'')+
  (!mine?'<details class="pk-analysis"><summary>Five-minute ranking and calibration</summary>'+table([['Top 10',five],['All eligible',allFive],['Outside top 10',allFive.filter(r=>r.rank>10)]])+
  '<p>'+(band.n?'Of '+band.n+' picks given 85–95%, '+fmt(band.hit)+' actually hit.':'No graded picks in the 85–95% range yet.')+'</p><p>Rank is relative to other upcoming selections of the same type on the same PHT day. Multiple markets from one game share evidence.</p>'+
  '<h3>Calibration trial</h3><p>'+candidate.n+' unseen picks after 30 prior results. Original Brier '+num(candidate.brier,4)+', recalibrated '+num(candidate.alt,4)+'. Log loss '+num(candidate.log,4)+' vs '+num(candidate.altLog,4)+'. '+(candidate.review?'Candidate ready for review.':'Current model retained.')+' A change requires at least 200 test picks, a clear Brier gain and no worse log loss.</p></details>':'')+
@@ -319,7 +334,7 @@ export function pickPage(root,id,notify){
    state.limit=page==='home'?10:20;
    prefs();draw();
   });
-  setInterval(()=>{if(!document.hidden&&main.querySelector('#pickRoot')&&!main.contains(document.activeElement)&&!main.querySelector('details[open]'))sync()},120000);
+  setInterval(()=>{if(!document.hidden&&main.querySelector('#pickRoot')&&!main.querySelector('select:focus,details.pk-filter[open]'))sync()},120000);
  }
  main.innerHTML='<div id="pickRoot"></div>';
  if(!busy&&(!data||Date.now()-updated>60000))sync();else draw();

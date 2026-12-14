@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {minute,formline,nextCheck,priceSummary,refreshSoccer,retryAfter} from '../scripts/refresh-service.mjs';
+import {minute,formline,nextCheck,priceSummary,refreshResults,refreshSoccer,retryAfter} from '../scripts/refresh-service.mjs';
 import {collectPrices} from '../scripts/update-top-prices.mjs';
 
 test('only private Formline receives service headers and redirects are rejected',async()=>{
@@ -66,4 +66,11 @@ test('backoff honors Retry-After, limits retries and skips missed intervals',asy
  assert.equal(nextCheck(now,now+15*minute,5*minute,0),now+16*minute);
  assert.equal(nextCheck(now,now,5*minute,2,now+20*minute),now+20*minute);
  assert.equal(nextCheck(now,now,5*minute,10),now+60*minute);
+});
+
+test('closed-browser results drain batches and verify the saved heartbeat',async()=>{
+ const steps=[{pending:[3]},{more:true,checked:5},{more:false,checked:1},{last:'saved'},{last:'saved'}];
+ const run=await refreshResults(async()=>steps.shift());
+ assert.equal(run.checked,6);
+ await assert.rejects(refreshResults(async path=>path?{last:'new'}:{pending:[],last:'old'}),/readback/);
 });
