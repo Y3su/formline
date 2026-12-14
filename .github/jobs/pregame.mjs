@@ -28,7 +28,12 @@ async function main(){
  if(task==='targets'){
   const {targets}=await api.prices();
   if(!Array.isArray(targets)||targets.length>10)throw Error('Invalid targets');
-  const due=targets.filter(t=>!t.last||Date.now()-Date.parse(t.last.at)>=(t.last.status==='rate limited'?15:process.env.GITHUB_EVENT_NAME==='workflow_dispatch'?0:4)*60000);
+  const due=targets.filter(({last})=>{
+   if(!last)return true;
+   const delay=last.status==='rate limited'?15:process.env.GITHUB_EVENT_NAME==='workflow_dispatch'?0:
+    last.status==='redirect'?30:4;
+   return Date.now()-Date.parse(last.at)>=delay*60000;
+  });
   save('targets',due);
   appendFileSync(process.env.GITHUB_OUTPUT,'ready='+Boolean(due.length)+'\n');
   info('Due checks: '+due.length+' of '+targets.length);
@@ -38,6 +43,20 @@ async function main(){
   if(token)throw Error('Unexpected credential');
   const {collectPrices}=await import('../../scripts/update-top-prices.mjs');
   const targets=read('targets');
+  // Diagnose directory redirects without fetching an untrusted destination.
+  const example=targets.find(t=>t.league?.startsWith('https://1xbet-ph-mobi.com/en/line/football/'));
+  if(example){
+   const probe=await fetch(example.league,{redirect:'manual',signal:AbortSignal.timeout(10000)}).catch(()=>null);
+   if(probe){
+    const loc=probe.headers.get('location');
+    await probe.body?.cancel();
+    if(loc){
+     const dest=new URL(loc,example.league);
+     info('Directory HTTP '+probe.status+' to '+dest.hostname+' (same path: '+(dest.pathname===new URL(example.league).pathname)+')');
+    }else info('Directory HTTP '+probe.status);
+    if(probe.status===429)throw Error('Rate limited');
+   }
+  }
   let items=[];
   // Stage only public observations. The separate publishing step verifies actual storage.
   await collectPrices(async batch=>{
@@ -49,7 +68,16 @@ async function main(){
   return;
  }
  if(task!=='publish')throw Error('Unknown task');
- const items=read('observations');
+ const batch=read('observations');
+ const current=await api.prices();
+ const items=batch.filter(item=>{
+  const t=current.targets.find(g=>g.id===item.id);
+  if(!t||t.last?.at>=item.at)return false;
+  if(!t.last||['observed','suspended','no market'].includes(item.status))return true;
+  return !['observed','suspended'].includes(t.last.status)||Date.now()-Date.parse(t.last.at)>600000;
+ });
+ if(batch.length!==items.length)info('Preserved fresher observations or skipped changed targets: '+(batch.length-items.length));
+ if(batch.length&&batch.every(i=>i.status==='redirect'))console.log('::warning::Philippine board redirected every cloud check.');
  if(!items.length){info('No remaining pregame targets.');return}
  const result=await api.prices(items);
  const {targets}=await api.prices();
