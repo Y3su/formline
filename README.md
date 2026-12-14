@@ -34,6 +34,12 @@ The project started with a practical question for Philippine sports fans. When y
 
 A listed fixture, an eligible forecast, and a verified Philippine price are separate coverage states. A fixture remains useful when one of the other two is unavailable.
 
+### Automatic results
+
+The local monitor checks pending soccer results every 15 minutes while the computer is awake, even with the dashboard closed. It starts checking 100 minutes after kickoff and retries missing evidence for up to seven days. Start it with `node scripts/formline-refresh.mjs start` in a private terminal on the configured owner machine. The service credential stays in memory, so restart the monitor after a reboot. Inspect it with `node scripts/formline-refresh.mjs status`.
+
+Results shows the last completed background sweep, latest match check, and pending and upcoming counts. The five-minute forecast uses elapsed seconds 0 through 299. A missing ESPN period field requires verified regulation evidence and a reconciled goal log. An unverified result stays outside the hit rate. Formline grades model outcomes separately from sportsbook settlement.
+
 ## Interface preview
 
 Use **Ctrl K** (or **⌘ K** on Mac) to find pages and upcoming picks. On a phone, tap the search icon or **More**. The app follows your system theme until you choose light or dark mode. Use the compact view to scan more fixtures.
