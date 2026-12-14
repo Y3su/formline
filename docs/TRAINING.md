@@ -1,0 +1,28 @@
+# Five-minute learning
+
+The [training workflow](https://github.com/Y3su/formline/actions/workflows/training.yml) runs daily at 00:41 Philippine time (16:41 UTC), or manually on main. GitHub may delay scheduled jobs. It uses a GitHub-hosted runner and the private Site through the protected formline-results environment. No Codex session, desktop task, language model or additional service is involved. Only aggregate metrics go to the job log. Models and timestamps stay in private Site storage. The job never commits.
+
+## Inspect the record
+
+Home freezes up to ten No forecasts on the first complete sweep with eligible matches each Philippine day. Filters, kickoff and lineup changes do not refill the list. Tomorrow is provisional. Results shows the original, locked and latest probabilities, team history, available price changes and confirmed lineup context. Earlier lists are approximations reconstructed from rank changes and cannot authorize a model switch.
+
+Qualified is a research screen for at least 15 team games on each side and 90% estimated probability. Watchlist covers other usable forecasts with eight games on each side. Excluded covers thinner or missing team inputs. These thresholds have no established advantage. A high probability alone says nothing about whether a price offers value. The target is no goal in seconds 0 through 299. The Philippine market boundary still needs independent confirmation.
+
+## Reproduce locally
+
+Use Node 22.13 or newer. From the checkout run
+
+```sh
+node --test tests/five-ml.test.mjs
+node scripts/train-five.mjs
+```
+
+The offline run uses the bundled audited clocks. It builds features 90 minutes before each kickoff using a six-hour delay for past results and any later availability stamps. Four expanding date splits test on later games. Archived times are a reconstruction. The replay cannot establish whether lineup adjustments help. No starting eleven is inferred from a final match report.
+
+The protected run adds the most recent saved pregame snapshot from each verified, settled fixture. A live record takes precedence over a duplicate archive ID. Input features include the competition prior, the existing opponent and venue adjusted forecast, both teams' early scoring and conceding histories, recent windows, rest, and pressure, shape and personnel adjustments where observed. Missing context is flagged. Logistic regression uses ridge regularization. Empirical Bayes tunes pooling on a later inner block. Boosted decision stumps fit logistic residuals. A fourth candidate recalibrates the team estimate. No odds are used as features.
+
+## Adoption and failure handling
+
+New fits score future Home picks in shadow. Results compares pregame estimates by Brier score, log loss and calibration. The private service independently checks saved pregame scores against settled outcomes. It requires at least 200 eligible tests on 30 separate PHT dates both across all games and at daily lock. Each candidate must beat the competition, original forecast and current pick on paired Brier difference by over 2.58 day-clustered standard errors, with no increase in log loss. The best passing candidate by overall Brier score becomes the active five-minute picks model. A fresh comparison period then starts. This is an operational screen, with repeated testing and no guarantee of future performance or profit. Matchup research views and other markets keep their own models.
+
+Each run is versioned. A failing, invalid or older upload cannot overwrite the current model. A failed readback warrants checking Results and the last workflow run before retrying. If training is overdue by 36 hours the Results panel flags it. Rerun the workflow on main after fixing the failure. GitHub Actions availability and hosting limits still apply.

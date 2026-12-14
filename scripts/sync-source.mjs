@@ -74,7 +74,13 @@ function run(){
  git(destination,['add','--all','--',...new Set([...paths,...previous.paths,'.github/formline-sync.json'])]);
  const diff=spawnSync('git',['diff','--cached','--quiet'],{cwd:destination,env:{...process.env,GIT_DIR:undefined,GIT_WORK_TREE:undefined,GIT_INDEX_FILE:undefined}});
  if(diff.status!==0&&diff.status!==1)throw Error('Could not inspect exported changes');
- if(diff.status===1)git(destination,['commit','-m','Sync Formline source '+sha.slice(0,12)]);
+ if(diff.status===1){
+  const next=resolve(destination,'.cache/next-subject.txt');
+  const proposed=existsSync(next)?readFileSync(next,'utf8').trim():'';
+  const subject=/^(feat|fix|ci|chore|docs|perf|refactor|test|style|build): [^\r\n]{1,88}$/.test(proposed)?proposed:'chore: sync Formline source '+sha.slice(0,12);
+  git(destination,['commit','-m',subject]);
+  if(existsSync(next))rmSync(next);
+ }
  git(destination,['push','origin','HEAD:main']);
  const local=git(destination,['rev-parse','HEAD']).trim();
  const remoteSha=git(destination,['ls-remote','origin','refs/heads/main']).trim().split(/\s/)[0];

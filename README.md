@@ -34,6 +34,10 @@ The project started with a practical question for Philippine sports fans. When y
 
 A listed fixture, an eligible forecast, and a verified Philippine price are separate coverage states. A fixture remains useful when one of the other two is unavailable.
 
+### Five-minute learning
+
+[Daily retraining](docs/TRAINING.md) compares four statistical models with saved forecasts and the competition average. Home keeps the day's Top 10 fixed. Open Results → Five-minute learning for the replay, live comparisons and release criteria.
+
 ### Automatic results
 
 The [GitHub Actions results workflow](https://github.com/Y3su/formline/actions/workflows/results.yml) checks saved soccer picks at minutes 07, 22, 37 and 52 each hour. It runs with the dashboard closed and the owner computer off. It uses a protected main-only environment, checks the saved timestamp after every sweep, and needs no Codex session. GitHub can delay runs or pause the schedule after 60 days of repository inactivity. This job only grades saved forecasts. Odds collection and lineup updates remain separate.

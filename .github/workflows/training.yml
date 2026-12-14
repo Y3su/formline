@@ -1,0 +1,26 @@
+name: Train five-minute forecasts
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '41 16 * * *'
+permissions:
+  contents: read
+concurrency:
+  group: formline-training
+  cancel-in-progress: false
+jobs:
+  retrain:
+    if: github.repository == 'Y3su/formline' && github.ref == 'refs/heads/main'
+    environment: formline-results
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Verify training and release safeguards
+        run: node --test tests/five-ml.test.mjs
+      - name: Train and verify private model
+        env:
+          SITE_ACCESS: ${{ secrets.FORMLINE_RESULTS_ACCESS }}
+        run: node scripts/train-five.mjs --publish
