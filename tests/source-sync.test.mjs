@@ -13,3 +13,12 @@ test('potential access credentials stop the entire export',()=>{
  for(const text of ['process.env.ODDS_API_KEY','https://github.com/Y3su/formline','PH_RENDER_API_TOKEN=','Formline forecast'])assert.equal(scanSecret(Buffer.from(text)),false);
 });
 
+
+test('private browser files and local exports stay outside the public tree',()=>{
+ for(const p of ['dist/.npmrc','scripts/.env.local','tests/browser-state.json','scripts/cookies.json','dist/credentials.txt','dist/formline-odds.json','dist/session.sqlite','scripts/account.pfx','tests/storageState.json','tests/trace.har','scripts/service-account.json'])assert.equal(eligible(p),false,p);
+});
+test('reject credential literals and signed URLs without blocking runtime references',()=>{
+ const sample='x'.repeat(32);
+ for(const text of ['{"access_token":"'+sample+'"}','ODDS_API_KEY='+sample,'Bearer '+sample,'https://example.org/data?X-Amz-Signature='+sample,'postgres://user:'+sample+'@example.org/db','eyJ'+sample+'.eyJ'+sample+'.'+sample,'password = "'+sample+'"'])assert.equal(scanSecret(Buffer.from(text)),true);
+ for(const text of ['const apiKey = process.env.ODDS_API_KEY','const token=process.env.SITE_ACCESS','const scheduleKey="demo"'])assert.equal(scanSecret(Buffer.from(text)),false);
+});

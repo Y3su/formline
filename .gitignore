@@ -15,3 +15,23 @@ outputs/
 Thumbs.db
 formline-schedule.json
 formline-odds.json
+
+# Local credentials and browser state
+*.key
+*.pem
+*.p12
+*.pfx
+*.jks
+*.har
+*.sqlite*
+*.db
+.dev.vars*
+.npmrc
+.netrc
+.auth/
+storageState*.json
+storage-state*.json
+cookies*.json
+credentials*.json
+secrets*.json
+service-account*.json

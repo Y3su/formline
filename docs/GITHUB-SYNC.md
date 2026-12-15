@@ -40,3 +40,9 @@ A post-commit hook cannot roll back the already-saved source commit if syncing f
 
 Automatic syncing runs when source changes are committed in the configured local checkout, including commits made by the Sites workflow. Changes made entirely in another cloud checkout require installing an equivalent hook there or syncing the updated source here.
 
+
+## Public export safeguards
+
+Keep local environment files, browser profiles, private keys and user exports outside the source tree. The exporter filters file paths and checks for credential literals in both source and transformed content before writing. It also checks the proposed commit subject. If a check fails, inspect the source privately, remove the sensitive content and retry the sync. Rotate any credential already exposed before cleaning up references. Never paste a credential into an issue or job log.
+
+Run `node --test tests/source-sync.test.mjs` after changing the public export rules. Review new datasets and screenshots manually. GitHub secret scanning and local checks only recognize some patterns.

@@ -10,6 +10,8 @@ const manifestPath=resolve(destination,'.github/formline-sync.json');
 const statusPath=resolve(destination,'.cache/source-sync-status.json');
 const lock=resolve(destination,'.cache/source-sync.lock');
 export function eligible(path){
+ if(/(?:^|\/)\.|(?:^|\/)(?:auth|sessions?|cookies?|storage[-_]?state|browser[-_]?state|id_rsa|id_ed25519|service[-_]?account|private[-_]?key|api[-_]?keys?|formline-(?:schedule|odds))(?:[.\/_-]|$)/i.test(path))return false;
+ if(/^(?:scripts|tests|dist)\//.test(path)&&!(/\.(?:mjs|js|css|html|json|svg|csv|py|md|woff2|png|webp|jpg)$/i.test(path)))return false;
  if(/(^|\/)(?:\.git|\.openai|\.hallmark|\.cache|node_modules|output|outputs|server)(\/|$)/i.test(path))return false;
  if(/(^|\/)(?:\.env(?:\..*)?|credentials?[^/]*|secrets?[^/]*|AGENTS\.md)$/i.test(path)||/\.(?:key|pem|p12|zip|gz|log)$/i.test(path))return false;
  return /^(?:dist\/|scripts\/|tests\/)/.test(path)||/^(?:package\.json|pnpm-lock\.yaml|pnpm-workspace\.yaml|server\.mjs|worker\.mjs|[^/.]+\.md)$/.test(path);
@@ -17,10 +19,13 @@ export function eligible(path){
 export function exportedPath(path){return path==='README.md'?'docs/REFERENCE.md':path}
 export function scanSecret(buffer){
  const s=buffer.toString('utf8');
- return /\b(?:gh[pousr]_[A-Za-z0-9]{25,}|github_pat_[A-Za-z0-9_]{30,}|sk-(?:proj-|svcacct-)?[A-Za-z0-9_-]{32,})/.test(s)||
- /-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----/.test(s)||
- /(?:api_key|apiKey|access_token|siwc_bypass_bearer_token|PH_RENDER_API_TOKEN)\s*[:=]\s*["'][A-Za-z0-9_./+=-]{24,}["']/i.test(s)||
- /https?:\/\/[^/\s:]+:[^@\s]+@/.test(s);
+ // Match literals only. References such as process.env and Actions placeholders are public.
+ return /\b(?:gh[pousr]_[A-Za-z0-9]{25,}|github_pat_[A-Za-z0-9_]{30,}|sk-(?:proj-|svcacct-)?[A-Za-z0-9_-]{24,}|AKIA[A-Z0-9]{16}|ASIA[A-Z0-9]{16}|AIza[\w-]{35}|xox[baprs]-[\w-]{16,}|eyJ[\w-]{10,}\.eyJ[\w-]{10,}\.[\w-]{10,})/.test(s)||
+ /-----BEGIN (?:[A-Z0-9]+ )*PRIVATE KEY(?: BLOCK)?-----/.test(s)||
+ /(?:api[_-]?key|access[_-]?key(?:[_-]?id)?|token|secret|password|passwd|site_access|session[_-]?id|cookie|authorization|private[_-]?key|secret_access_key)["']?[ \t]*[:=][ \t]*["']?(?!process\.env\.|import\.meta\.env\.|env\.)[a-z0-9_./+=~-]{12,}/i.test(s)||
+ /\b(?:Bearer|Basic)\s+[a-z0-9_./+=~-]{14,}/i.test(s)||
+ /[?&](?:api[_-]?key|token|access_token|password|signature|x-amz-signature|x-goog-signature|sig|auth|secret)=[a-z0-9._%+~/-]{8,}/i.test(s)||
+ /[a-z][a-z0-9+.-]*:\/\/[^\s/@:]+:[^\s/@]+@/i.test(s);
 }
 function pathInside(root,path){
  const absolute=resolve(root,path),rel=relative(root,absolute);
@@ -46,7 +51,7 @@ function run(){
   const [mode,type,blob]=meta.split(' ');
   if(type!=='blob'||!['100644','100755'].includes(mode))throw Error('Unsupported source entry');
   let data=execFileSync('git',['cat-file','blob',blob],{cwd:source,env:{...process.env,GIT_DIR:undefined,GIT_WORK_TREE:undefined,GIT_INDEX_FILE:undefined},maxBuffer:64*1024*1024});
-  if(scanSecret(data))throw Error('Potential credential found in '+path);
+  if(scanSecret(data))throw Error('Potential credential in source export');
   const target=exportedPath(path);
   if(path==='package.json'){
    const existing=JSON.parse(readFileSync(resolve(destination,target),'utf8').replace(/^\uFEFF/,''));
@@ -58,6 +63,7 @@ function run(){
    if(path==='README.md')text=text.replaceAll('](DIVISIONS.md)','](../DIVISIONS.md)');
    data=Buffer.from(text.replace(/\s+$/,'')+'\n');
   }
+  if(scanSecret(data)||scanSecret(path))throw Error('Potential credential in export');
   entries.push({path:target,data});
  }
  const previous=JSON.parse(readFileSync(manifestPath,'utf8').replace(/^\uFEFF/,''));
@@ -77,7 +83,7 @@ function run(){
  if(diff.status===1){
   const next=resolve(destination,'.cache/next-subject.txt');
   const proposed=existsSync(next)?readFileSync(next,'utf8').trim():'';
-  const subject=/^(feat|fix|ci|chore|docs|perf|refactor|test|style|build): [^\r\n]{1,88}$/.test(proposed)?proposed:'chore: sync Formline source '+sha.slice(0,12);
+  const subject=!scanSecret(proposed)&&/^(feat|fix|ci|chore|docs|perf|refactor|test|style|build): [^\r\n]{1,88}$/.test(proposed)?proposed:'chore: sync Formline source '+sha.slice(0,12);
   git(destination,['commit','-m',subject]);
   if(existsSync(next))rmSync(next);
  }
