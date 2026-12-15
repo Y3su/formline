@@ -103,7 +103,7 @@ async function updateLeague(s,old,bucket,refresh,preview,renderPage){
    try{addClocks(s.id,await refresh(s.id,bucket))}catch{}
   }
  }
- const model=fixtures.length&&bucket?await get(bucket,modelKey):null;
+ const model=profile.fixtures.length&&bucket?await get(bucket,modelKey):null;
  const checkedAt=iso(Date.now());
  for(const g of games){
   if(Date.parse(g.start)>now&&!fixtures.some(f=>fixture(s,f).id===g.id)){
@@ -130,14 +130,25 @@ async function updateLeague(s,old,bucket,refresh,preview,renderPage){
   record(g,forecastML(v,model));
   if(base===g&&g.history.length)games.push(g);
  }
- return {code:s.id,games,issue,checked:preview?profile.checkedAt:checkedAt};
+ // Later fixtures are replaceable previews. Only the near-term ledger publishes daily picks.
+ const outlook=[];
+ if(openingExpansion[s.id]){
+  if(!fixtures.length)addClocks(s.id,await get(bucket,'opening-goals/v1/'+s.id));
+  for(const f of profile.fixtures){
+   const start=Date.parse(f.start);
+   if(start<windowEnd(now)||start>=windowEnd(now)+6*day)continue;
+   const v=snapshot(s,f,profile,[],preview?profile.checkedAt:iso(Date.now()));
+   if(v?.early)outlook.push({...fixture(s,f),history:[forecastML(v,model)]});
+  }
+ }
+ return {code:s.id,games,outlook,issue,checked:preview?profile.checkedAt:checkedAt};
 }
 const memory=new Map();
 export const localLedger={async get(k){const v=memory.get(k);return v&&{etag:v,async json(){return JSON.parse(v)}}},async put(k,v){memory.set(k,v);return true}};
 const all=async bucket=>Promise.all(chunks.map((_,i)=>get(bucket,storeKey(i))));
 async function refreshChunk(bucket,i,refresh,force=false,renderPage){
  const id=storeKey(i),stored=await bucket.get(id),old=await stored?.json();
- if(!force&&Date.now()-Date.parse(old?.at)<25*minute)return old;
+ if(!force&&old?.horizon===8&&Date.now()-Date.parse(old?.at)<25*minute)return old;
  const preview=bucket===localLedger?(await import('../data/competition-models.json',{with:{type:'json'}})).default.profiles:null;
  const groups=[];
  for(const s of chunks[i]){
@@ -150,7 +161,7 @@ async function refreshChunk(bucket,i,refresh,force=false,renderPage){
   const finished=group.games.filter(g=>!g.pricesFrozen&&Date.parse(g.start)<=Date.now());
   if(finished.length){const merged=await enrichChecks(finished,bucket);for(const g of merged)Object.assign(group.games.find(x=>x.id===g.id),g,{pricesFrozen:true})}
  }
- const data={groups,at:iso(Date.now())};
+ const data={groups,horizon:8,at:iso(Date.now())};
  if(!await put(bucket,id,data,stored))return get(bucket,id);
  return data;
 }
@@ -286,10 +297,10 @@ export async function ledgerResponse(request,env,refresh,renderPage){
  }
  if(request.method!=='GET')return new Response('Method unavailable',{status:405});
  const docs=await all(bucket);
- const due=docs.flatMap((d,i)=>!d||Date.now()-Date.parse(d.at)>=25*minute?[i]:[]);
+ const due=docs.flatMap((d,i)=>d?.horizon!==8||Date.now()-Date.parse(d.at)>=25*minute?[i]:[]);
  const groups=contents(docs);
  const log=due.length?await get(bucket,prefix+'ranking')??{}:await publish(bucket,docs);
  const games=groups.flatMap(d=>d.games).map(g=>({...observationHistory(g),ranks:(log[g.id]??[]).map(r=>({...r.positions,at:r.at}))}));
  attachDaily(games,log);
- return json({study:await get(bucket,studyKey),training:status(await get(bucket,modelKey)),lastResultSweep:await get(bucket,heartbeat),games:await enrichChecks(games,bucket),due,preview:bucket===localLedger,checks:groups.map(({games,...meta})=>meta),total:leagues.length});
+ return json({outlook:groups.flatMap(d=>d.outlook??[]),study:await get(bucket,studyKey),training:status(await get(bucket,modelKey)),lastResultSweep:await get(bucket,heartbeat),games:await enrichChecks(games,bucket),due,preview:bucket===localLedger,checks:groups.map(({games,outlook,...meta})=>meta),total:leagues.length});
 }

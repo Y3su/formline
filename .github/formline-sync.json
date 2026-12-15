@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "sourceCommit": "1c485ed4ead71b86ddd9c85275bb27ddd902fadb",
+  "sourceCommit": "62c1c81d83e8762b2ed01d17e1a3754aa5965571",
   "paths": [
     "DIVISIONS.md",
     "TOP-PRICES.md",
@@ -37,6 +37,7 @@
     "dist/core/opening-competition.mjs",
     "dist/core/opening-goal.mjs",
     "dist/core/opening-style.mjs",
+    "dist/core/outlook.mjs",
     "dist/core/picks.mjs",
     "dist/core/pressure.mjs",
     "dist/core/profiles.mjs",
@@ -290,6 +291,7 @@
     "tests/minutes.test.mjs",
     "tests/opening-goal.test.mjs",
     "tests/opening-pressure.test.mjs",
+    "tests/outlook.test.mjs",
     "tests/picks.test.mjs",
     "tests/player-status.test.mjs",
     "tests/pregame.test.mjs",
