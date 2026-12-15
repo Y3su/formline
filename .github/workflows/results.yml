@@ -44,6 +44,11 @@ jobs:
             }
           }
           const {last} = await request('?complete=1', 'POST');
-          if (!Number.isFinite(Date.parse(last)) || (await request()).last !== last) throw Error('Unverified sweep');
+          const saved = await request();
+          if (!Number.isFinite(Date.parse(last)) || saved.last !== last) throw Error('Unverified sweep');
+          if (saved.studyAt && Date.parse(last) < Date.parse('2027-01-21T00:00:00+08:00')) {
+            if (saved.studyAt !== last) throw Error('Comparison readback failed');
+            console.log('Confirmed 30-day comparison', saved.studyAt);
+          }
           console.log('Confirmed result sweep at', new Date(last).toISOString(), 'Matches checked:', checked);
           JS
