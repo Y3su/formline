@@ -36,7 +36,7 @@ A listed fixture, an eligible forecast, and a verified Philippine price are sepa
 
 ### Five-minute learning
 
-[Daily retraining](docs/TRAINING.md) compares four statistical models with saved forecasts and the competition average. Home keeps the day's Top 10 fixed. Open Results → Five-minute learning for the replay, live comparisons and release criteria.
+[Daily retraining](docs/TRAINING.md) compares four statistical models with saved forecasts and the competition average. Home opens on a rolling preview covering today through the seventh following PHT day. Use Match day for the fixed daily list or tomorrow’s preview. Open Results → Five-minute learning for the replay, live comparisons and release criteria.
 
 ### 30-day No goal comparison
 
