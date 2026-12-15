@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "sourceCommit": "b814b54440abfaa1984fa3d01ea71b40b79a17a8",
+  "sourceCommit": "1c485ed4ead71b86ddd9c85275bb27ddd902fadb",
   "paths": [
     "DIVISIONS.md",
     "TOP-PRICES.md",
@@ -41,6 +41,7 @@
     "dist/core/pressure.mjs",
     "dist/core/profiles.mjs",
     "dist/core/soccer.mjs",
+    "dist/core/study.mjs",
     "dist/core/team-opening-goal.mjs",
     "dist/core/team.mjs",
     "dist/core/tennis-model.mjs",
@@ -297,6 +298,7 @@
     "tests/soccer-forecast.test.mjs",
     "tests/soccer-goals.test.mjs",
     "tests/soccer-results.test.mjs",
+    "tests/study.test.mjs",
     "tests/top-prices.test.mjs",
     "tests/upcoming.test.mjs",
     "worker.mjs"

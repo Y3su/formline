@@ -247,6 +247,25 @@ function table(groups){
   return '<tr><th scope="row">'+e(k)+'</th><td>'+t.n+(t.n<50?' *':'')+'</td><td>'+fmt(t.hit)+'</td><td>'+fmt(t.mean)+'</td><td>'+num(t.brier,3)+'</td><td>'+fmt(t.roi)+'</td></tr>';
  }).join('')+'</tbody></table></div><p class="pk-caption">* Fewer than 50 graded picks. Lower Brier scores are better.</p>';
 }
+function studyView(s){
+ if(!s)return '<p class="pk-caption">30-day comparison · Waiting for the first cloud update.</p>';
+ const hit=t=>t.n?fmt(t.w/t.n):'—';
+ const record=t=>t.n?t.w+'/'+t.n:'—';
+ const gap=t=>t.n?num((t.w/t.n-t.mean)*100,1)+' pp':'—';
+ const top=s.groups['Top 10'],all=s.groups['All eligible'],other=s.groups['Outside Top 10'];
+ const grid=(headers,rows)=>'<div class="pk-table" role="region" tabindex="0" aria-label="'+headers[0]+'"><table><thead><tr>'+headers.map(k=>'<th scope="col">'+k+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr><th scope="row">'+e(r[0])+'</th>'+r.slice(1).map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
+ const compare=(name,obj)=>grid([name,'Won / graded','Hit rate','Predicted','Gap','Brier'],Object.entries(obj).map(([k,t])=>[k,record(t),hit(t),fmt(t.mean),gap(t),num(t.brier,4)]));
+ const prices=kind=>grid(['Group','Priced','Net units','ROI'],Object.entries(s.groups).map(([k,t])=>{const r=t[kind];return [k,r.count,r.count?num(r.net):'—',fmt(r.roi)]}));
+ const closed=today()>'2027-01-13';
+ const stale=today()<='2027-01-20'&&Date.now()-Date.parse(s.at)>35*60000;
+ return '<section aria-label="30-day comparison"><h2>30-day comparison</h2><p class="pk-caption">No goal before 05:00 · 15 Dec 2026 – 13 Jan 2027 PHT<br>'+ (closed?'Window closed':'Day '+s.days.length+' of 30')+' · '+(stale?'Update overdue · ':'')+'Updated '+time(s.at)+'</p>'+
+ '<p><b>Top 10 '+record(top)+' · '+hit(top)+'</b> &nbsp; All eligible '+record(all)+' · '+hit(all)+'</p>'+
+ '<p class="pk-caption">'+(!other.n?'No graded games outside the Top 10 yet.': 'Outside the Top 10 · '+record(other)+' won.')+' '+(all.total-all.n)+' ungraded. '+(top.n<50?'Small sample. ':'')+'Fixed at the daily lock, independent of the filters below.</p>'+
+ '<details class="pk-analysis"><summary>Compare rankings, Qualified and Watchlist</summary>'+compare('Group',s.groups)+'<p>All eligible includes the Top 10. Qualified requires 90% or more with 15 games per team. Watchlist covers other picks with eight or more per team. Excluded indicates thinner data.</p></details>'+
+ '<details class="pk-analysis"><summary>Predicted vs actual · '+gap(all)+'</summary><p>Gap is the hit rate minus the average forecast in percentage points. A negative gap means the model was too confident. Lower Brier scores are better.</p>'+compare('Predicted range',s.bands)+'</details>'+
+ '<details class="pk-analysis"><summary>Price returns · '+all.exact.count+' verified, '+all.observed.count+' provisional</summary><p>One paper unit per priced, graded pick. Uses a fresh price at lock or the first subsequent pregame price. Missing prices do not count.</p><h3>Verified 1xBet PH prices</h3>'+prices('exact')+'<h3>Hypothetical return at observed prices</h3><p>The Philippine cutoff remains unverified. These figures use Formline’s 00:00–04:59 rule and exclude verified prices. Price coverage favors the Top 10.</p>'+prices('observed')+'</details>'+
+ '<details class="pk-analysis"><summary>Daily record · '+s.days.filter(d=>d.at).length+' lists saved</summary>'+grid(['Date','Locked PHT','Top 10','All eligible'],s.days.slice().reverse().map(d=>[date(d.day),d.at?clock(d.at):'No lock',record(d.top),record(d.all)]))+'<p>Days without a saved list do not count as wins or losses. Late results can settle through January 20.</p></details></section>';
+}
 function review(games){
  const mine=page==='picks';
  let list;
@@ -273,7 +292,7 @@ function review(games){
  const candidate=challenger(allFive);
  const band=metrics(allFive.filter(r=>r.m.p>=.85&&r.m.p<.95));
  return '<div class="page-head"><div><h1>'+(mine?'My picks':'Results')+'</h1><p>'+(mine?'Paper tracking on this device. Saved at the original model probability and available price.':'Model outcomes by kickoff date in PHT. Settlement follows the displayed Formline rules.')+'</p></div><button class="button" data-pk="refresh">'+icon("refresh")+'Refresh</button></div>'+
- '<div class="pk-bar">'+select('period','Period',{1:'Today',yesterday:'Yesterday',7:'Last 7 days',30:'Last 30 days',90:'Last 90 days',season:'Season from July',all:'All time'},period)+
+ (mine?'':studyView(data.study))+'<div class="pk-bar">'+select('period','Period',{1:'Today',yesterday:'Yesterday',7:'Last 7 days',30:'Last 30 days',90:'Last 90 days',season:'Season from July',all:'All time'},period)+
  (mine?'':select('market','Show',menu,stats.market)+select('stage','Forecast',{final:'Latest pregame',original:'First published'},stats.stage))+select('by','Group by',groups,stats.by)+'</div>'+
  (mine&&unique(list).length<list.length?'<p class="pk-alert">Several picks share a match. Their outcomes can be correlated.</p>':'')+
  (!mine&&stats.market==='top'?'<p class="pk-caption">Fixed PHT membership · '+five.filter(x=>x.g.fixed?.reconstructed).length+' reconstructed from earlier rankings. Open a pick to compare its locked and latest estimates.</p>':'')+resultStatus(list)+summary(list)+(mine?'':trainingView(games))+performanceView(list)+(list.length?'<details class="pk-analysis"><summary>Performance by '+groups[stats.by].toLowerCase()+'</summary>'+table(batch)+'</details>':'')+

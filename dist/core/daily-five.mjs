@@ -1,14 +1,14 @@
 import {dayKey,latest} from './picks.mjs';
 import {features,policy} from './five-ml.mjs';
 export const atTime=(g,at)=>g.history.findLast(v=>v.at<=at&&Date.parse(v.at)<Date.parse(g.start)&&v.early);
-export function freeze(games,at,filter=false){
+export function freeze(games,at,filter=false,limit=10){
  return games.filter(g=>dayKey(g.start)===dayKey(at)&&!g.missing&&!g.result&&Date.parse(g.start)>Date.parse(at))
  .flatMap(g=>{
   const v=atTime(g,at);
   if(!v||!(v.early.yes>0&&v.early.yes<1))return [];
   const p=1-v.early.yes,tier=policy(features(v.early),p);
   return filter&&tier!=='Qualified'?[]:[{id:g.id,p,tier,at,versionAt:v.at}];
- }).sort((a,b)=>b.p-a.p||a.id.localeCompare(b.id)).slice(0,10).map((r,i)=>({...r,rank:i+1}));
+ }).sort((a,b)=>b.p-a.p||a.id.localeCompare(b.id)).slice(0,limit).map((r,i)=>({...r,rank:i+1}));
 }
 // The old ledger saved only rank changes. Reconstruct the earliest visible
 // board of that date. Never mix later replacement games into the same list.

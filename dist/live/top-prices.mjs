@@ -90,6 +90,18 @@ export function attachChecks(g,checks){
  advance(kick);
  return {...g,history,priceCheck:checks.at(-1),lastPrice:active,priceChecks:checks.length};
 }
+// Include unchanged observations so a fresh price is never lost to UI deduplication.
+export async function studyChecks(games,bucket){
+ const output=[];
+ for(const [day,group] of Object.entries(Object.groupBy(games,g=>dayKey(g.start)))){
+  const {records}=await read(bucket,day);
+  for(const g of group){
+   const extra=(records[g.id]??[]).filter(c=>['observed','suspended'].includes(c.status)).map(c=>({at:c.at,observedFive:c}));
+   output.push({...g,history:[...g.history,...extra].sort((a,b)=>a.at.localeCompare(b.at))});
+  }
+ }
+ return output;
+}
 export async function enrichChecks(games,bucket){
  const groups=Object.groupBy(games,g=>dayKey(g.start));
  const docs=new Map();

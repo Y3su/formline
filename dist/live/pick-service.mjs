@@ -1,7 +1,8 @@
+import {study,firstDay,lastDay} from '../core/study.mjs';
 import {forecastML,context} from '../core/five-ml.mjs';
 import {freeze,attachDaily} from '../core/daily-five.mjs';
 import {modelKey,status,training} from './training.mjs';
-import {topResponse,enrichChecks} from './top-prices.mjs';
+import {topResponse,enrichChecks,studyChecks} from './top-prices.mjs';
 import {competitionProfiles,dailyProfile,majorSoccerAliases,enrichCompetition} from '../catalog/models.mjs';
 import catalog from '../data/competitions.json' with {type:'json'};
 import {allSchedules} from '../catalog/international-soccer.mjs';
@@ -169,7 +170,8 @@ async function publish(bucket,docs){
  }
  const day=dayKey(now);
  if(!log._daily?.[day]&&docs.every(Boolean)&&!contents(docs).some(d=>d.failed)){
-  const slots=freeze(games,at);
+  const field=freeze(games,at,false,Infinity),slots=field.slice(0,10);
+  if(slots.length&&day>=firstDay&&day<=lastDay)(log._study??={})[day]=field;
   if(slots.length){(log._daily??={})[day]=slots;changed=true}
  }
  if(changed&&!await put(bucket,k,log,obj))return await get(bucket,k)??{};
@@ -213,17 +215,24 @@ export function needsResult(g,now){
  return age>=100*minute&&age<7*day&&(!g.result||g.result.status==='Settlement unverified'||
   g.result.status==='Final'&&!g.result.clock);
 }
+const studyKey=prefix+'comparison-20261215';
 const heartbeat=prefix+'result-check';
 async function checkResults(request,bucket,url){
  const now=Date.now(),ready=g=>needsResult(g,now)&&(!g.attempt||now-Date.parse(g.attempt)>=10*minute);
  if(request.method==='GET'){
   const docs=await all(bucket);
   return json({pending:docs.flatMap((d,i)=>contents([d]).some(group=>group.games.some(ready))?[i]:[]),
-   last:await get(bucket,heartbeat)});
+   studyAt:(await get(bucket,studyKey))?.at,last:await get(bucket,heartbeat)});
  }
  if(request.method!=='POST')return new Response(null,{status:405});
  if(url.searchParams.get('complete')==='1'){
   const last=iso(now);
+  // Allow the normal seven-day settlement window after the final kickoff date.
+  if(dayKey(now)>=firstDay&&dayKey(now)<='2027-01-20'){
+   const games=contents(await all(bucket)).flatMap(g=>g.games).filter(g=>dayKey(g.start)>=firstDay&&dayKey(g.start)<=lastDay);
+   const report=study(await studyChecks(games,bucket),await get(bucket,prefix+'ranking')??{},now);
+   await bucket.put(studyKey,JSON.stringify(report));
+  }
   await bucket.put(heartbeat,JSON.stringify(last));
   return json({last});
  }
@@ -282,5 +291,5 @@ export async function ledgerResponse(request,env,refresh,renderPage){
  const log=due.length?await get(bucket,prefix+'ranking')??{}:await publish(bucket,docs);
  const games=groups.flatMap(d=>d.games).map(g=>({...observationHistory(g),ranks:(log[g.id]??[]).map(r=>({...r.positions,at:r.at}))}));
  attachDaily(games,log);
- return json({training:status(await get(bucket,modelKey)),lastResultSweep:await get(bucket,heartbeat),games:await enrichChecks(games,bucket),due,preview:bucket===localLedger,checks:groups.map(({games,...meta})=>meta),total:leagues.length});
+ return json({study:await get(bucket,studyKey),training:status(await get(bucket,modelKey)),lastResultSweep:await get(bucket,heartbeat),games:await enrichChecks(games,bucket),due,preview:bucket===localLedger,checks:groups.map(({games,...meta})=>meta),total:leagues.length});
 }
