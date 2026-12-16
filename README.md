@@ -36,6 +36,8 @@ A listed fixture, an eligible forecast, and a verified Philippine price are sepa
 
 ### Additional five-minute coverage
 
+Women’s soccer includes the UEFA Women’s Champions League, England’s WSL, Liga F, A-League Women, Première Ligue, NWSL, Liga MX Femenil, Vrouwen Eredivisie and Canadian Northern Super League. Home → Upcoming → League shows eligible fixtures. Philippine prices require a separate fixture and market check.
+
 Home includes Copa del Rey, KNVB Beker, Coppa Italia, the English League Cup, League Two, the Saudi Pro League, J1 League and Australian A-League Men when the ESPN schedule and historical clocks support a forecast. Use the Upcoming league filter or Show more for matches beyond the first ten. [Clock data and limitations](docs/TRAINING.md#additional-competitions).
 
 ### Five-minute learning
