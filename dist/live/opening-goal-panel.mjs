@@ -78,7 +78,7 @@ export function openingGoalPanel(event, revision, revisions = [],latest,failedAt
     '<section class="card card-pad opening-goals"><h2>No goal before 05:00</h2><p>Probability unavailable. This schedule has results but no verified goal times in seconds.</p></section>':'';
   if(forecast.version==='minute-v1'||forecast.kind==='minute'||forecast.kind==='minute-gap')return monitor+minutePanel(forecast,event);
   const expansion = forecast.seasons && openingExpansion[forecast.id];
-  const auditPath = forecast.pair ? './data/first-goal-validation.json' : forecast.version ? './data/early-validation.json' : expansion ? './data/opening-expansion.json' : './data/opening-goals.json';
+  const auditPath = forecast.extra?'./data/additional-clocks.json':forecast.pair ? './data/first-goal-validation.json' : forecast.version ? './data/early-validation.json' : expansion ? './data/opening-expansion.json' : './data/opening-goals.json';
   const sample = forecast.seasons?.map(({season,n})=>seasonLabel(season)+' · '+n.toLocaleString()+' matches').join(' + ');
   const phase = forecast.phase&&forecast.phase!=='league' ? ' · '+forecast.phase.replaceAll('-',' ') : '';
   if(forecast.kind==='unavailable')return '<section class="card card-pad opening-goals" aria-labelledby="opening-goal-heading">'+
@@ -108,7 +108,7 @@ export function openingGoalPanel(event, revision, revisions = [],latest,failedAt
     sourceLink(sheet.source)+' · '+e(ph(sheet.at))+' PHT</li>'] : []);
   return '<section class="card card-pad opening-goals" aria-labelledby="opening-goal-heading"><h2 id="opening-goal-heading">No goal before 05:00</h2>'+
     monitor+'<p class="source-line">'+(monitor&&forecast.pressure?'Team baseline · Fair odds before lineup adjustment':labels.join(' · '))+'</p>'+
-    (sample?'<p class="source-line">'+e(expansion.name+phase+' · '+sample)+'</p>':'')+
+    (sample?'<p class="source-line">'+e((expansion?.name??forecast.id)+phase+' · '+sample)+'</p>':'')+
     '<div class="table-scroll" tabindex="0" role="region" aria-label="First five minutes probabilities">'+
     '<table><thead><tr><th scope="col">Outcome</th><th scope="col">Chance</th><th scope="col">Fair odds</th></tr></thead><tbody>'+
     line('No goal', no)+line('Either team scores', forecast.yes)+'</tbody></table></div>'+
@@ -127,6 +127,6 @@ export function openingGoalPanel(event, revision, revisions = [],latest,failedAt
       ' audited matches in this forecast’s reference reached 05:00 at 0–0.</p>':'')+
     '<p>Only valid goals before 05:00 count. An overturned goal is excluded. A goal at exactly 05:00 is outside the window.</p>'+
     '<p>'+(saved ? 'Forecast recorded '+e(ph(forecast.at))+' PHT. ' : '')+'ESPN results cutoff '+e(ph(forecast.asOf))+
-    ' PHT. <a href="'+auditPath+'">Audit and backtest data</a></p>'+
+    ' PHT. <a href="'+auditPath+'">'+(forecast.extra?'ESPN clock archive':'Audit and backtest data')+'</a></p>'+
     (sources.length ? '<ul>'+sources.join('')+'</ul>' : '')+'</details></section>';
 }

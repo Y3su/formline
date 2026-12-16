@@ -26,9 +26,11 @@ const soccerLeagues = [
   ['2905446-australia-a-league','aus.1'],
   ['118587-uefa-champions-league','uefa.champions'], ['118593-uefa-europa-league','uefa.europa'],
   ['2740174-afc-champions-league-elite','afc.champions'], ['142091-copa-libertadores','conmebol.libertadores'],
-  ['2252762-uefa-conference-league','uefa.europa.conf'], ['119237-england-league-cup','eng.league_cup'], ['108319-england-fa-cup','eng.fa']
+  ['2252762-uefa-conference-league','uefa.europa.conf'], ['119237-england-league-cup','eng.league_cup'], ['108319-england-fa-cup','eng.fa'],
+  ['119243-spain-copa-del-rey','esp.copa_del_rey'],['1987921-netherlands-knvb-beker','ned.cup'],['127759-coppa-italia','ita.coppa_italia']
 ];
 const majorSoccer = new Map([
+  ['esp.copa_del_rey',['Copa del Rey','Spanish Cup']],['ned.cup',['KNVB Beker','Dutch Cup']],['ita.coppa_italia',['Coppa Italia','Italian Cup']],
   ...Object.entries({...lowerSpecs,...resultFeeds}).map(([id,s])=>[id,[s.name]]),
   ['eng.4',['League Two']],['eng.fa',['FA Cup']],['eng.league_cup',['League Cup']],['esp.1', ['LaLiga', 'La Liga']], ['ita.1', ['Serie A']], ['ger.1', ['Bundesliga']],
   ['fra.1', ['Ligue 1']], ['ned.1', ['Eredivisie']], ['por.1', ['Primeira Liga', 'Liga Portugal']],
@@ -71,6 +73,11 @@ const aliasMap = new Map(Object.entries({
   anadoluefessk:'anadoluefes', fenerbahceistanbul:'fenerbahce', bayernmuenchen:'bayernmunich'
 }));
 const soccerAliases={
+  'esp.copa_del_rey':{deportivoalaves:'alaves',albacetebalompie:'albacete',reusfcreddis:'reusreddis',deportivodeacoruna:'deportivo',zamoracf:'zamora',antequeracf:'antequera',fccartagena:'cartagena'},
+  'eng.league_cup':{afcbournemouth:'bournemouth'},
+  'ned.cup':{gvvvveenendaal:'gvvv',hoeksesportvereniginghoek:'hsvhoek'},
+  'ksa.1':{alfatehalahsa:'alfateh',alshababriyadh:'alshabab',alfeiha:'alfayha',alriyadhsc:'alriyadh',alittihadjeddah:'alittihad'},
+
   'ita.1':{milan:'acmilan'},
   'ita.2':{asdatleticoarezzo:'arezzo',carraresecalcio:'carrarese',catanzaro1929:'catanzaro'},
   'fra.1':{olympiquedemarseille:'marseille'},

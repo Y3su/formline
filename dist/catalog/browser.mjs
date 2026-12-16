@@ -432,7 +432,7 @@ function catalogMatchMarkup(g,c){
    '<p class="source-line">'+(c.sport==='tennis'?'Fitness coverage unconfirmed.':'Lineup unconfirmed.')+'</p>';
  return '<div class="match-heading">'+title+'<p class="match-listing">'+
    (g.independent?'Philippine listing unverified':'Listed on 1xBet Philippines')+'</p></div>'+projection+
-   (c.sport==='soccer' ? openingGoalPanel(g.legacy??{league:c.id,sport:c.sport,start:g.start,home:{},away:{}},
+   (c.sport==='soccer' ? openingGoalPanel(g.legacy??(g.providerId?catalogSoccerEvent(c,g):{league:c.id,sport:c.sport,start:g.start,home:{},away:{}}),
      revisions.at(-1),revisions,details.get(g.legacy?.id),errors.get('detail/'+g.legacy?.id)) : '')+marketRows(g,c,p,g.quotes??[])+freshness+
    (g.legacy?playerStatusPanel(g.legacy,details.get(g.legacy.id)??revisions.at(-1)?.liveData,revisions,
      errors.get('detail/'+g.legacy.id),'catalog-player-status'):'')+trace+link;
