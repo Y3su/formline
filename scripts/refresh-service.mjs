@@ -18,6 +18,7 @@ export function formline(token,send=fetch){
   return response.json();
  }
  return {
+  women:id=>request('picks?women='+encodeURIComponent(id),'women-study','POST'),
   training:body=>request('picks','training',body?'POST':'GET',body),
   results:(path='',method='GET')=>request('picks'+path,'results',method),
   prices:items=>request('top-prices','ph-prices',items?'POST':'GET',items),

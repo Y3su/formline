@@ -1,3 +1,5 @@
+import {trialView,confidence} from './women-ui.mjs';
+let womenStudy;
 import {upcomingFive} from './core/outlook.mjs';
 import {features,policy} from './core/five-ml.mjs';
 import {icon,searchGames} from './workspace.mjs';
@@ -146,7 +148,7 @@ function card(r,i,lead=false){
  const progress=lead?'<svg class="ring" aria-hidden="true" viewBox="0 0 100 100"><circle cx="50" cy="50" r="45"/><circle cx="50" cy="50" r="45" pathLength="100" stroke-dasharray="'+(m.p*100)+' 100"/></svg>':graph(m.p);
  const detail=lead?'<span data-start-in="'+e(g.start)+'"></span>':'';
  const proj=v.expected?scoreTable(v.expected.home,v.expected.away).scores[0]:null;
- return '<li class="pk-row'+(lead?' pk-lead':'')+'">'+heading+'<div class="pk-line"><a class="pk-game" href="'+e(pickLink(g))+'">'+clubs+'<span class="pk-title">'+e(title)+'</span>'+(m.market==='five'&&m.side==='no'?'<small>'+policy(features(v.early),m.p)+(g.fixed?' · Locked '+fmt(g.fixed.p):'')+'</small>':'')+intro+'</a>'+
+ return '<li class="pk-row'+(lead?' pk-lead':'')+'">'+heading+'<div class="pk-line"><a class="pk-game" href="'+e(pickLink(g))+'">'+clubs+'<span class="pk-title">'+e(title)+'</span>'+(m.market==='five'&&m.side==='no'?'<small>'+policy(features(v.early),m.p)+(g.fixed?' · Locked '+fmt(g.fixed.p):'')+'</small>':'')+(m.market==='five'?confidence(womenStudy,g):'')+intro+'</a>'+
  '<div class="pk-prob"><b>'+fmt(m.p)+'</b><small>'+(Math.abs(delta)>=.05?(delta>0?'+':'')+num(delta,1)+' pp':'Model')+'</small>'+progress+'</div></div>'+
  '<div class="pk-line pk-meta"><div>'+(proj?'<span>Projected <b>'+proj.home+'–'+proj.away+'</b></span>':'')+'<span>Fair <b>'+num(fair(m))+'</b></span><span>1xBet PH <b data-price-id="'+e(r.id)+'" data-price="'+(raw?.[m.side]??q?.d??'')+'">'+e(price)+'</b> '+status+'</span>'+(q?.ev!=null?'<span>EV '+fmt(q.ev)+'</span>':'')+'</div>'+save(r)+'</div>'+
  (check||raw?'<small class="pk-checked">'+(raw?'Price seen '+clock(raw.at)+' PHT':'No price')+(check&&check.status!=='observed'?' / '+e(check.status)+' at '+clock(check.at):'')+'</small>':'')+
@@ -209,7 +211,7 @@ function home(games){
  const vs=common.filter(r=>r.q?.ev>0).sort((a,b)=>b.q.ev-a.q.ev);
  return '<div class="page-head"><div><h1>'+(weekly?'Upcoming':offset===0?'Today’s':'Tomorrow’s')+' picks</h1><p>Soccer / '+(weekly?date(today())+' – '+date(today(7))+' PHT':date(today(offset)))+' / '+todayGames.length+(weekly?' five-minute forecasts':' upcoming matches')+'</p></div><button class="button" data-pk="refresh">'+icon("refresh")+(busy?'Checking…':'Refresh')+'</button></div>'+
  '<div class="pk-tabs" aria-label="Pick categories">' +Object.entries(modes).map(([id,t])=>'<button data-pk="'+id+'" aria-pressed="'+(f.mode===id)+'">'+t+'</button>').join('')+'</div>'+filters(weekly?pool:games)+
- (f.mode==='five'?coverage(todayGames,weekly):'')+
+ (f.mode==='five'?coverage(todayGames,weekly)+trialView(womenStudy):'')+
  '<div class="pk-grid"><section><h2>'+title+'</h2>'+
  '<p class="pk-caption">'+(f.mode==='five'?((weekly?'Rolling preview · '+Math.min(f.limit,list.length)+' of '+list.length+' matching forecasts. Daily results use the separate locked list. ':locked?'Fixed daily list · '+list.length+' upcoming here. Latest probabilities shown. ':'Provisional list until the first complete PHT sweep. ')+'Research rankings. '+(list.some(x=>x.q?.status==='active')?'Check individual market prices.':list.some(r=>r.v.observedFive)?'1xBet PH cutoff unverified. Observed prices excluded from value.':'1xBet PH market unverified.')):(['screen','watch','excluded'].includes(f.mode)?'Experimental screen · No goal before 05:00. ':'')+'Showing '+Math.min(f.limit,list.length)+' of '+list.length+' selections.')+'</p>'+
  (list.length?'<ol class="pk-list">'+list.slice(0,weekly?f.limit:f.mode==='five'?10:f.limit).map((r,i)=>card(r,i,!i)).join('')+'</ol>':blank(empty))+
@@ -309,7 +311,7 @@ function review(games){
  (mine?'':studyView(data.study))+'<div class="pk-bar">'+select('period','Period',{1:'Today',yesterday:'Yesterday',7:'Last 7 days',30:'Last 30 days',90:'Last 90 days',season:'Season from July',all:'All time'},period)+
  (mine?'':select('market','Show',menu,stats.market)+select('stage','Forecast',{final:'Latest pregame',original:'First published'},stats.stage))+select('by','Group by',groups,stats.by)+'</div>'+
  (mine&&unique(list).length<list.length?'<p class="pk-alert">Several picks share a match. Their outcomes can be correlated.</p>':'')+
- (!mine&&stats.market==='top'?'<p class="pk-caption">Fixed PHT membership · '+five.filter(x=>x.g.fixed?.reconstructed).length+' reconstructed from earlier rankings. Open a pick to compare its locked and latest estimates.</p>':'')+resultStatus(list)+summary(list)+(mine?'':trainingView(games))+performanceView(list)+(list.length?'<details class="pk-analysis"><summary>Performance by '+groups[stats.by].toLowerCase()+'</summary>'+table(batch)+'</details>':'')+
+ (!mine&&stats.market==='top'?'<p class="pk-caption">Fixed PHT membership · '+five.filter(x=>x.g.fixed?.reconstructed).length+' reconstructed from earlier rankings. Open a pick to compare its locked and latest estimates.</p>':'')+resultStatus(list)+summary(list)+(mine?'':trialView(womenStudy,true)+trainingView(games))+performanceView(list)+(list.length?'<details class="pk-analysis"><summary>Performance by '+groups[stats.by].toLowerCase()+'</summary>'+table(batch)+'</details>':'')+
  (!mine?'<details class="pk-analysis"><summary>Five-minute ranking and calibration</summary>'+table([['Top 10',five],['All eligible',allFive],['Outside list or unranked',allFive.filter(r=>!r.rank)]])+
  '<p>'+(band.n?'Of '+band.n+' picks given 85–95%, '+fmt(band.hit)+' actually hit.':'No graded picks in the 85–95% range yet.')+'</p><p>Daily ranks stay fixed as games begin. Older lists reconstructed from rank changes are excluded from model promotion.</p>'+
  '<h3>Calibration trial</h3><p>'+candidate.n+' unseen picks after 30 prior results. Original Brier '+num(candidate.brier,4)+', recalibrated '+num(candidate.alt,4)+'. Log loss '+num(candidate.log,4)+' vs '+num(candidate.altLog,4)+'. '+(candidate.review?'Candidate ready for review.':'Current model retained.')+' A change requires at least 200 test picks, a clear Brier gain and no worse log loss.</p></details>':'')+
@@ -345,7 +347,7 @@ async function sync(){
  if(busy)return;
  busy=true;failed=false;draw();
  try{
-  data=await request('');draw();
+  [data,womenStudy]=await Promise.all([request(''),request('?women=report').catch(()=>null)]);draw();
   const due=[...data.due];
   if(due.length){
    await Promise.all(Array.from({length:3},async()=>{

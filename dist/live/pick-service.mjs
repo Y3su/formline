@@ -79,7 +79,7 @@ function fixture(s,f){
  const teams=[String(f.home.id),String(f.away.id)];
  return {id:[s.id,f.id,...teams,Date.parse(f.start)].join(':'),code:s.id,provider:String(f.id),league,
   competition:majorSoccerAliases.get(league)?.[0]??openingExpansion[s.id]?.name??comp.name,country:comp.country??'International',
-  teams,home:f.home.name,away:f.away.name,start:event.start,history:[],source:f.source,sourceName:f.sourceName??'Schedule'};
+  teams,...(women[s.id]?{openingSeason:f.openingSeason,neutral:f.neutral}:{}),home:f.home.name,away:f.away.name,start:event.start,history:[],source:f.source,sourceName:f.sourceName??'Schedule'};
 }
 const windowEnd=now=>Date.parse(dayKey(now)+'T00:00:00+08:00')+2*day;
 async function news(s,f,bucket){

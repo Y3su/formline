@@ -1,3 +1,4 @@
+import {women} from '../core/womens-soccer.mjs';
 import {competitionProfiles,parseEspn} from '../catalog/models.mjs';
 import {lowerResults,resultFeeds} from '../catalog/lower-results.mjs';
 import {openingCompetitionId,openingExpansion} from '../core/opening-competition.mjs';
@@ -56,8 +57,13 @@ async function providerXI(event){
  if(!c||String(c.id)!==event.providerId||!String(c.uid).includes('~l:'+event.feedLeagueId+'~')||
    Date.parse(c.date)!==Date.parse(event.start)||c.status?.type?.name!=='STATUS_SCHEDULED'||
    !['home','away'].every(s=>String(c.competitors?.find(x=>x.homeAway===s)?.id)===event[s].id))return {status:'mismatch',updates:[]};
- const updates=matchNews(event,summary,iso(Date.now()),url).filter(u=>u.type==='lineup'&&u.confirmed);
- return {status:updates.length===2?'published':'pending',updates};
+ const at=iso(Date.now());
+ const both=matchNews(event,summary,at,url).filter(u=>u.type==='lineup');
+ const updates=both.filter(u=>u.confirmed);
+ const announcement=women[openingCompetitionId(event)]&&both.length===2&&
+  summary.commentary?.some(c=>c.time?.value===0&&c.text==='Lineups are announced and players are warming up.')?
+  {at,status:'confirmed',players:both.map(u=>({side:u.side,confirmed:true,source:u.source,observedAt:at,names:u.players.map(p=>p.name)}))}:undefined;
+ return {status:updates.length===2?'published':'pending',updates,announcement};
 }
 
 export async function checkGame(event,bucket,clock=Date.now,load=checkLineupWatch,summary=providerXI,players=checkPlayers){
@@ -88,7 +94,10 @@ export async function checkGame(event,bucket,clock=Date.now,load=checkLineupWatc
  if(clock()>=kick)return 'stopped';
  const sources={supplement:watch.value?.status??'failed',summary:espn.value?.status??'failed',
   league:sheets.value?['home','away'].map(s=>sheets.value[s]?.sheetCheck?.status):null};
- const doc={event,checkedAt,lineupWatch,updates,series,status,sources};
+ // Commentary-backed sheets belong to the independent study, never to ranking inputs.
+ const fresh=espn.value?.announcement;
+ const announcement=!fresh||JSON.stringify(old?.announcement?.players.map(x=>x.names))===JSON.stringify(fresh.players.map(x=>x.names))?old?.announcement:fresh;
+ const doc={event,checkedAt,lineupWatch,updates,series,status,sources,announcement};
  if(series.length>90)throw Error('Unexpected revision count');
  return await write(bucket,key,doc,stored)?status:'concurrent';
 }

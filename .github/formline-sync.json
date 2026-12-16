@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "sourceCommit": "d99820b895d8dc0795c703baa9c5ddfb1a49f00c",
+  "sourceCommit": "3ed0e04270a28bd6fe02a53d438dd7609d152e27",
   "paths": [
     "DIVISIONS.md",
     "TOP-PRICES.md",
@@ -47,6 +47,7 @@
     "dist/core/team.mjs",
     "dist/core/tennis-model.mjs",
     "dist/core/tennis.mjs",
+    "dist/core/women-trial.mjs",
     "dist/core/womens-soccer.mjs",
     "dist/coverage.mjs",
     "dist/data/additional-clocks.json",
@@ -177,6 +178,7 @@
     "dist/data/upcoming/ph-NFL.json",
     "dist/data/upcoming/ph-WTA.json",
     "dist/data/upcoming/premier-contexts.json",
+    "dist/data/women-study.json",
     "dist/early-report.mjs",
     "dist/index.html",
     "dist/live/api.mjs",
@@ -216,6 +218,8 @@
     "dist/live/tennis-stats.mjs",
     "dist/live/top-prices.mjs",
     "dist/live/training.mjs",
+    "dist/live/women-divisions.mjs",
+    "dist/live/women-study.mjs",
     "dist/picks-ui.mjs",
     "dist/picks.css",
     "dist/pressure-report.mjs",
@@ -224,6 +228,7 @@
     "dist/styles.css",
     "dist/tokens.css",
     "dist/views.mjs",
+    "dist/women-ui.mjs",
     "dist/workspace.css",
     "dist/workspace.mjs",
     "docs/REFERENCE.md",
@@ -281,6 +286,7 @@
     "scripts/validate-soccer-goals.mjs",
     "scripts/validate-team-opening-goals.mjs",
     "scripts/verify-lineup-watch.mjs",
+    "scripts/women-study.mjs",
     "server.mjs",
     "tests/additional-clocks.test.mjs",
     "tests/availability.test.mjs",
@@ -308,6 +314,7 @@
     "tests/study.test.mjs",
     "tests/top-prices.test.mjs",
     "tests/upcoming.test.mjs",
+    "tests/women-study.test.mjs",
     "worker.mjs"
   ]
 }
