@@ -40,6 +40,10 @@ Women’s soccer includes the UEFA Women’s Champions League, England’s WSL, 
 
 Home includes Copa del Rey, KNVB Beker, Coppa Italia, the English League Cup, League Two, the Saudi Pro League, J1 League and Australian A-League Men when the ESPN schedule and historical clocks support a forecast. Use the Upcoming league filter or Show more for matches beyond the first ten. [Clock data and limitations](docs/TRAINING.md#additional-competitions).
 
+### Women’s five-minute study
+
+Open Home → Women’s five-minute study for early risk, data coverage and England WSL 2 estimates. Results shows the live comparison by league. [Study design and release checks](docs/TRAINING.md#womens-pregame-trial). These estimates never enter the Top 10.
+
 ### Five-minute learning
 
 [Daily retraining](docs/TRAINING.md) compares four statistical models with saved forecasts and the competition average. Home opens on a rolling preview covering today through the seventh following PHT day. Use Match day for the fixed daily list or tomorrow’s preview. Open Results → Five-minute learning for the replay, live comparisons and release criteria.
