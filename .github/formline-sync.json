@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "sourceCommit": "60f698c33a3e41a040168adb7d0585fc40ce4d78",
+  "sourceCommit": "d99820b895d8dc0795c703baa9c5ddfb1a49f00c",
   "paths": [
     "DIVISIONS.md",
     "TOP-PRICES.md",
@@ -47,6 +47,7 @@
     "dist/core/team.mjs",
     "dist/core/tennis-model.mjs",
     "dist/core/tennis.mjs",
+    "dist/core/womens-soccer.mjs",
     "dist/coverage.mjs",
     "dist/data/additional-clocks.json",
     "dist/data/availability-replay.json",

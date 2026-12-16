@@ -20,7 +20,8 @@ import {dayKey,version,latest,ranks,key} from '../core/picks.mjs';
 const iso=t=>new Date(t).toISOString(),minute=60000,day=86400000;
 const leagues=competitionProfiles.filter(s=>s.sport==='soccer');
 // Existing ledger keys must remain stable as cup profiles are added.
-const added=new Set(['esp.copa_del_rey','ned.cup','ita.coppa_italia']);
+import {women} from '../core/womens-soccer.mjs';
+const added=new Set([...Object.keys(women),'esp.copa_del_rey','ned.cup','ita.coppa_italia']);
 const original=leagues.filter(s=>!added.has(s.id));
 const chunks=Array.from({length:Math.ceil(original.length/3)},(_,i)=>original.slice(i*3,i*3+3));
 for(const s of leagues.filter(s=>added.has(s.id)))chunks.push([s]);
@@ -52,7 +53,7 @@ export function snapshot(s,f,profile,inputs,at,prices={}){
  const confirmed=['home','away'].every(side=>inputs.some(u=>u.type==='lineup'&&u.side===side&&u.confirmed&&u.players?.filter(x=>x.starter).length===11));
  const pressure=confirmed&&o?.pressure?.clubs?.every(c=>c.xi==='Confirmed'&&c.matched>=7)?o.pressure:null;
  const early=Number.isFinite(o?.yes)&&o.kind!=='minute'?{
-  yes:pressure?.yes??o.yes,base:o.yes,method:pressure?'Confirmed XI experiment':o.pair?'Team matchup experiment':o.method??'Competition average',
+  yes:pressure?.yes??o.yes,base:o.yes,method:o.scope?o.method:pressure?'Confirmed XI experiment':o.pair?'Team matchup experiment':o.method??'Competition average',
   version:pressure?.version??o.version,sample:o.sample,noGoals:o.noGoals,average:o.average,clubs:o.pair?.clubs,asOf:o.asOf,
   context:o.pair?context(o,historyIndex[s.id]??extraHistory(s.id)??[],event,at,!!pressure):undefined,
   trends:o.pair?.clubs.map((_,i)=>{

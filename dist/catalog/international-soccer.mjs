@@ -18,5 +18,6 @@ export const internationalSoccer = [
 }));
 
 import {portGroups} from './lower-results.mjs';
-export const allSchedules=[...internationalSoccer,...portGroups];
+import {womensSchedules} from '../core/womens-soccer.mjs';
+export const allSchedules=[...internationalSoccer,...portGroups,...womensSchedules];
 export const isIndependentSoccer = id => allSchedules.some(league => league.id === id);

@@ -24,3 +24,31 @@ test('Copa del Rey appears without a full score projection and cannot use the wr
  assert.equal(snapshot(spec,f,{},[],f.start),undefined);
  assert.equal(openingForecast({...f,sport:'soccer',league:'ph-soccer-119237',providerFeed:spec.feed,providerId:f.id},at),null);
 });
+import {women,womenPhase} from '../dist/core/womens-soccer.mjs';
+import {fixtureMatch,target} from '../dist/live/top-prices.mjs';
+import {parseEspn} from '../dist/catalog/models.mjs';
+import {extraHistory} from '../dist/live/extra-clocks.mjs';
+test('Women’s forecasts require distinct feeds, eligible phases and audited clocks',()=>{
+ for(const id of Object.keys(women)){
+  const spec=competitionProfiles.find(s=>s.id===id);
+  const rows=extraHistory(id);
+  assert.ok(rows.length>=100,id);
+  assert.equal(new Set(rows.map(r=>r[0])).size,rows.length);
+  assert.throws(()=>parseEspn(spec,{leagues:[{slug:id,id:'700'}]},''),/identity/);
+  const f={id:'1',start:'2026-12-21T20:00Z',home:{id:rows[0][3]},away:{id:rows[0][4]},openingSeason:2026};
+  const v=snapshot(spec,f,{},[],'2026-12-17T00:00Z');
+  assert.ok(v?.early?.sample>=100&&v.early.yes>0&&v.early.yes<1,id);
+  assert.equal(openingForecast({...f,sport:'soccer',league:'ph-soccer-88637',providerFeed:spec.feed,providerId:'1'},'2026-12-17T00:00Z'),null);
+  if(id==='uefa.wchampions')assert.match(v.early.method,/knockouts/);
+ }
+ assert.equal(womenPhase('uefa.wchampions','qualifying'),false);
+ assert.equal(womenPhase('aus.w.1','grand-final'),false);
+});
+test('PH women’s aliases require the right competition, teams and kickoff',()=>{
+ const g=target({code:'uefa.wchampions',start:'2026-12-16T20:00Z',home:'HB Køge',away:'Benfica'});
+ const f={url:g.league+'/400213187-hb-koge-women-benfica-women',home:'HB Koge (Women)',away:'Benfica (Women)',start:g.start};
+ assert.equal(fixtureMatch(g,f),true);
+ assert.equal(fixtureMatch(g,{...f,away:'Benfica II (Women)'}),false);
+ assert.equal(fixtureMatch(g,{...f,url:f.url.replace('34275','118587')}),false);
+ assert.equal(fixtureMatch(g,{...f,start:'2026-12-16T21:00Z'}),false);
+});

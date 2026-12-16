@@ -10,7 +10,9 @@ const basketballRule = 'Four 10-minute quarters and five-minute overtime periods
 import {lowerSpecs} from '../core/divisions.mjs';
 import {resultFeeds,lowerResults} from './lower-results.mjs';
 import {regions} from './regional-results.mjs';
+import {women,womenPhase} from '../core/womens-soccer.mjs';
 const soccerLeagues = [
+  ...Object.entries(women).filter(([,v])=>v[1]).map(([id,v])=>[v[1],id]),
   ...Object.entries(regions).map(([id,[,path]])=>[path,id]),
   ['2018747-netherlands-eerste-divisie','ned.2'], ['2579233-germany-3-liga','ger.3'], ['17555-portugal-segunda-liga','por.2'],
   ['88637-england-premier-league','eng.1'], ['105759-england-championship','eng.2'], ['13709-england-league-one','eng.3'],
@@ -30,6 +32,7 @@ const soccerLeagues = [
   ['119243-spain-copa-del-rey','esp.copa_del_rey'],['1987921-netherlands-knvb-beker','ned.cup'],['127759-coppa-italia','ita.coppa_italia']
 ];
 const majorSoccer = new Map([
+  ...Object.entries(women).map(([id,v])=>[id,[v[2],v[3]]]),
   ['esp.copa_del_rey',['Copa del Rey','Spanish Cup']],['ned.cup',['KNVB Beker','Dutch Cup']],['ita.coppa_italia',['Coppa Italia','Italian Cup']],
   ...Object.entries({...lowerSpecs,...resultFeeds}).map(([id,s])=>[id,[s.name]]),
   ['eng.4',['League Two']],['eng.fa',['FA Cup']],['eng.league_cup',['League Cup']],['esp.1', ['LaLiga', 'La Liga']], ['ita.1', ['Serie A']], ['ger.1', ['Bundesliga']],
@@ -73,6 +76,10 @@ const aliasMap = new Map(Object.entries({
   anadoluefessk:'anadoluefes', fenerbahceistanbul:'fenerbahce', bayernmuenchen:'bayernmunich'
 }));
 const soccerAliases={
+  'uefa.wchampions':{hbkoge:'hbkge',oudheverleeleuven:'ohleuven',arsenallfc:'arsenal',lyon:'ollyonnes',hacken:'bkhacken',austriawien:'austriavienna',servettechenois:'servette',paris:'parisfc'},
+  'eng.w.1':{arsenallfc:'arsenal'},
+  'esp.w.1':{costaadejetenerife:'tenerife',deportivoalaves:'alaves'},
+  'aus.w.1':{sydney:'sydneyfc',westernsydneywanderers:'westernsydney'},
   'esp.copa_del_rey':{deportivoalaves:'alaves',albacetebalompie:'albacete',reusfcreddis:'reusreddis',deportivodeacoruna:'deportivo',zamoracf:'zamora',antequeracf:'antequera',fccartagena:'cartagena'},
   'eng.league_cup':{afcbournemouth:'bournemouth'},
   'ned.cup':{gvvvveenendaal:'gvvv',hoeksesportvereniginghoek:'hsvhoek'},
@@ -108,7 +115,7 @@ const soccerAliases={
   }
 };
 export function teamKey(value,profile){
-  const key=normalize(value);
+  const key=normalize(women[profile]?String(value).replace(/\s*\((women|w)\)\s*$/i,''):value);
   return soccerAliases[profile]?.[key]??key;
 }
 const normalize = value => {
@@ -175,10 +182,11 @@ function team(p) {
 }
 export function parseEspn(spec,data,url){
   const meta=data.leagues?.find(l=>l.slug===spec.feed.split('/')[1]);
-  if(!meta||lowerSpecs[spec.id]&&String(meta.id)!==lowerSpecs[spec.id].espnId)throw Error('League identity mismatch for '+spec.id);
+  if(!meta||women[spec.id]&&String(meta.id)!==women[spec.id][0]||lowerSpecs[spec.id]&&String(meta.id)!==lowerSpecs[spec.id].espnId)throw Error('League identity mismatch for '+spec.id);
   const rows=[];
   for(const e of data.events??[]) for(const c of e.competitions??[]) {
     if(!String(c.uid).includes('~l:'+meta.id+'~') || !c.date || c.timeValid===false)continue;
+    if(women[spec.id]&&!womenPhase(spec.id,e.season?.slug))continue;
     if(lowerSpecs[spec.id]&&!openingPhase(spec.id,e.season?.slug))continue;
     const hp=c.competitors?.find(p=>p.homeAway==='home'), ap=c.competitors?.find(p=>p.homeAway==='away');
     const home=team(hp),away=team(ap),s=c.status;
