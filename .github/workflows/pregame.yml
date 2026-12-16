@@ -1,5 +1,8 @@
 name: Publish pregame updates
 on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/pregame.yml']
   workflow_dispatch:
   schedule:
     - cron: '3-58/5 * * * *'
@@ -43,3 +46,8 @@ jobs:
         env:
           SITE_ACCESS: ${{ secrets.FORMLINE_RESULTS_ACCESS }}
         run: node .github/jobs/pregame.mjs lineups
+      - name: Archive and compare women's pregame forecasts separately
+        if: ${{ !cancelled() }}
+        env:
+          SITE_ACCESS: ${{ secrets.FORMLINE_RESULTS_ACCESS }}
+        run: node scripts/women-study.mjs
