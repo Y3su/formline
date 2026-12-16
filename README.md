@@ -34,6 +34,10 @@ The project started with a practical question for Philippine sports fans. When y
 
 A listed fixture, an eligible forecast, and a verified Philippine price are separate coverage states. A fixture remains useful when one of the other two is unavailable.
 
+### Additional five-minute coverage
+
+Home includes Copa del Rey, KNVB Beker, Coppa Italia, the English League Cup, League Two, the Saudi Pro League, J1 League and Australian A-League Men when the ESPN schedule and historical clocks support a forecast. Use the Upcoming league filter or Show more for matches beyond the first ten. [Clock data and limitations](docs/TRAINING.md#additional-competitions).
+
 ### Five-minute learning
 
 [Daily retraining](docs/TRAINING.md) compares four statistical models with saved forecasts and the competition average. Home opens on a rolling preview covering today through the seventh following PHT day. Use Match day for the fixed daily list or tomorrow’s preview. Open Results → Five-minute learning for the replay, live comparisons and release criteria.
