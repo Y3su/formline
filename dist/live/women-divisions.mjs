@@ -34,27 +34,29 @@ export function germanReport(body,score){
  }
  if(prev.join(':')===score)return minutes;
 }
-export async function refreshDivision(code,doc,get=html){
+export async function refreshDivision(code,doc,get=html,evidence=null){
  const now=Date.now();
- if(now-Date.parse(doc.attempt)<(doc.failed?1:code==='wsl2'?6:4)*3600000)return;
+ if(!evidence&&now-Date.parse(doc.attempt)<(doc.failed?1:code==='wsl2'?6:4)*3600000)return;
  doc.attempt=iso();
  try{
  if(code==='wsl2'){
-  const p=page(await get(fot+'leagues/9294/fixtures/wsl-2'));
+  const p=evidence?evidence.schedule:page(await get(fot+'leagues/9294/fixtures/wsl-2'));
   const games=p.fixtures.allMatches;
   if(String(p.details.id)!=='9294'||p.details.gender!=='female'||games.length<50||new Set(games.map(m=>m.id)).size!==games.length)throw Error();
+  if(!games.every(m=>typeof m.id==='string'&&/^\d+$/.test(m.id)&&[m.home,m.away].every(t=>typeof t.name==='string'&&t.name.length<=120&&/^\d+$/.test(t.id))&&Number.isFinite(Date.parse(m.status.utcTime))))throw Error();
   const available=games.filter(m=>!m.status.cancelled&&!m.status.awarded&&/^\d+$/.test(m.id));
   const previous=new Map([...seed.wsl,...Object.values(doc.extra??{})].map(r=>[r.id,r]));
   const complete=available.filter(m=>m.status.finished&&m.status.reason?.short==='FT'&&previous.get(m.id)?.score!==m.status.scoreStr);
   const fresh=available.filter(m=>!m.status.started&&!m.status.finished&&Date.parse(m.status.utcTime)>now)
     .map(m=>({id:m.id,start:m.status.utcTime,home:m.home.name,away:m.away.name}));
-  doc.schedule=fresh;
+  const extra={};
   doc.extra??={};
   for(const m of complete.slice(0,6)){
-   const row=checkWSL(page(await get(fot+'match/'+m.id)),m);
+   const row=checkWSL(evidence?evidence.reports[m.id]:page(await get(fot+'match/'+m.id)),m);
    if(!row)throw Error();
-   doc.extra[m.id]=row;
+   extra[m.id]=row;
   }
+  doc.schedule=fresh;Object.assign(doc.extra,extra);
   doc.locked??={};
   const view=divisionView(doc);
   if(view.yes!=null)for(const f of view.games){

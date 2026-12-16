@@ -71,3 +71,20 @@ test('GitHub trial runner only sends credentials to the private Site and require
  assert.equal(new Set(requests).size,11);
  await assert.rejects(runStudy('test',async()=>Response.json({verified:false})));
 });
+import {refreshDivision} from '../dist/live/women-divisions.mjs';
+test('WSL 2 relay validates identity, preserves prior fixtures on failures and locks a pregame estimate once',async()=>{
+ const doc={failed:true};
+ const fixtures=Array.from({length:60},(_,i)=>({id:String(i),home:{name:'Home',id:'1'},away:{name:'Away',id:'2'},status:{utcTime:start,started:false,finished:false}}));
+ const schedule={details:{gender:'female',id:9294},fixtures:{allMatches:fixtures}};
+ const update=()=>refreshDivision('wsl2',doc,()=>{throw Error('unexpected external request')},{schedule,reports:{}});
+ await update();
+ assert.equal(doc.failed,false);
+ const lock=doc.locked['0-'+start];
+ assert.ok(lock.yes>0&&lock.yes<1);
+ await update();
+ assert.equal(doc.locked['0-'+start].at,lock.at);
+ schedule.details.gender='male';
+ await update();
+ assert.equal(doc.failed,true);
+ assert.equal(doc.schedule.length,60);
+});

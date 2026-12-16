@@ -61,11 +61,20 @@ export async function womenResponse(request,bucket){
    // Read the singleton ledger only. Trial records never feed ranking, training or settlement.
    const group=(await read(bucket,'soccer-picks/v1/'+code))?.groups?.find(g=>g.code===code);
    await update(code,doc,group,bucket);
+  }else if(code==='wsl2'&&request.body&&request.headers.get('Content-Length')!=='0'){
+   if(!doc.failed||!request.headers.get('Content-Type')?.startsWith('application/json')||Number(request.headers.get('Content-Length'))>450000)return reply({},400);
+   const data=await request.json();
+   if(!(Math.abs(Date.now()-Date.parse(data.at))<120000)||!data.schedule||!data.reports)return reply({},400);
+   await refreshDivision(code,doc,undefined,data);
   }else await refreshDivision(code,doc);
+  const relayDue=code==='wsl2'&&doc.failed&&(!doc.relayAt||Date.now()-Date.parse(doc.relayAt)>3600000);
+  if(relayDue)doc.relayAt=iso();
   doc.run=iso();
   if(!await bucket.put(key,JSON.stringify(doc),{onlyIf:stored?{etagMatches:stored.etag}:{etagDoesNotMatch:'*'}}))return reply({error:'Concurrent update'},409);
   const saved=await read(bucket,key);
-  return reply({verified:saved?.run===doc.run,failed:!!doc.failed,at:doc.run});
+  const known=relayDue?
+   Object.fromEntries([...seed.wsl,...Object.values(doc.extra??{})].map(r=>[r.id,r.score])):undefined;
+  return reply({verified:saved?.run===doc.run,failed:!!doc.failed,at:doc.run,known});
  }
  if(request.method!=='GET')return reply({},405);
  const docs=Object.fromEntries(await Promise.all(codes.map(async id=>[id,bucket?await read(bucket,root+id)??{}:{}])));
