@@ -46,7 +46,7 @@ Open Home → Women’s five-minute study for early risk, data coverage and Engl
 
 ### Results by day
 
-In Results → 30-day comparison → Daily record, select a date to see the saved fixtures below the table. Switch between All eligible and Top 10 to compare the two groups at the original lock.
+In Results → 30-day comparison → Daily record, select a date to see the saved fixtures below the table. Switch between All eligible and Top 10 to compare the two groups at the original lock. Open a match to review the first published prediction, locked probability, later pregame changes and the goal clock behind its grade.
 
 Select a kickoff date in Results or My picks to see the matches under the current filters. Expand Review forecast for the original evidence. Formline pick history shows published forecasts. My tracked picks shows only selections saved on this device. Select Show all dates to clear the day filter.
 

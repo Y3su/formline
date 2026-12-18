@@ -64,3 +64,5 @@ When the Site cannot load WSL 2, the GitHub runner can fetch the public FotMob s
 The day tiles use Asia/Manila kickoff dates. The expanded list counts distinct matches and shows each matching selection. Only wins and losses contribute to the hit rate. Open a different date to switch lists, or select the active date again to restore the full filtered history.
 
 Daily record uses the saved field from the original PHT lock. Click a date row to review its fixtures, probabilities at lock and outcomes below the table. The Top 10 switch filters that same field. Ungraded games remain visible and do not enter the hit rate.
+
+Open an individual Daily record match to review the original forecast and the clock behind its grade. First publication and subsequent pregame estimates come from the matching fixture history. Live changes are excluded. A first goal at exactly 05:00 is outside the Formline window. The result source is shown when the stored final score and clock match the daily snapshot.
