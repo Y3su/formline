@@ -45,5 +45,9 @@ if(online){
  const saved=await api.training(job);
  const check=await api.training();
  if(!saved.savedAt||saved.savedAt!==check.savedAt)throw Error('Model publication not verified');
+ if(saved.review){
+  if(check.review?.trained!==saved.review.trained||check.review?.paired!==saved.review.paired)throw Error('Lock adjustment readback failed');
+  console.log('Verified lock adjustment',saved.review.trained,'training games',saved.review.paired,'prospective Top 10 comparisons');
+ }
  console.log('Training verified',saved.savedAt,'active',saved.active,'live comparisons',forward.length);
 }

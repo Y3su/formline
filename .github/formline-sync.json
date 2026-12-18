@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "sourceCommit": "9a5919cae71f6ea6b544bf008a7029971d0dd54b",
+  "sourceCommit": "0cb96ea29f8bdf2398e9cd80d82a3f118a613036",
   "paths": [
     "DIVISIONS.md",
     "TOP-PRICES.md",
@@ -31,6 +31,8 @@
     "dist/core/first-goal.mjs",
     "dist/core/five-ml.mjs",
     "dist/core/import.mjs",
+    "dist/core/loss-factors.mjs",
+    "dist/core/loss-review.mjs",
     "dist/core/markets.mjs",
     "dist/core/math.mjs",
     "dist/core/nfl.mjs",
@@ -221,6 +223,7 @@
     "dist/live/training.mjs",
     "dist/live/women-divisions.mjs",
     "dist/live/women-study.mjs",
+    "dist/loss-ui.mjs",
     "dist/picks-ui.mjs",
     "dist/picks.css",
     "dist/pressure-report.mjs",
@@ -302,6 +305,7 @@
     "tests/lineup-replay.test.mjs",
     "tests/lineup-service.test.mjs",
     "tests/lineup-watch.test.mjs",
+    "tests/loss-review.test.mjs",
     "tests/minutes.test.mjs",
     "tests/opening-goal.test.mjs",
     "tests/opening-pressure.test.mjs",

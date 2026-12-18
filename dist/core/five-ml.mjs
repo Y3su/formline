@@ -1,4 +1,5 @@
 // All probabilities in this module refer to NO goal in seconds 0 through 299.
+import {reviewEstimate} from './loss-factors.mjs';
 export const schema='opening-ml-1';
 export const names=['logistic','bayes','boost','calibration'];
 export const clamp=p=>Math.max(.005,Math.min(.995,p));
@@ -38,7 +39,7 @@ export function predict(model,x){
  // team's opening rate shrunk towards that league estimate.
  const league=leagueWeight*x[0]+(1-leagueWeight)*global;
  const prob=i=>(x[i]-x[i+2]-x[i+3]+prior*league)/(x[i]+prior);
- return {logistic:sigmoid(z),bayes:clamp((prob(2)+prob(7))/2),
+ return {...(model.review?{review:reviewEstimate(x,model.review)}:{}),logistic:sigmoid(z),bayes:clamp((prob(2)+prob(7))/2),
   boost:sigmoid(trees.reduce((s,[j,t,l,r])=>s+(x[j]<=t?l:r),base)),
   calibration:sigmoid(cal[0]+cal[1]*logit(x[1]))};
 }

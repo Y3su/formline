@@ -1,3 +1,4 @@
+import {lossPanel,matchLoss} from './loss-ui.mjs';
 import {dailyReview} from './daily-review.mjs';
 import {trialView,confidence} from './women-ui.mjs';
 let womenStudy;
@@ -49,7 +50,7 @@ function save(r){
  const marked=!!tracked[r.id];
  return '<button type="button" class="pk-save" aria-pressed="'+marked+'" aria-label="'+e((marked?'Untrack ':'Track ')+label(r.g,r.m)+' for '+r.g.home+' vs '+r.g.away)+'" data-pk="track" data-ref="'+e(r.id)+'">'+bookmark+(marked?'Saved':'Track')+'</button>';
 }
-const titles={league:'Competition',original:'Original model',current:'Live model',logistic:'Logistic regression',bayes:'Empirical Bayes',boost:'Boosted trees',calibration:'Recalibration'};
+const titles={review:'Lock adjustment',league:'Competition',original:'Original model',current:'Live model',logistic:'Logistic regression',bayes:'Empirical Bayes',boost:'Boosted trees',calibration:'Recalibration'};
 function audit(g,v){
  const a=g.history.find(x=>x.early),b=g.history.findLast(x=>x.early);
  if(!a||!b)return '';
@@ -296,7 +297,7 @@ function dailyRecord(days){
  (list.length?'<ul class="pk-list">'+list.map(x=>{
   const status=x.y===1?'Won':x.y===0?'Lost':Date.parse(x.start)>Date.now()?'Upcoming':'Ungraded';
   const first=Number.isFinite(x.seconds)?' · First goal '+Math.floor(x.seconds/60)+':'+String(x.seconds%60).padStart(2,'0'):'';
-  return '<li class="pk-row"><details class="record-pick" data-row="record:'+e(x.id)+'"><summary><span class="pk-result"><span><small>'+(x.top?'Top 10 · ':'')+(x.rank?'#'+x.rank+' · ':'')+e(x.competition)+' · '+clock(x.start)+' PHT</small><strong>'+e(x.home)+' vs '+e(x.away)+'</strong><span>No goal before 05:00 · '+fmt(x.p)+' at lock</span></span><span><b class="'+(x.y===1?'pk-won':x.y===0?'pk-lost':'pk-pending')+'">'+status+'</b><small>'+e(x.score?.join('–')??'')+first+'</small></span></span><span class="record-toggle">Review forecast</span></summary>'+dailyReview(x,d.at,fixtures.get(x.id))+'</details></li>';
+  return '<li class="pk-row"><details class="record-pick" data-row="record:'+e(x.id)+'"><summary><span class="pk-result"><span><small>'+(x.top?'Top 10 · ':'')+(x.rank?'#'+x.rank+' · ':'')+e(x.competition)+' · '+clock(x.start)+' PHT</small><strong>'+e(x.home)+' vs '+e(x.away)+'</strong><span>No goal before 05:00 · '+fmt(x.p)+' at lock</span></span><span><b class="'+(x.y===1?'pk-won':x.y===0?'pk-lost':'pk-pending')+'">'+status+'</b><small>'+e(x.score?.join('–')??'')+first+'</small></span></span><span class="record-toggle">Review forecast</span></summary>'+dailyReview(x,d.at,fixtures.get(x.id))+matchLoss(data.lossReview,x)+'</details></li>';
  }).join('')+'</ul>':'<p>No eligible matches in this group.</p>');
  return '<details class="pk-analysis" data-row="daily-record"><summary>Daily record · '+days.filter(x=>x.at).length+' lists saved</summary><p>Choose a date to see its saved matches below. Counts show wins / graded picks.</p>'+table+
  '<div id="record-matches" tabindex="-1">'+(d?'<h3>'+e(date(d.day))+' · Daily matches</h3>'+detail:'')+'</div><p>Days without a saved list do not count as wins or losses. Late results can settle through January 20.</p></details>';
@@ -346,7 +347,7 @@ function review(games){
  const candidate=challenger(allFive);
  const band=metrics(allFive.filter(r=>r.m.p>=.85&&r.m.p<.95));
  return '<div class="page-head"><div><h1>'+(mine?'My picks':'Results')+'</h1><p>'+(mine?'Paper tracking on this device. Saved at the original model probability and available price.':'Model outcomes by kickoff date in PHT. Settlement follows the displayed Formline rules.')+'</p></div><button class="button" data-pk="refresh">'+icon("refresh")+'Refresh</button></div>'+
- (mine?'':studyView(data.study))+'<div class="pk-bar">'+select('period','Period',{1:'Today',yesterday:'Yesterday',7:'Last 7 days',30:'Last 30 days',90:'Last 90 days',season:'Season from July',all:'All time'},period)+
+ (mine?'':lossPanel(data.lossReview,data.training)+studyView(data.study))+'<div class="pk-bar">'+select('period','Period',{1:'Today',yesterday:'Yesterday',7:'Last 7 days',30:'Last 30 days',90:'Last 90 days',season:'Season from July',all:'All time'},period)+
  (mine?'':select('market','Show',menu,stats.market)+select('stage','Forecast',{final:'Latest pregame',original:'First published'},stats.stage))+select('by','Group by',groups,stats.by)+'</div>'+
  (mine&&unique(list).length<list.length?'<p class="pk-alert">Several picks share a match. Their outcomes can be correlated.</p>':'')+
  (!mine&&stats.market==='top'?'<p class="pk-caption">Fixed PHT membership · '+five.filter(x=>x.g.fixed?.reconstructed).length+' reconstructed from earlier rankings. Open a pick to compare its locked and latest estimates.</p>':'')+resultStatus(list)+summary(list)+(mine?'':trialView(womenStudy,true)+trainingView(games))+performanceView(list,mine)+(list.length?'<details class="pk-analysis"><summary>Performance by '+groups[stats.by].toLowerCase()+'</summary>'+table(batch)+'</details>':'')+
