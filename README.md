@@ -44,6 +44,10 @@ Home includes Copa del Rey, KNVB Beker, Coppa Italia, the English League Cup, Le
 
 Open Home → Women’s five-minute study for early risk, data coverage and England WSL 2 estimates. Results shows the live comparison by league. [Study design and release checks](docs/TRAINING.md#womens-pregame-trial). These estimates never enter the Top 10.
 
+### Results by day
+
+Select a kickoff date in Results or My picks to see the matches under the current filters. Expand Review forecast for the original evidence. Select the date again to collapse the list.
+
 ### Five-minute learning
 
 [Daily retraining](docs/TRAINING.md) compares four statistical models with saved forecasts and the competition average. Home opens on a rolling preview covering today through the seventh following PHT day. Use Match day for the fixed daily list or tomorrow’s preview. Open Results → Five-minute learning for the replay, live comparisons and release criteria.

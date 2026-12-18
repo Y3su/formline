@@ -58,3 +58,7 @@ The latest comparable pregame revision is graded once per fixture against a veri
 The December 16, 2026 archive contains earlier normalized starter and commentary statistics from public ESPN match summaries for the 2026 season. Future settled summaries supplement the archive. Historical replay scores are displayed separately. The WSL 2 estimate uses the latest 240 or fewer reconciled FotMob reports, with a minimum of 100. It counts goal markers 1 through 5 and tracks its own pregame Brier score. DFB second-tier reports are audited separately against completed score sequences. Neither minute source supplies second-level settlement evidence.
 
 When the Site cannot load WSL 2, the GitHub runner can fetch the public FotMob schedule and match reports without sending any Site headers. The private endpoint checks the competition, sides, kickoff and goal totals before accepting an update. Failed updates retain the last schedule and original forecast times.
+
+### Reviewing a match day
+
+The day tiles use Asia/Manila kickoff dates. The expanded list counts distinct matches and shows each matching selection. Only wins and losses contribute to the hit rate. Open a different date to switch lists, or select the active date again to close it.
