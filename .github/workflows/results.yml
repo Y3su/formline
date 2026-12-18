@@ -49,6 +49,8 @@ jobs:
           const {last} = await request('?complete=1', 'POST');
           const saved = await request();
           if (!Number.isFinite(Date.parse(last)) || saved.last !== last) throw Error('Unverified sweep');
+          if (saved.trialAt !== last) throw Error('Source comparison readback failed');
+          console.log('Verified cross-league source test', saved.trialAt);
           if (saved.reviewAt !== last) throw Error('Loss review readback failed');
           console.log('Verified automatic Top 10 review', saved.reviewAt);
           if (saved.studyAt && Date.parse(last) < Date.parse('2027-01-21T00:00:00+08:00')) {
