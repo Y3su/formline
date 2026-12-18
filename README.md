@@ -178,3 +178,9 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for setup and useful issue reports. Impro
 
 This is an independent project under active development. It has no affiliation with 1xBet or the sports-data sources it references. Third-party data retains its source attribution and applicable terms. No open-source license has been granted for the project code at this stage.
 
+
+### Additional team history and starting lineups
+
+The existing pregame and result jobs check supplementary sources without an extra schedule. Spanish league and Copa del Rey fixtures can use LaLiga starting teams after an exact match on competition, kickoff and both clubs. Incomplete, projected or post-kickoff XIs cannot confirm starters. FotMob provides a secondary check for Copa del Rey and the Conference League, with official records taking precedence. Spanish league clock gaps can use the LaLiga final event log when goals reconcile with both scores.
+
+Copa del Rey forecasts with insufficient cup history can use current-season LaLiga and Segunda games. Conference League league-phase picks can use verified UEFA qualifying matches, excluding ambiguous fifth-minute goals. Supplemental games carry half weight in the experimental team estimate, leaving the competition prior unchanged. This weighting has not yet demonstrated an accuracy gain. A confirmed lineup affects the five-minute estimate only where the model has enough player and pressure history. Post-match checks in Results never rewrite locked picks or training data.
