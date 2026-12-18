@@ -50,6 +50,10 @@ In Results → 30-day comparison → Daily record, select a date to see the save
 
 Select a kickoff date in Results or My picks to see the matches under the current filters. Expand Review forecast for the original evidence. Formline pick history shows published forecasts. My tracked picks shows only selections saved on this device. Select Show all dates to clear the day filter.
 
+### Top 10 loss review
+
+Results compares verified losses with wins from the same locked lists. Open a reviewed match for its early goal clock, the evidence available when picks were locked, and any later pregame changes. [How the adjustment is tested](docs/TRAINING.md#learning-from-top-10-losses).
+
 ### Five-minute learning
 
 [Daily retraining](docs/TRAINING.md) compares four statistical models with saved forecasts and the competition average. Home opens on a rolling preview covering today through the seventh following PHT day. Use Match day for the fixed daily list or tomorrow’s preview. Open Results → Five-minute learning for the replay, live comparisons and release criteria.
