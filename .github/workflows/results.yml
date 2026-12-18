@@ -1,5 +1,8 @@
 name: Refresh saved results
 on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/results.yml']
   schedule:
     - cron: '7,22,37,52 * * * *'
   workflow_dispatch:
@@ -46,6 +49,8 @@ jobs:
           const {last} = await request('?complete=1', 'POST');
           const saved = await request();
           if (!Number.isFinite(Date.parse(last)) || saved.last !== last) throw Error('Unverified sweep');
+          if (saved.reviewAt !== last) throw Error('Loss review readback failed');
+          console.log('Verified automatic Top 10 review', saved.reviewAt);
           if (saved.studyAt && Date.parse(last) < Date.parse('2027-01-21T00:00:00+08:00')) {
             if (saved.studyAt !== last) throw Error('Comparison readback failed');
             console.log('Confirmed 30-day comparison', saved.studyAt);

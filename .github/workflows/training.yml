@@ -1,5 +1,8 @@
 name: Train five-minute forecasts
 on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/training.yml']
   workflow_dispatch:
   schedule:
     - cron: '41 16 * * *'
@@ -19,7 +22,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Verify training and release safeguards
-        run: node --test tests/five-ml.test.mjs
+        run: node --test tests/five-ml.test.mjs tests/loss-review.test.mjs
       - name: Train and verify private model
         env:
           SITE_ACCESS: ${{ secrets.FORMLINE_RESULTS_ACCESS }}
