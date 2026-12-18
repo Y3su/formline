@@ -1,3 +1,4 @@
+import {dailyReview} from './daily-review.mjs';
 import {trialView,confidence} from './women-ui.mjs';
 let womenStudy;
 import {upcomingFive} from './core/outlook.mjs';
@@ -286,6 +287,7 @@ function dailyRecord(days){
  const table='<div class="pk-table" data-record-scroll><table><thead><tr><th>Date</th><th>Locked PHT</th><th>Top 10</th><th>All eligible</th></tr></thead><tbody>'+
  days.slice().reverse().map(x=>'<tr data-record-row="'+x.day+'"><th scope="row">'+button(x.day,date(x.day))+'</th><td>'+(x.at?clock(x.at):'No lock')+'</td><td>'+record(x.top)+'</td><td>'+record(x.all)+'</td></tr>').join('')+'</tbody></table></div>';
  const list=d?.matches?.filter(x=>!dailySelection.top||x.top)??[];
+ const fixtures=new Map(data.games.map(g=>[g.id,g]));
  const t=d&&(dailySelection.top?d.top:d.all);
  const option=(top,title)=>'<button type="button" data-record-group="'+(top?'top':'all')+'" aria-pressed="'+(dailySelection.top===top)+'">'+title+'</button>';
  const detail=!d?'':!d.at?'<p>No list was locked on this date.</p>':!d.matches?'<p>Match details are waiting for the next results update.</p>':
@@ -294,7 +296,7 @@ function dailyRecord(days){
  (list.length?'<ul class="pk-list">'+list.map(x=>{
   const status=x.y===1?'Won':x.y===0?'Lost':Date.parse(x.start)>Date.now()?'Upcoming':'Ungraded';
   const first=Number.isFinite(x.seconds)?' · First goal '+Math.floor(x.seconds/60)+':'+String(x.seconds%60).padStart(2,'0'):'';
-  return '<li class="pk-row"><div class="pk-result"><div><small>'+(x.top?'Top 10 · ':'')+(x.rank?'#'+x.rank+' · ':'')+e(x.competition)+' · '+clock(x.start)+' PHT</small><strong>'+e(x.home)+' vs '+e(x.away)+'</strong><span>No goal before 05:00 · '+fmt(x.p)+' at lock</span></div><div><b class="'+(x.y===1?'pk-won':x.y===0?'pk-lost':'pk-pending')+'">'+status+'</b><small>'+e(x.score?.join('–')??'')+first+'</small></div></div></li>';
+  return '<li class="pk-row"><details class="record-pick" data-row="record:'+e(x.id)+'"><summary><span class="pk-result"><span><small>'+(x.top?'Top 10 · ':'')+(x.rank?'#'+x.rank+' · ':'')+e(x.competition)+' · '+clock(x.start)+' PHT</small><strong>'+e(x.home)+' vs '+e(x.away)+'</strong><span>No goal before 05:00 · '+fmt(x.p)+' at lock</span></span><span><b class="'+(x.y===1?'pk-won':x.y===0?'pk-lost':'pk-pending')+'">'+status+'</b><small>'+e(x.score?.join('–')??'')+first+'</small></span></span><span class="record-toggle">Review forecast</span></summary>'+dailyReview(x,d.at,fixtures.get(x.id))+'</details></li>';
  }).join('')+'</ul>':'<p>No eligible matches in this group.</p>');
  return '<details class="pk-analysis" data-row="daily-record"><summary>Daily record · '+days.filter(x=>x.at).length+' lists saved</summary><p>Choose a date to see its saved matches below. Counts show wins / graded picks.</p>'+table+
  '<div id="record-matches" tabindex="-1">'+(d?'<h3>'+e(date(d.day))+' · Daily matches</h3>'+detail:'')+'</div><p>Days without a saved list do not count as wins or losses. Late results can settle through January 20.</p></details>';

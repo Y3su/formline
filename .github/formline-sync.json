@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "sourceCommit": "65bdfbb1572c9f82692fac835b5685fd43eaa970",
+  "sourceCommit": "9a5919cae71f6ea6b544bf008a7029971d0dd54b",
   "paths": [
     "DIVISIONS.md",
     "TOP-PRICES.md",
@@ -50,6 +50,7 @@
     "dist/core/women-trial.mjs",
     "dist/core/womens-soccer.mjs",
     "dist/coverage.mjs",
+    "dist/daily-review.mjs",
     "dist/data/additional-clocks.json",
     "dist/data/availability-replay.json",
     "dist/data/backtest-15.json",
@@ -292,6 +293,7 @@
     "tests/availability.test.mjs",
     "tests/catalog.test.mjs",
     "tests/club-news.test.mjs",
+    "tests/daily-review.test.mjs",
     "tests/day-results.test.mjs",
     "tests/early-divisions.test.mjs",
     "tests/first-goal-pair.test.mjs",
