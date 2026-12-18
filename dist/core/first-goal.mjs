@@ -16,7 +16,7 @@ export function minuteIndex(rows,maxMinute=5){
  return rows.filter(r=>Array.isArray(r[6])).map(([key,season,start,h,a,,goals])=>
   [key,parseInt(season),start,h,a,goals.filter(g=>g[1]<=maxMinute),'league']);
 }
-export function firstGoalPair(history,{season,phase,home,away,start,neutral=false},at){
+export function firstGoalPair(history,{season,phase,home,away,start,neutral=false},at,support=[]){
  const cutoff=Date.parse(at),kickoff=Date.parse(start);
  if(!(cutoff<kickoff)||!home||!away||String(home)===String(away)||!phase)return null;
  const ids=[String(home),String(away)];
@@ -27,7 +27,8 @@ export function firstGoalPair(history,{season,phase,home,away,start,neutral=fals
  if(neutral)prior[0]=prior[1]=(prior[0]+prior[1])/2;
  const clubs=ids.map(()=>({n:0,previous:0,scoredFirst:0,concededFirst:0,weight:0,
    counts:prior.map(x=>settings.priorMatches*x/rows.length)}));
- for(const r of history){
+ const domestic=new Set(support);
+ for(const r of [...history,...support]){
   if(r[6]!==phase||![season,season-1].includes(r[1])||!Array.isArray(r[5]))continue;
   const end=Date.parse(r[2]);
   if(!(end+settings.delayHours*HOURS<=cutoff)||kickoff-end>settings.maxHistoryDays*DAYS||
@@ -39,9 +40,10 @@ export function firstGoalPair(history,{season,phase,home,away,start,neutral=fals
   venues.forEach((venue,side)=>{
    if(venue<0)return;
    const c=clubs[side];
-   const w=(shared ? 0.5 : 1)*(neutral||venue===side?1:settings.oppositeVenue)*
+   const w=(domestic.has(r)?0.5:1)*(shared ? 0.5 : 1)*(neutral||venue===side?1:settings.oppositeVenue)*
      2**(-(kickoff-end)/(settings.halfLifeDays*DAYS));
    c.n++;c.weight+=w;
+   if(domestic.has(r))c.supplemental=(c.supplemental??0)+1;
    c.previous+=Number(r[1]!==season);
    c.scoredFirst+=result[venue];c.concededFirst+=result[1-venue];
    c.counts[side]+=w*result[venue];

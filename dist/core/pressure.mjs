@@ -25,7 +25,12 @@ function club(rows,id,side,updates,mean){
  const known=new Set(last.flatMap(x=>x.team.xi));
  const identity=p=>{
   const raw=lineupName(p.name);
-  if(!report?.pressXI||known.has(raw))return raw;
+  if(known.has(raw))return raw;
+  if(report?.officialSheet){
+   const ids=[...new Set((p.aliases??[]).map(lineupName).filter(k=>known.has(k)&&k.length>=5))];
+   if(ids.length===1)return ids[0];
+  }
+  if(!report?.pressXI)return raw;
   const possible=[...known].filter(key=>{
    const parts=labelsByClub[id]?.[key]?.split(' ')??[];
    return parts.some((_,i)=>i>0&&lineupName(parts.slice(i).join(' '))===raw);

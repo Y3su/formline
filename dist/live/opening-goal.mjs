@@ -22,12 +22,14 @@ export function expansionForecast(event, at, updates = [], archive = openingArch
   const scope={id,at,phase,seasons,stage:sheets.every(Boolean)?'confirmed':'provisional',sheets,
     sample:rows.length,asOf:new Date(Math.min(Date.parse(source.through),Date.parse(at))).toISOString()};
   if(rows.length<openingMinimum)return {...scope,kind:'unavailable',minimum:openingMinimum};
-  const pair=firstGoalPair(index[id],{season,phase,home:event.home.id,away:event.away.id,start:event.start,neutral:event.neutral},at);
+  const support=id==='uefa.europa.conf'&&phase==='league-phase'?
+    (event.qualifiers??[]).filter(r=>r[1]===season&&Date.parse(r[9])<=Date.parse(at)&&Date.parse(r[2])+21600000<=Date.parse(at)):[];
+  const pair=firstGoalPair(index[id],{season,phase,home:event.home.id,away:event.away.id,start:event.start,neutral:event.neutral},at,support);
   const reports=[...new Map([...(styles[id]??[]),...Object.values(archiveChecks.get(id)?.styles??{})]
     .filter(r=>Date.parse(r.seen)<=Date.parse(at)).map(r=>[r.id,r])).values()];
   const pressure=pair&&archive===openingArchive?openingPressure(reports,{season,phase,start:event.start,
     home:event.home.id,away:event.away.id,eventId:event.id},at,pair,updates):null;
-  if(pair)return {...scope,pressure,pressureChecked:true,kind:'matchup',method:'Team matchup · Experimental',yes:pair.yes,average:pair.average,
+  if(pair)return {...scope,support:support.length?support:undefined,pressure,pressureChecked:true,kind:'matchup',method:support.length?'UEFA league phase + qualifying · Experimental':'Team matchup · Experimental',yes:pair.yes,average:pair.average,
     noGoals:rows.filter(r=>!r[5].length).length,inputs:'team-history',version:firstGoalVersion,pair};
   const result=estimateEarly(index,id,{season,phase,home:event.home.id,away:event.away.id,start:event.start},at);
   const test=validation.leagues[id];
@@ -40,7 +42,7 @@ export function expansionForecast(event, at, updates = [], archive = openingArch
 
 export function openingForecast(event, at, updates = [], profiles = release.profiles) {
   const id = openingCompetitionId(event);
-  if(extraClock(id))return extraForecast(event,id,at);
+  if(extraClock(id))return extraForecast(event,id,at,updates);
   if(minuteLeague(event,id))return minuteForecast(event,id,at);
   if (Object.hasOwn(openingExpansion,id)&&(!openingExpansion[id].original||
     (event.providerId&&!event.openingReplay&&Date.parse(at)>=Date.parse(validation.leagues[id].through)))) return expansionForecast(event,at,updates);

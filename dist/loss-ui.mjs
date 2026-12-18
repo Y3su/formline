@@ -4,6 +4,21 @@ const pct=p=>(p*100).toFixed(2)+'%';
 const ratio=r=>r.n?r.lost+'/'+r.n+' lost ('+pct(r.lost/r.n)+')':'No comparison games';
 const time=t=>e(ph(t))+' PHT';
 const score=n=>Number.isFinite(n)?n.toFixed(5):'—';
+// Dated source checks are display-only. They never enter a lock or training row.
+function followUp(r){
+ const fields=r.id.split(':');
+ const key=[fields[0],...fields.slice(-3,-1),Date.parse(r.start)].join('/');
+ const notes={
+  ['esp.copa_del_rey/4438/2737/'+Date.parse('2026-12-16T18:00Z')]:[
+   'LaLiga','https://www.laliga.com/es-US/partido/temporada-2026-2027-copa-del-rey-cd-castellon-albacete-bp-5',
+   'Both starting elevens verified. A replay using 17 domestic matches for Castellón and 18 for Albacete put early-goal risk at 7.90%.'],
+  ['uefa.europa.conf/20710/19246/'+Date.parse('2026-12-17T20:00Z')]:[
+   'UEFA','https://match.uefa.com/v5/matches/2050410/lineups',
+   'Both starting elevens verified. Five more qualifying games for Borac and three for Riga passed the timing checks.']
+ };
+ const note=notes[key];
+ return note?'<p><b>Post-match check · 19 Dec 2026 PHT</b><br>'+e(note[2])+' This evidence did not change the locked pick. <a target="_blank" rel="noopener noreferrer" href="'+note[1]+'">'+note[0]+' lineups</a></p>':'';
+}
 function evidence(r){
  const gaps=r.codes.filter(k=>['average','noPressure','noXI','thin'].includes(k));
  const signals=r.codes.filter(k=>!gaps.includes(k));
@@ -15,7 +30,7 @@ function evidence(r){
  '<p>'+e(signals.map(c=>labels[c]).join(' · ')||'No tracked warning crossed its threshold.')+'</p>'+
  (gaps.length?'<p><b>Data limits</b> · '+e(gaps.map(k=>labels[k]).join(' · '))+'</p>':'')+
  (r.latest!=null?'<p><b>After lock</b> · '+pct(r.latest)+' no goal at '+time(r.finalAt)+'. '+e(r.changes.join(' '))+'</p>':'<p>No later pregame estimate recorded.</p>')+
- '<p>These signals describe the forecast. They cannot establish what caused the goal.</p>'+
+ followUp(r)+'<p>These signals describe the forecast. They cannot establish what caused the goal.</p>'+
  (/^https:\/\//.test(r.source)?'<a href="'+e(r.source)+'" target="_blank" rel="noopener noreferrer">Result source</a>':'')+'</div>';
 }
 export function matchLoss(report,x){

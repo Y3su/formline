@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "sourceCommit": "0cb96ea29f8bdf2398e9cd80d82a3f118a613036",
+  "sourceCommit": "38b97e1763207adc2a025c1e3a33038522b37785",
   "paths": [
     "DIVISIONS.md",
     "TOP-PRICES.md",
@@ -216,8 +216,10 @@
     "dist/live/pregame.mjs",
     "dist/live/pressure-panel.mjs",
     "dist/live/projection.mjs",
+    "dist/live/qualifying.mjs",
     "dist/live/soccer-sheets.mjs",
     "dist/live/soccer-standings.mjs",
+    "dist/live/spanish-source.mjs",
     "dist/live/tennis-stats.mjs",
     "dist/live/top-prices.mjs",
     "dist/live/training.mjs",
@@ -296,6 +298,7 @@
     "tests/availability.test.mjs",
     "tests/catalog.test.mjs",
     "tests/club-news.test.mjs",
+    "tests/cross-sources.test.mjs",
     "tests/daily-review.test.mjs",
     "tests/day-results.test.mjs",
     "tests/early-divisions.test.mjs",

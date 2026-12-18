@@ -1,3 +1,4 @@
+import {qualifierSupport} from './qualifying.mjs';
 import {lockedReviews,lossReport} from '../core/loss-review.mjs';
 import {extraClock,extraHistory} from './extra-clocks.mjs';
 import {study,firstDay,lastDay} from '../core/study.mjs';
@@ -49,17 +50,20 @@ function addClocks(id,data){
 }
 export function snapshot(s,f,profile,inputs,at,prices={}){
  const event=eventFor(s,f);
+ if(f.qualifiers)event.qualifiers=f.qualifiers;
  if(!(Date.parse(at)<Date.parse(event.start)))return;
  const p=f.projection,o=openingForecast(event,at,inputs);
  const confirmed=['home','away'].every(side=>inputs.some(u=>u.type==='lineup'&&u.side===side&&u.confirmed&&u.players?.filter(x=>x.starter).length===11));
  const pressure=confirmed&&o?.pressure?.clubs?.every(c=>c.xi==='Confirmed'&&c.matched>=7)?o.pressure:null;
+ let history=historyIndex[s.id]??extraHistory(s.id)??[];
+ if(o?.support)history=[...history,...o.support].sort((a,b)=>Date.parse(b[2])-Date.parse(a[2]));
  const early=Number.isFinite(o?.yes)&&o.kind!=='minute'?{
   yes:pressure?.yes??o.yes,base:o.yes,method:o.scope?o.method:pressure?'Confirmed XI experiment':o.pair?'Team matchup experiment':o.method??'Competition average',
   version:pressure?.version??o.version,sample:o.sample,noGoals:o.noGoals,average:o.average,clubs:o.pair?.clubs,asOf:o.asOf,
-  context:o.pair?context(o,historyIndex[s.id]??extraHistory(s.id)??[],event,at,!!pressure):undefined,
+  context:o.pair?context(o,history,event,at,!!pressure):undefined,
   trends:o.pair?.clubs.map((_,i)=>{
    const id=event[['home','away'][i]].id;
-   const games=(historyIndex[s.id]??extraHistory(s.id))?.filter(r=>r[5]&&r[6]===o.phase&&(r[3]===id||r[4]===id)&&Date.parse(r[2])+21600000<Date.parse(at)&&(!r[9]||Date.parse(r[9])<=Date.parse(at)))??[];
+   const games=history.filter(r=>r[5]&&r[6]===o.phase&&(r[3]===id||r[4]===id)&&Date.parse(r[2])+21600000<Date.parse(at)&&(!r[9]||Date.parse(r[9])<=Date.parse(at)))??[];
    return [5,10,20].map(n=>[games.slice(0,n).filter(r=>!r[5].length).length,Math.min(n,games.length)]);
   })}:null;
  if(!early&&!p?.expected)return;
@@ -110,6 +114,7 @@ async function updateLeague(s,old,bucket,refresh,preview,renderPage){
    try{addClocks(s.id,await refresh(s.id,bucket))}catch{}
   }
  }
+ if(s.id==='esp.copa_del_rey'&&fixtures.length&&bucket)await domesticClocks(bucket);
  const model=profile.fixtures.length&&bucket?await get(bucket,modelKey):null;
  const checkedAt=iso(Date.now());
  for(const g of games){
@@ -124,10 +129,18 @@ async function updateLeague(s,old,bucket,refresh,preview,renderPage){
   g.attempt=checkedAt;
   g.result=await resolveGame(g,profile,now)??g.result??{status:'Settlement unverified',at:checkedAt};
  }
+ let qualifierBudget=3;
  for(const f of fixtures){
   const base=fixture(s,f),g=games.find(g=>g.id===base.id)??base;
   const found=board?.fixtures.filter(x=>String(x.providerId)===String(f.id)&&Date.parse(x.start)===Date.parse(f.start))??[];
   const evidence=found.length===1?await pricesFor(found[0],fetchShort,renderPage):{};
+  if(!preview&&s.id==='uefa.europa.conf'&&f.openingPhase==='league-phase'){
+   if(!g.qualifiers&&!(Date.parse(g.qualifierAttempt)>now-3600000)&&qualifierBudget-- > 0){
+    g.qualifierAttempt=iso(now);
+    try{g.qualifiers=await qualifierSupport(eventFor(s,f))}catch{}
+   }
+   f.qualifiers=g.qualifiers;
+  }
   const inputs=await news(s,f,bucket);
   const at=preview?profile.checkedAt:iso(Date.now());
   const v=snapshot(s,f,profile,inputs,at,evidence);
@@ -196,6 +209,9 @@ async function publish(bucket,docs){
  return log;
 }
 // Apply a new match-specific lineup without refreshing the entire league.
+async function domesticClocks(bucket){
+ await Promise.all(['esp.1','esp.2'].map(async id=>{try{addClocks(id,await get(bucket,'opening-goals/v1/'+id))}catch{}}));
+}
 export async function applyLineup(data,bucket){
  const {event}=data,code=event.providerFeed?.replace(/^soccer\//,'')??(event.league==='EPL'?'eng.1':null);
  const i=chunks.findIndex(a=>a.some(s=>s.id===code));
@@ -208,7 +224,8 @@ export async function applyLineup(data,bucket){
  const prev=latest(g);
  if(prev.confirmed&&!['home','away'].every(side=>inputs.some(x=>x.side===side&&x.type==='lineup'&&x.confirmed)))return;
  const s=chunks[i].find(s=>s.id===code);
- const f={...event,id:g.provider,projection:{...prev}};
+ const f={...event,qualifiers:g.qualifiers,id:g.provider,projection:{...prev}};
+ if(code==='esp.copa_del_rey')await domesticClocks(bucket);
  addClocks(code,await get(bucket,'opening-goals/v1/'+code));
  const next=snapshot(s,f,{historyCount:prev.n,halfShare:prev.halfShare,halfN:prev.halfN},inputs,at,{board:prev.board,detail:prev.detail,quotes:prev.quotes});
  if(!next)return;

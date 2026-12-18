@@ -4,6 +4,7 @@ import {lineupName} from '../core/opening-goal.mjs';
 
 // League identity and country verified against the men's fixtures directory.
 const divisions={
+ 'esp.copa_del_rey':[138,'ESP','copa-del-rey'],'uefa.europa.conf':[10216,'INT','conference-league'],
  'esp.1':[87,'ESP','laliga'],'ger.1':[54,'GER','bundesliga'],'ita.1':[55,'ITA','serie'],
  'fra.1':[53,'FRA','ligue-1'],'ned.1':[57,'NED','eredivisie'],'por.1':[61,'POR','liga-portugal'],
  'eng.2':[48,'ENG','championship'],'eng.3':[108,'ENG','league-one'],'eng.4':[109,'ENG','league-two'],

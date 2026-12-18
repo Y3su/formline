@@ -1,3 +1,4 @@
+import {spanish,spanishMatch,spanishXI} from './spanish-source.mjs';
 import {sheetSource,readSupplement} from './soccer-sheets.mjs';
 import {openingCompetitionId} from '../core/opening-competition.mjs';
 import {lineupName} from '../core/opening-goal.mjs';
@@ -140,7 +141,13 @@ export async function checkLineupWatch(event,{get=read,now=Date.now}={}){
   const id=openingCompetitionId(event);
   let report;
   if(id==='eng.1')report=await guardianCheck(event,get,source);
-  else if(source.name==='FotMob')report=await readSupplement(event,id,get);
+  else if(source.name==='FotMob'){
+   if(spanish[id]){
+    try{report=spanishXI(await spanishMatch(event,id,false,get),event.start)}catch{}
+   }
+   if(!report)report=await readSupplement(event,id,get);
+   else base.source=report.source;
+  }
   else if(source.name==='ESPN')return {...base,status:'summary',checkedAt:iso(now())};
   else{
    const match=await uefaFixture(event,id,get);
@@ -156,6 +163,15 @@ export async function checkLineupWatch(event,{get=read,now=Date.now}={}){
  }catch(error){
   const checkedAt=iso(now());
   if(Date.parse(checkedAt)>=Date.parse(event.start))return null;
+  if(event.providerFeed==='soccer/uefa.europa.conf'&&source.name==='UEFA tactical sheet'){
+   try{
+    const report=await readSupplement(event,'uefa.europa.conf',get);
+    const done=iso(now());
+    if(Date.parse(done)>=Date.parse(event.start))return null;
+    if(report?.confirmed&&Date.parse(report.observedAt)<=Date.parse(done))
+     return {...base,source:report.source,checkedAt:done,lastSuccessAt:done,status:'published',report};
+   }catch{}
+  }
   if(source.name==='UEFA tactical sheet'&&error.message==='Source HTTP 404'&&source.url.endsWith('.pdf'))
    return {...base,checkedAt,lastSuccessAt:checkedAt,status:'pending'};
   return {...base,checkedAt,status:'failed'};
@@ -166,7 +182,7 @@ export function mergeWatch(old,next){
  const a=old.report,b=next.report;
  if(!a)return {...next,lastSuccessAt:next.lastSuccessAt??old.lastSuccessAt};
  const same=b&&a.names.every((names,i)=>names.map(lineupName).sort().join('|')===b.names[i].map(lineupName).sort().join('|'));
- const stale=b&&(Date.parse(b.sourceUpdatedAt??b.observedAt)<Date.parse(a.sourceUpdatedAt??a.observedAt)||a.confirmed&&!b.confirmed);
- return {...next,report:!b||stale?a:same&&!!a.confirmed===!!b.confirmed?{...a,sourceUpdatedAt:b.sourceUpdatedAt,source:b.source}:b,status:stale?'failed':next.status,
+ const stale=b&&(a.official&&!b.official||Date.parse(b.sourceUpdatedAt??b.observedAt)<Date.parse(a.sourceUpdatedAt??a.observedAt)||a.confirmed&&!b.confirmed);
+ return {...next,report:!b||stale?a:same&&!!a.official===!!b.official&&!!a.confirmed===!!b.confirmed?{...a,sourceUpdatedAt:b.sourceUpdatedAt,source:b.source}:b,status:stale?'failed':next.status,
   lastSuccessAt:stale?old.lastSuccessAt:next.lastSuccessAt??old.lastSuccessAt};
 }

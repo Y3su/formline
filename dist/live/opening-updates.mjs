@@ -1,3 +1,4 @@
+import {spanishClock} from './spanish-source.mjs';
 import {readStyle} from '../core/opening-style.mjs';
 import {clockData as snapshot} from '../core/clock-data.mjs';
 import { readJson } from './feed.mjs';
@@ -44,6 +45,12 @@ export async function checkOpeningResults(id, previous, now=Date.now(), get=read
         if(fixture.score&&data?.header?.league?.slug===id&&String(data.header.league.id)===openingExpansion[id].espnId&&
           data.header.season?.year===fixture.season)parsed=readOpeningMatch(data,openingExpansion[id].lower?{...fixture,regulationBoard:true}:fixture);
       } catch {}
+      if(!parsed&&['esp.1','esp.2'].includes(id)&&batch.indexOf(fixture)<3&&get===readJson){
+        try{
+          const alt=await spanishClock(fixture,id);
+          if(alt){parsed=alt;source=alt.url;data=null}
+        }catch{}
+      }
       return {fixture,source,parsed,data};
     }));
     const checkedAt=iso(Date.now());

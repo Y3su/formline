@@ -36,7 +36,7 @@ export async function read(url, ttl, format='json') {
   if(old?.until>now)return old.task;
   if(backoff.get(host)>now)throw Error('Source retry window');
   const task=(async()=>{
-    const response=await fetchPlayerSource(url,{signal:AbortSignal.timeout(6500),
+    const response=await fetchPlayerSource(url,{signal:AbortSignal.timeout(new URL(url).hostname==='www.laliga.com'?12500:6500),
       headers:{Accept:format==='pdf'?'application/pdf':format==='text'?'text/html':'application/json'}});
     if(response.status===429){
       const retry=response.headers.get('retry-after');
