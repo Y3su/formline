@@ -68,3 +68,18 @@ export function trialPanel(t){
   '<details data-row="trial-leagues"><summary>By competition · '+t.byLeague.length+' with results</summary>'+
   t.byLeague.map(r=>'<p><b>'+e(r.name)+'</b> · '+r.n+' graded<br>Extra history '+r.history+' · Usable lineups '+r.xi+'<br>Brier '+score(r.current.brier)+' → '+score(r.candidate.brier)+'</p>').join('')+'</details></details>';
 }
+
+export function clockPanel(rows){
+ if(!rows?.length)return '';
+ const n=rows.filter(r=>r.ready).length;
+ return '<details class="pk-analysis" data-row="clock-coverage"><summary>Five-minute coverage · '+n+' of '+rows.length+' additional competitions ready</summary>'+
+ '<p>Automatic checks require 100 verified matches, at least 90% timing coverage and evidence of second-level clocks. Minute-only estimates stay outside the Top 10.</p>'+
+ ['Ready','Collecting history','Minute reports only'].map((label,i)=>{
+  const group=rows.filter(r=>(r.ready?0:r.minutes?2:1)===i);
+  return group.length?'<details data-row="clock-list-'+i+'"><summary>'+label+' · '+group.length+'</summary>'+
+  group.map(r=>'<p><b>'+e(r.name)+'</b>'+(r.minutes&&!r.ready?'':' · '+r.n+' matches')+
+   '<br><a href="'+e(r.source)+'" target="_blank" rel="noopener noreferrer">'+(r.minutes?'FotMob schedule':'ESPN sample')+'</a>'+
+   (r.comparison?' · <a href="'+e(r.comparison)+'" target="_blank" rel="noopener noreferrer">FotMob comparison</a>':'')+
+   (r.success?'<br>Last successful check '+time(r.success):'')+(r.error?'<br>'+e(r.error)+' Attempt '+time(r.attempt):'')+'</p>').join('')+'</details>':'';
+ }).join('')+'</details>';
+}

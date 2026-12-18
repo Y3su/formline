@@ -1,3 +1,4 @@
+import {clockIds} from '../core/clock-audit.mjs';
 import {readOpeningMatch} from '../core/opening-goal.mjs';
 import {getPage} from '../catalog/discovery.mjs';
 import {readJson} from './feed.mjs';
@@ -76,6 +77,7 @@ export function finalResult(g,data,source,at,board){
  const result={status:'Final',score,source,at};
  if(!parsed||data.keyEvents.some(p=>p.scoringPlay&&!([1,2].includes(p.period?.number))||p.scoringPlay&&/disallow|overturn|no goal/i.test(p.text??'')))return result;
  const goals=data.keyEvents.filter(p=>p.scoringPlay===true).sort((a,b)=>a.period.number-b.period.number||a.clock.value-b.clock.value);
+ if(clockIds[g.code]&&goals[0]?.clock.value===300)return result;
  if(goals.length>1&&goals[0].clock.value===goals[1].clock.value&&goals[0].team.id!==goals[1].team.id)return result;
  return {...result,...(matching?{scoreSource:board.source}:{}),clock:true,early:!!parsed.openingGoals.length,seconds:goals[0]?.clock.value,
   first:!goals.length?'none':String(goals[0].team.id)===g.teams[0]?'home':'away',half:goals.filter(p=>p.period.number===1).length};

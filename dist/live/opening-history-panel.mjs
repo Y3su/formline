@@ -1,3 +1,4 @@
+import {covered,loadClocks} from './verified-clocks.mjs';
 import {minuteLeague,refreshMinutes} from './minute-goals.mjs';
 import {minuteHistoryPanel} from './minute-panel.mjs';
 import { archiveChecks, historyIndex, openingArchive as archive, refreshOpeningArchive } from './opening-archive.mjs';
@@ -37,6 +38,7 @@ export const openingReplayAt = savedAt;
 export function refreshOpeningHistory(event, changed) {
   const league=openingCompetitionId(event);
   if(!league||!event.providerId||event.openingReplay||!(time(event.start)>Date.now()))return;
+  if(covered(league))return loadClocks(league,changed);
   if(minuteLeague(event,league))return refreshMinutes(league,changed);
   refreshOpeningArchive(matchupLeagues(event,league),changed);
 }

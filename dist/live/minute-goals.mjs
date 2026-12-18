@@ -29,6 +29,12 @@ export function minuteHistory(id,event,previous,at){
  });
  return {season,clubs,names,previousAvailable:archive[id].rows.some(r=>parseInt(r[1])===openingSeason(event.start)-1)};
 }
+export function precisionRows(id,at){
+ const year=openingSeason(at),all=minuteRows(id,at).filter(r=>[year,year-1].includes(parseInt(r[1])));
+ const exact=all.filter(r=>Array.isArray(r[8])||r[5]==='0 - 0');
+ if(exact.length<openingMinimum||exact.length<.9*all.length||exact.filter(r=>r[5]!=='0 - 0').length<50)return [];
+ return exact.map(r=>[r[0],parseInt(r[1]),r[2],r[3],r[4],r[8]??[],'league','https://www.fotmob.com/match/'+r[0],r[7],r[7]]);
+}
 export function minuteForecast(event,id,at){
  if(!minuteLeague(event,id)||!(Date.parse(at)<Date.parse(event.start)))return null;
  const year=openingSeason(event.start),all=minuteRows(id,at);
@@ -43,6 +49,13 @@ export function minuteForecast(event,id,at){
  const certain=rows.filter(r=>r[6].some(g=>g[1]<5)).length;
  const fixture={home:minuteTeam(id,event.home.id),away:minuteTeam(id,event.away.id),season:year,
   phase:'league',start:event.start,neutral:event.neutral};
+ const exact=precisionRows(id,at);
+ if(fixture.home&&fixture.away&&fixture.home!==fixture.away&&exact.length){
+  const team=firstGoalPair(exact,fixture,at);
+  const noGoals=exact.filter(r=>!r[5].length).length,average=1-noGoals/exact.length;
+  return {...scope,phase:'league',kind:team?'matchup':'average',sample:exact.length,version:'fotmob-elapsed-v1',
+   sheets:[],stage:'provisional',pair:team,yes:team?.yes??average,average,noGoals,method:'Verified elapsed time',exactFotmob:true};
+ }
  const pair=firstGoalPair(minuteIndex(all),fixture,at);
  const strict=pair&&firstGoalPair(minuteIndex(all,4),fixture,at);
  return {...scope,kind:'minute',pair,yes:pair?.yes??scored/sample,lower:strict?.yes??certain/sample,

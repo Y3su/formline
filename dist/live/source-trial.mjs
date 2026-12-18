@@ -1,3 +1,4 @@
+import {activeClocks,sampleFor} from './verified-clocks.mjs';
 import {historyIndex,openingArchive} from './opening-archive.mjs';
 import {extraHistory,extraAsOf} from './extra-clocks.mjs';
 import {women} from '../core/womens-soccer.mjs';
@@ -40,10 +41,11 @@ export function teamIndex(games,now){
    index.get(id).push({code,time,y,available,xi:xi?.[i],xiAt});
   });
  }
- for(const code of codes){
+ const eligible=[...codes,...activeClocks()];
+ for(const code of eligible){
   const match=new Map((styles[code]??seed.styles[code]??[]).map(r=>[String(r.id),r]));
   const checked=extraAsOf(code)??openingArchive.competitions[code]?.boardCheckedAt;
-  for(const r of historyIndex[code]??extraHistory(code)??[]){
+  for(const r of sampleFor(code)?.rows??historyIndex[code]??extraHistory(code)??[]){
    if(!Array.isArray(r[5]))continue;
    const style=match.get(String(r[0]));
    const ok=style&&style.h===r[3]&&style.a===r[4]&&ms(style.start)===ms(r[2]);
@@ -52,7 +54,7 @@ export function teamIndex(games,now){
  }
  for(const g of games){
   const y=grade(g,now);
-  if(y===null||!codes.includes(g.code))continue;
+  if(y===null||!eligible.includes(g.code))continue;
   const v=g.history.findLast(x=>x.early&&ms(x.at)<ms(g.start)&&sheet(x,g.start));
   add(g.code,g.start,g.teams,y,ms(g.result.at),sheet(v,g.start),ms(v?.at));
  }
@@ -138,7 +140,7 @@ export function sourceTrial(games,log,now){
   const next=daily.sort((a,b)=>b.both-a.both||a.id.localeCompare(b.id)).slice(0,old.length);
   complete++;swaps+=next.filter(r=>!old.includes(r)).length;original.push(...old);reranked.push(...next);
  }
- return {at:new Date(now).toISOString(),leagues:codes.length,pending,complete,swaps,original:metrics(original,'p'),reranked:metrics(reranked,'both'),
+ return {at:new Date(now).toISOString(),leagues:codes.length+activeClocks().length,pending,complete,swaps,original:metrics(original,'p'),reranked:metrics(reranked,'both'),
   extra:rows.filter(r=>r.extraN).length,confirmed:rows.filter(r=>r.xi).length,usable:rows.filter(r=>r.used).length,
   history:paired(rows,'p','h'),lineups:paired(rows.filter(r=>r.used),'h','final'),combined:paired(rows,'p','final'),
   prospective:paired(rows.filter(r=>r.forward),'p','final'),byLeague:Object.entries(Object.groupBy(rows,r=>r.code)).map(([code,a])=>({code,name:a[0].name??code,n:a.length,history:a.filter(r=>r.extraN).length,xi:a.filter(r=>r.used).length,...paired(a,'p','final')}))};

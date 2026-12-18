@@ -1,3 +1,4 @@
+import {covered,clockForecast} from './verified-clocks.mjs';
 import {extraClock,extraForecast} from './extra-clocks.mjs';
 import {openingPressure} from '../core/pressure.mjs';
 import styles from '../data/early-style.json' with {type:'json'};
@@ -42,6 +43,7 @@ export function expansionForecast(event, at, updates = [], archive = openingArch
 
 export function openingForecast(event, at, updates = [], profiles = release.profiles) {
   const id = openingCompetitionId(event);
+  if(covered(id))return clockForecast(event,id,at,updates);
   if(extraClock(id))return extraForecast(event,id,at,updates);
   if(minuteLeague(event,id))return minuteForecast(event,id,at);
   if (Object.hasOwn(openingExpansion,id)&&(!openingExpansion[id].original||

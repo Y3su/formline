@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "sourceCommit": "5d6ce578fa4339f9fcf66ef458c5015f73fd49d5",
+  "sourceCommit": "b8bf264c476ae8ee1d7388408aa5e9e2290caf07",
   "paths": [
     "DIVISIONS.md",
     "TOP-PRICES.md",
@@ -22,6 +22,7 @@
     "dist/club-coverage.html",
     "dist/core/backtest.mjs",
     "dist/core/basketball.mjs",
+    "dist/core/clock-audit.mjs",
     "dist/core/clock-data.mjs",
     "dist/core/csv.mjs",
     "dist/core/daily-five.mjs",
@@ -181,6 +182,7 @@
     "dist/data/upcoming/ph-NFL.json",
     "dist/data/upcoming/ph-WTA.json",
     "dist/data/upcoming/premier-contexts.json",
+    "dist/data/verified-clocks.json",
     "dist/data/women-study.json",
     "dist/early-report.mjs",
     "dist/index.html",
@@ -224,6 +226,7 @@
     "dist/live/tennis-stats.mjs",
     "dist/live/top-prices.mjs",
     "dist/live/training.mjs",
+    "dist/live/verified-clocks.mjs",
     "dist/live/women-divisions.mjs",
     "dist/live/women-study.mjs",
     "dist/loss-ui.mjs",
@@ -326,6 +329,7 @@
     "tests/study.test.mjs",
     "tests/top-prices.test.mjs",
     "tests/upcoming.test.mjs",
+    "tests/verified-clocks.test.mjs",
     "tests/women-study.test.mjs",
     "worker.mjs"
   ]

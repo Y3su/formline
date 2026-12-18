@@ -12,6 +12,7 @@ import { mergePlayerChecks, sheetRoles } from './player-status.mjs';
 import { normalizeStandings, seasonAt, standingsLeagues, standingsSource } from './soccer-standings.mjs';
 import { directTableSource, hasDirectTable, readDirectTable } from './domestic-table-sources.mjs';
 import { openingExpansion } from '../core/opening-competition.mjs';
+import {covered,updateClocks} from './verified-clocks.mjs';
 import {checkMinuteResults} from './minute-updates.mjs';
 import {resultFeeds} from '../catalog/lower-results.mjs';
 import { checkOpeningResults } from './opening-updates.mjs';
@@ -38,7 +39,7 @@ async function refreshOpeningResults(league,bucket) {
     const object=await bucket?.get(key);
     const previous=await object?.json()??openingLocal.get(league);
     if(previous&&Date.now()-Date.parse(previous.attemptedAt)<30*60000)return previous;
-    const update=await (Object.hasOwn(resultFeeds,league)?checkMinuteResults:checkOpeningResults)(league,previous);
+    const update=covered(league)?await updateClocks(league,previous,Date.now(),readJson):await (Object.hasOwn(resultFeeds,league)?checkMinuteResults:checkOpeningResults)(league,previous);
     openingLocal.set(league,update);
     await bucket?.put(key,JSON.stringify(update),{onlyIf:object?{etagMatches:object.etag}:{etagDoesNotMatch:'*'}});
     return update;
@@ -139,7 +140,7 @@ export async function apiResponse(request,env={}) {
   if(url.pathname.startsWith('/api/catalog/'))return catalogResponse(request,env,renderer(env));
   if(url.pathname.startsWith('/api/competition-model/'))return competitionModelResponse(request,env);
   const opening=/^\/api\/soccer-opening\/([a-z.0-9]+)$/.exec(url.pathname);
-  if(opening&&request.method==='GET'&&(Object.hasOwn(openingExpansion,opening[1])||Object.hasOwn(resultFeeds,opening[1]))){
+  if(opening&&request.method==='GET'&&(covered(opening[1])||Object.hasOwn(openingExpansion,opening[1])||Object.hasOwn(resultFeeds,opening[1]))){
     const data=await cached('opening/'+opening[1],30*60000,()=>refreshOpeningResults(opening[1],env.BUCKET));
     return Response.json(data,{headers:{'Cache-Control':'no-store'}});
   }

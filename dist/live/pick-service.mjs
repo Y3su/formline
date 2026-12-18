@@ -1,3 +1,4 @@
+import {auditStatus,covered,mergeClock,sampleFor} from './verified-clocks.mjs';
 import {sourceTrial,teamIndex,estimate} from './source-trial.mjs';
 import {confirmedSheet} from '../core/women-trial.mjs';
 import {qualifierSupport} from './qualifying.mjs';
@@ -17,7 +18,9 @@ import {openingUpdates} from './lineup-watch.mjs';
 import {savedGame} from './lineup-service.mjs';
 import {openingExpansion} from '../core/opening-competition.mjs';
 import {openingArchive,historyIndex,archiveChecks} from './opening-archive.mjs';
-import {minuteChecks,minuteLeague} from './minute-goals.mjs';
+import {resultFeeds} from '../catalog/lower-results.mjs';
+import {minuteTeam,reportURL,scheduleURL} from '../catalog/fotmob.mjs';
+import {minuteRows,precisionRows,minuteChecks} from './minute-goals.mjs';
 import {indexHistory} from '../core/early-matchup.mjs';
 import {observationHistory,pricesFor,resolveGame} from './pick-evidence.mjs';
 import {dayKey,version,latest,ranks,key} from '../core/picks.mjs';
@@ -46,6 +49,7 @@ const eventFor=(s,f)=>({
  home:f.home,away:f.away,neutral:f.neutral
 });
 function addClocks(id,data){
+ if(covered(id))return mergeClock(id,data);
  if(!data?.records)return;
  if(!openingArchive.competitions[id]){minuteChecks.set(id,data);return}
  archiveChecks.set(id,data);
@@ -62,14 +66,15 @@ export function snapshot(s,f,profile,inputs,at,prices={}){
  const p=f.projection,o=openingForecast(event,at,inputs);
  const confirmed=['home','away'].every(side=>inputs.some(u=>u.type==='lineup'&&u.side===side&&u.confirmed&&u.players?.filter(x=>x.starter).length===11));
  const pressure=confirmed&&o?.pressure?.clubs?.every(c=>c.xi==='Confirmed'&&c.matched>=7)?o.pressure:null;
- let history=historyIndex[s.id]??extraHistory(s.id)??[];
+ let history=o?.exactFotmob?precisionRows(s.id,at):sampleFor(s.id,at)?.rows??historyIndex[s.id]??extraHistory(s.id)??[];
  if(o?.support)history=[...history,...o.support].sort((a,b)=>Date.parse(b[2])-Date.parse(a[2]));
  const early=Number.isFinite(o?.yes)&&o.kind!=='minute'?{
   yes:pressure?.yes??o.yes,base:o.yes,method:o.scope?o.method:pressure?'Confirmed XI experiment':o.pair?'Team matchup experiment':o.method??'Competition average',
   version:pressure?.version??o.version,sample:o.sample,noGoals:o.noGoals,average:o.average,clubs:o.pair?.clubs,asOf:o.asOf,
   context:o.pair?context(o,history,event,at,!!pressure):undefined,
   trends:o.pair?.clubs.map((_,i)=>{
-   const id=event[['home','away'][i]].id;
+   const raw=event[['home','away'][i]].id;
+   const id=o.exactFotmob?minuteTeam(s.id,raw):raw;
    const games=history.filter(r=>r[5]&&r[6]===o.phase&&(r[3]===id||r[4]===id)&&Date.parse(r[2])+21600000<Date.parse(at)&&(!r[9]||Date.parse(r[9])<=Date.parse(at)))??[];
    return [5,10,20].map(n=>[games.slice(0,n).filter(r=>!r[5].length).length,Math.min(n,games.length)]);
   })}:null;
@@ -108,8 +113,18 @@ async function news(s,f,bucket){
  return inputs;
 }
 const fetchShort=(url,opts)=>fetch(url,{...opts,signal:AbortSignal.timeout(4500)});
+function clockInfo(s){
+ if(!covered(s.id)&&!resultFeeds[s.id])return;
+ const name=majorSoccerAliases.get(idFor(s))?.[0]??resultFeeds[s.id]?.name??compFor(s)?.name??s.id;
+ if(covered(s.id))return {name,...auditStatus(s.id)};
+ const c=minuteChecks.get(s.id),n=precisionRows(s.id,iso(Date.now())).length;
+ return {name,n,ready:n>=100,minutes:true,success:c?.lastSuccess,attempt:c?.attemptedAt,error:c?.error,source:scheduleURL(s.id)};
+}
 async function updateLeague(s,old,bucket,refresh,preview,renderPage){
  const now=Date.now(),games=old?.games??[],comp=compFor(s);
+ if(!preview&&(covered(s.id)||resultFeeds[s.id])){
+  try{addClocks(s.id,await refresh(s.id,bucket))}catch{}
+ }
  const profile=preview??await dailyProfile(s,now);
  const fixtures=profile.fixtures.filter(f=>Date.parse(f.start)>now&&Date.parse(f.start)<windowEnd(now));
  let board,issue=null;
@@ -121,7 +136,7 @@ async function updateLeague(s,old,bucket,refresh,preview,renderPage){
     if(page.status==='verified')board=enrichCompetition(page,{profiles:{[s.id]:profile}});
    }catch(e){issue=e.message.slice(0,110)}
   }else issue='No verified Philippine competition link';
-  if(openingExpansion[s.id]||minuteLeague(eventFor(s,fixtures[0]),s.id)){
+  if(openingExpansion[s.id]){
    try{addClocks(s.id,await refresh(s.id,bucket))}catch{}
   }
  }
@@ -139,7 +154,7 @@ async function updateLeague(s,old,bucket,refresh,preview,renderPage){
  for(const g of games.filter(g=>needsResult(g,now)).sort((a,b)=>(a.attempt??'').localeCompare(b.attempt??''))){
   if(!budget--)break;
   g.attempt=checkedAt;
-  g.result=await resolveGame(g,profile,now)??g.result??{status:'Settlement unverified',at:checkedAt};
+  g.result=await settle(g,profile,now,bucket)??g.result??{status:'Settlement unverified',at:checkedAt};
  }
  let qualifierBudget=3;
  for(const f of fixtures){
@@ -166,8 +181,8 @@ async function updateLeague(s,old,bucket,refresh,preview,renderPage){
  }
  // Later fixtures are replaceable previews. Only the near-term ledger publishes daily picks.
  const outlook=[];
- if(openingExpansion[s.id]||extraClock(s.id)){
-  if(!fixtures.length)addClocks(s.id,await get(bucket,'opening-goals/v1/'+s.id));
+ if(covered(s.id)||resultFeeds[s.id]||openingExpansion[s.id]||extraClock(s.id)){
+  if(!fixtures.length&&!covered(s.id))addClocks(s.id,await get(bucket,'opening-goals/v1/'+s.id));
   for(const f of profile.fixtures){
    const start=Date.parse(f.start);
    if(start<windowEnd(now)||start>=windowEnd(now)+6*day)continue;
@@ -175,7 +190,7 @@ async function updateLeague(s,old,bucket,refresh,preview,renderPage){
    if(v?.early)outlook.push({...fixture(s,f),history:[forecastML(v,model)]});
   }
  }
- return {code:s.id,games,outlook,issue,checked:preview?profile.checkedAt:checkedAt};
+ return {code:s.id,clockInfo:clockInfo(s),games,outlook,issue,checked:preview?profile.checkedAt:checkedAt};
 }
 const memory=new Map();
 export const localLedger={async get(k){const v=memory.get(k);return v&&{etag:v,async json(){return JSON.parse(v)}}},async put(k,v){memory.set(k,v);return true}};
@@ -259,6 +274,19 @@ export async function pickJob(state,bucket,refresh,renderPage){
  await put(bucket,id,{next,completed:state.completedAt},stored);
  return {...state,pickGroups:next,more:next<chunks.length};
 }
+async function settle(g,profile,now,bucket){
+ if(resultFeeds[g.code]&&g.history.some(v=>v.early)){
+  addClocks(g.code,await get(bucket,'opening-goals/v1/'+g.code));
+  const ids=g.teams.map(t=>minuteTeam(g.code,t));
+  const matches=minuteRows(g.code,iso(now)).filter(r=>r[3]===ids[0]&&r[4]===ids[1]&&Date.parse(r[2])===Date.parse(g.start)&&Array.isArray(r[8]));
+  if(matches.length===1){
+   const row=matches[0],goals=row[8];
+   return {status:'Final',score:row[5].split(' - ').map(Number),source:reportURL(row[0]),at:iso(now),clock:true,early:!!goals.length,
+    seconds:goals[0]?.[1],first:goals.length?(goals[0][0]===ids[0]?'home':'away'):'none'};
+  }
+ }
+ return resolveGame(g,profile,now);
+}
 export function needsResult(g,now){
  const age=now-Date.parse(g.start);
  return age>=100*minute&&age<7*day&&(!g.result||g.result.status==='Settlement unverified'||
@@ -301,7 +329,8 @@ async function checkResults(request,bucket,url){
  if(request.method!=='POST')return new Response(null,{status:405});
  if(url.searchParams.get('complete')==='1'){
   const last=iso(now);
-  const savedGames=contents(await all(bucket)).flatMap(d=>d.games);
+  const savedGroups=contents(await all(bucket));
+  const savedGames=savedGroups.flatMap(d=>d.games);
   const ranking=await get(bucket,prefix+'ranking')??{};
   const review=lossReport(lockedReviews(savedGames,ranking,now),now);
   await bucket.put(lossKey,JSON.stringify(review));
@@ -311,7 +340,10 @@ async function checkResults(request,bucket,url){
    return {code:g.code,teams:g.teams,start:g.start,result:g.result,history:v?[{at:v.at,early:true,xi:v.xi,confirmed:v.confirmed,trialXI:v.trialXI}]:[]};
   });
   await bucket.put(priorKey,JSON.stringify(prior));
-  await bucket.put(trialKey,JSON.stringify(sourceTrial(replay,ranking,now)));
+  const comparison=sourceTrial(replay,ranking,now);
+  const checked=savedGroups.filter(g=>g.clockInfo);
+  if(checked.length===leagues.filter(s=>covered(s.id)||resultFeeds[s.id]).length)comparison.leagues=leagues.length-checked.filter(g=>!g.clockInfo.ready).length;
+  await bucket.put(trialKey,JSON.stringify(comparison));
   // Allow the normal seven-day settlement window after the final kickoff date.
   if(dayKey(now)>=firstDay&&dayKey(now)<='2027-01-20'){
    const games=savedGames.filter(g=>dayKey(g.start)>=firstDay&&dayKey(g.start)<=lastDay);
@@ -329,7 +361,7 @@ async function checkResults(request,bucket,url){
  const batch=pending.slice(0,5);
  for(const g of batch){
   g.attempt=iso(now);
-  g.result=await resolveGame(g,{input:[]},now)??g.result??{at:g.attempt,status:'Settlement unverified'};
+  g.result=await settle(g,{input:[]},now,bucket)??g.result??{at:g.attempt,status:'Settlement unverified'};
  }
  if(batch.length&&!await put(bucket,k,doc,old))return new Response(null,{status:409});
  return json({checked:batch.length,more:pending.length>batch.length});
@@ -377,5 +409,5 @@ export async function ledgerResponse(request,env,refresh,renderPage){
  const log=due.length?await get(bucket,prefix+'ranking')??{}:await publish(bucket,docs);
  const games=groups.flatMap(d=>d.games).map(g=>({...observationHistory(g),ranks:(log[g.id]??[]).map(r=>({...r.positions,at:r.at}))}));
  attachDaily(games,log);
- return json({sourceTrial:await get(bucket,trialKey),lossReview:await get(bucket,lossKey),outlook:groups.flatMap(d=>d.outlook??[]),study:await get(bucket,studyKey),training:status(await get(bucket,modelKey)),lastResultSweep:await get(bucket,heartbeat),games:await enrichChecks(games,bucket),due,preview:bucket===localLedger,checks:groups.map(({games,outlook,...meta})=>meta),total:leagues.length});
+ return json({clockCoverage:leagues.map(s=>groups.find(g=>g.code===s.id)?.clockInfo??clockInfo(s)).filter(Boolean),sourceTrial:await get(bucket,trialKey),lossReview:await get(bucket,lossKey),outlook:groups.flatMap(d=>d.outlook??[]),study:await get(bucket,studyKey),training:status(await get(bucket,modelKey)),lastResultSweep:await get(bucket,heartbeat),games:await enrichChecks(games,bucket),due,preview:bucket===localLedger,checks:groups.map(({games,outlook,...meta})=>meta),total:leagues.length});
 }

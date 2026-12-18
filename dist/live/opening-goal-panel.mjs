@@ -78,9 +78,10 @@ export function openingGoalPanel(event, revision, revisions = [],latest,failedAt
     '<section class="card card-pad opening-goals"><h2>No goal before 05:00</h2><p>Probability unavailable. This schedule has results but no verified goal times in seconds.</p></section>':'';
   if(forecast.version==='minute-v1'||forecast.kind==='minute'||forecast.kind==='minute-gap')return monitor+minutePanel(forecast,event);
   const expansion = forecast.seasons && openingExpansion[forecast.id];
-  const auditPath = forecast.extra?'./data/additional-clocks.json':forecast.pair ? './data/first-goal-validation.json' : forecast.version ? './data/early-validation.json' : expansion ? './data/opening-expansion.json' : './data/opening-goals.json';
+  const auditPath = forecast.exactFotmob?'./api/soccer-opening/'+forecast.id:forecast.clockAudit?'./data/verified-clocks.json':forecast.extra?'./data/additional-clocks.json':forecast.pair ? './data/first-goal-validation.json' : forecast.version ? './data/early-validation.json' : expansion ? './data/opening-expansion.json' : './data/opening-goals.json';
   const sample = forecast.seasons?.map(({season,n})=>seasonLabel(season)+' · '+n.toLocaleString()+' matches').join(' + ');
   const phase = forecast.phase&&forecast.phase!=='league' ? ' · '+forecast.phase.replaceAll('-',' ') : '';
+  if(forecast.clockAudit&&forecast.kind==='unavailable')return '<section class="card card-pad opening-goals"><h2>No goal before 05:00</h2><p>'+forecast.sample+' verified matches. Automatic activation requires 100 matches, at least 90% coverage and a verified clock source.</p>'+monitor+'</section>';
   if(forecast.kind==='unavailable')return '<section class="card card-pad opening-goals" aria-labelledby="opening-goal-heading">'+
     '<h2 id="opening-goal-heading">No goal before 05:00</h2>'+monitor+'<p>'+e(forecast.phase?
       'Probability unavailable. This phase has '+forecast.sample+' verified matches. Formline needs '+forecast.minimum+'.':
@@ -126,7 +127,10 @@ export function openingGoalPanel(event, revision, revisions = [],latest,failedAt
     (usingAverage?'<p>'+forecast.noGoals.toLocaleString()+' of '+forecast.sample.toLocaleString()+
       ' audited matches in this forecast’s reference reached 05:00 at 0–0.</p>':'')+
     '<p>Only valid goals before 05:00 count. An overturned goal is excluded. A goal at exactly 05:00 is outside the window.</p>'+
-    '<p>'+(saved ? 'Forecast recorded '+e(ph(forecast.at))+' PHT. ' : '')+'ESPN results cutoff '+e(ph(forecast.asOf))+
-    ' PHT. <a href="'+auditPath+'">'+(forecast.extra?'ESPN clock archive':'Audit and backtest data')+'</a></p>'+
+    '<p>'+(saved ? 'Forecast recorded '+e(ph(forecast.at))+' PHT. ' : '')+(forecast.exactFotmob?'FotMob results cutoff ':'ESPN results cutoff ')+e(ph(forecast.asOf))+
+    ' PHT. <a href="'+auditPath+'">'+(forecast.exactFotmob?'FotMob reports':forecast.extra||forecast.clockAudit?'ESPN clock archive':'Audit and backtest data')+'</a></p>'+
+    (forecast.clockAudit?'<p>'+forecast.sample+' verified results · Last successful check '+e(ph(forecast.success))+' PHT'+
+      (forecast.clockStatus?' · '+e(forecast.clockStatus)+' Attempt '+e(ph(forecast.attempt))+' PHT':'')+'</p>'+
+      '<p>Sample comparison · <a href="'+e(forecast.check.url)+'">ESPN seconds</a> · <a href="'+e(forecast.check.fotmob)+'">FotMob minute</a></p>':'')+
     (sources.length ? '<ul>'+sources.join('')+'</ul>' : '')+'</details></section>';
 }
