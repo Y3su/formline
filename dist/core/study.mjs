@@ -50,10 +50,11 @@ export function study(games,log,now){
    if(!v)continue;
    const r=g.result;
    const y=r?.clock&&r.status==='Final'&&Date.parse(r.at)<=now&&Date.parse(r.at)>Date.parse(g.start)&&typeof r.early==='boolean'?Number(!r.early):null;
-   daily.push({p:slot.p,y,tier:slot.tier??policy(features(v.early),slot.p),top:top.some(t=>t.id===g.id),...price(g,Date.parse(at),now)});
+   daily.push({id:g.id,rank:slot.rank,home:g.home,away:g.away,competition:g.competition,start:g.start,
+    score:y==null?null:r.score,seconds:y==null?null:r.seconds,p:slot.p,y,tier:slot.tier??policy(features(v.early),slot.p),top:top.some(t=>t.id===g.id),...price(g,Date.parse(at),now)});
   }
   rows.push(...daily);
-  days.push({day,at,n:daily.length,top:stats(daily.filter(x=>x.top)),all:stats(daily)});
+  days.push({day,at,n:daily.length,matches:daily,top:stats(daily.filter(x=>x.top)),all:stats(daily)});
  }
  const groups={'Top 10':rows.filter(r=>r.top),'All eligible':rows,'Outside Top 10':rows.filter(r=>!r.top)};
  for(const tier of ['Qualified','Watchlist','Excluded'])groups[tier]=rows.filter(r=>r.tier===tier);

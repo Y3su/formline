@@ -278,6 +278,27 @@ function table(groups){
   return '<tr><th scope="row">'+e(k)+'</th><td>'+t.n+(t.n<50?' *':'')+'</td><td>'+fmt(t.hit)+'</td><td>'+fmt(t.mean)+'</td><td>'+num(t.brier,3)+'</td><td>'+fmt(t.roi)+'</td></tr>';
  }).join('')+'</tbody></table></div><p class="pk-caption">* Fewer than 50 graded picks. Lower Brier scores are better.</p>';
 }
+const dailySelection={day:null,top:false};
+function dailyRecord(days){
+ const d=days.find(x=>x.day===dailySelection.day);
+ const button=(day,text)=>'<button type="button" data-record-date="'+day+'" aria-pressed="'+(day===d?.day)+'" aria-controls="record-matches">'+e(text)+'</button>';
+ const record=x=>x.n?x.w+'/'+x.n:'—';
+ const table='<div class="pk-table" data-record-scroll><table><thead><tr><th>Date</th><th>Locked PHT</th><th>Top 10</th><th>All eligible</th></tr></thead><tbody>'+
+ days.slice().reverse().map(x=>'<tr data-record-row="'+x.day+'"><th scope="row">'+button(x.day,date(x.day))+'</th><td>'+(x.at?clock(x.at):'No lock')+'</td><td>'+record(x.top)+'</td><td>'+record(x.all)+'</td></tr>').join('')+'</tbody></table></div>';
+ const list=d?.matches?.filter(x=>!dailySelection.top||x.top)??[];
+ const t=d&&(dailySelection.top?d.top:d.all);
+ const option=(top,title)=>'<button type="button" data-record-group="'+(top?'top':'all')+'" aria-pressed="'+(dailySelection.top===top)+'">'+title+'</button>';
+ const detail=!d?'':!d.at?'<p>No list was locked on this date.</p>':!d.matches?'<p>Match details are waiting for the next results update.</p>':
+ '<div class="pk-tabs">'+option(false,'All eligible · '+d.all.total)+option(true,'Top 10 · '+d.top.total)+'</div>'+
+ '<p role="status">'+t.w+' won · '+(t.n-t.w)+' lost · '+(t.total-t.n)+' ungraded</p>'+
+ (list.length?'<ul class="pk-list">'+list.map(x=>{
+  const status=x.y===1?'Won':x.y===0?'Lost':Date.parse(x.start)>Date.now()?'Upcoming':'Ungraded';
+  const first=Number.isFinite(x.seconds)?' · First goal '+Math.floor(x.seconds/60)+':'+String(x.seconds%60).padStart(2,'0'):'';
+  return '<li class="pk-row"><div class="pk-result"><div><small>'+(x.top?'Top 10 · ':'')+(x.rank?'#'+x.rank+' · ':'')+e(x.competition)+' · '+clock(x.start)+' PHT</small><strong>'+e(x.home)+' vs '+e(x.away)+'</strong><span>No goal before 05:00 · '+fmt(x.p)+' at lock</span></div><div><b class="'+(x.y===1?'pk-won':x.y===0?'pk-lost':'pk-pending')+'">'+status+'</b><small>'+e(x.score?.join('–')??'')+first+'</small></div></div></li>';
+ }).join('')+'</ul>':'<p>No eligible matches in this group.</p>');
+ return '<details class="pk-analysis" data-row="daily-record"><summary>Daily record · '+days.filter(x=>x.at).length+' lists saved</summary><p>Choose a date to see its saved matches below. Counts show wins / graded picks.</p>'+table+
+ '<div id="record-matches" tabindex="-1">'+(d?'<h3>'+e(date(d.day))+' · Daily matches</h3>'+detail:'')+'</div><p>Days without a saved list do not count as wins or losses. Late results can settle through January 20.</p></details>';
+}
 function studyView(s){
  if(!s)return '<p class="pk-caption">30-day comparison · Waiting for the first cloud update.</p>';
  const hit=t=>t.n?fmt(t.w/t.n):'—';
@@ -295,7 +316,7 @@ function studyView(s){
  '<details class="pk-analysis"><summary>Compare rankings, Qualified and Watchlist</summary>'+compare('Group',s.groups)+'<p>All eligible includes the Top 10. Qualified requires 90% or more with 15 games per team. Watchlist covers other picks with eight or more per team. Excluded indicates thinner data.</p></details>'+
  '<details class="pk-analysis"><summary>Predicted vs actual · '+gap(all)+'</summary><p>Gap is the hit rate minus the average forecast in percentage points. A negative gap means the model was too confident. Lower Brier scores are better.</p>'+compare('Predicted range',s.bands)+'</details>'+
  '<details class="pk-analysis"><summary>Price returns · '+all.exact.count+' verified, '+all.observed.count+' provisional</summary><p>One paper unit per priced, graded pick. Uses a fresh price at lock or the first subsequent pregame price. Missing prices do not count.</p><h3>Verified 1xBet PH prices</h3>'+prices('exact')+'<h3>Hypothetical return at observed prices</h3><p>The Philippine cutoff remains unverified. These figures use Formline’s 00:00–04:59 rule and exclude verified prices. Price coverage favors the Top 10.</p>'+prices('observed')+'</details>'+
- '<details class="pk-analysis"><summary>Daily record · '+s.days.filter(d=>d.at).length+' lists saved</summary>'+grid(['Date','Locked PHT','Top 10','All eligible'],s.days.slice().reverse().map(d=>[date(d.day),d.at?clock(d.at):'No lock',record(d.top),record(d.all)]))+'<p>Days without a saved list do not count as wins or losses. Late results can settle through January 20.</p></details></section>';
+ dailyRecord(s.days)+'</section>';
 }
 function review(games){
  const mine=page==='picks';
@@ -336,6 +357,7 @@ function review(games){
 function draw(){
  if(!main||!main.querySelector('#pickRoot'))return;
  const parent=main.querySelector('#pickRoot'),focus=document.activeElement;
+ const recordScroll=parent.querySelector('[data-record-scroll]')?.scrollTop??0;
  const dayScroll=parent.querySelector('.day-grid')?.scrollLeft??0;
  const scrolled=parent.querySelector('.pk-tabs')?.scrollLeft??0;
  const open=[...parent.querySelectorAll('details[open]')].map(el=>el.dataset.row??el.className);
@@ -351,6 +373,8 @@ function draw(){
  }
  if(parent.querySelector('.pk-tabs'))parent.querySelector('.pk-tabs').scrollLeft=scrolled;
  for(const el of parent.querySelectorAll('details'))if(open.includes(el.dataset.row??el.className))el.open=true;
+ const records=parent.querySelector('[data-record-scroll]');
+ if(records)records.scrollTop=recordScroll;
  const strip=parent.querySelector('.day-grid');
  if(strip){
   strip.scrollLeft=dayScroll;
@@ -401,6 +425,16 @@ export function pickPage(root,id,notify){
  if(!connected){
   connected=true;
   main.addEventListener('click',ev=>{
+   const record=ev.target.closest('[data-record-row]'),group=ev.target.closest('[data-record-group]');
+   if(page==='results'&&(record||group)){
+    if(record)dailySelection.day=record.dataset.recordRow;
+    if(group)dailySelection.top=group.dataset.recordGroup==='top';
+    draw();
+    const panel=main.querySelector('#record-matches');
+    if(record){panel.focus({preventScroll:true});panel.scrollIntoView({block:'start'})}
+    else panel.querySelector('[aria-pressed=true]')?.focus({preventScroll:true});
+    return;
+   }
    const day=ev.target.closest('[data-day]');
    const view=dayState[page==='picks'?'mine':'results'];
    if(day){

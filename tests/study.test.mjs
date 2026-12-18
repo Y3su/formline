@@ -32,3 +32,16 @@ test('price rules, stale observations and kickoff constrain one-unit returns',()
  assert.equal(cost({...v,quotes:[{...quote,rule:'90_min'}]}).exact.count,0);
  assert.equal(cost(obs(start,1.9)).observed.count,0);
 });
+test('daily record exposes only the locked field with matching grades and probabilities',()=>{
+ const updated=games.map(g=>({...g,history:[v,{...v,at:'2026-12-16T01:00:00Z',early:{yes:.5}}]}));
+ const s=study([...updated,{...games[0],id:'late'}],log,now);
+ const d=s.days[1];
+ assert.deepEqual(d.matches.map(x=>x.id),field.map(x=>x.id));
+ assert.deepEqual(d.matches.map(x=>x.p),field.map(x=>x.p));
+ for(const [rows,total] of [[d.matches,d.all],[d.matches.filter(x=>x.top),d.top]]){
+  assert.equal(rows.length,total.total);
+  assert.equal(rows.filter(x=>x.y===1).length,total.w);
+  assert.equal(rows.filter(x=>x.y!=null).length,total.n);
+ }
+ assert.deepEqual(s.days[0].matches,[]);
+});

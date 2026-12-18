@@ -371,3 +371,11 @@ html:has(dialog[open]){overflow:hidden}
  #day-results .pk-result>div:last-child{display:flex;flex-wrap:wrap;gap:8px;text-align:left;align-items:center}
  #day-results .pk-row{padding:12px}
 }
+[data-record-row]{cursor:pointer}
+[data-record-date]{font:inherit;font-weight:700;border:0;border-radius:8px;padding:10px;background:transparent;color:var(--forest);text-decoration:underline;text-underline-offset:3px}
+[data-record-row]:hover td,[data-record-row]:has([aria-pressed=true]) td{background:var(--tint)}
+[data-record-date][aria-pressed=true]{background:var(--forest);color:white;text-decoration:none}
+#record-matches{scroll-margin-top:94px}
+#record-matches .pk-result{overflow-wrap:anywhere}
+#record-matches .pk-result strong,#record-matches .pk-result small{display:block}
+@media(max-width:540px){#record-matches .pk-result{display:block}#record-matches .pk-result>div:last-child{text-align:left}#record-matches .pk-row{padding:12px}}
