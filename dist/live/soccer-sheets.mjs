@@ -2,8 +2,27 @@ import {page,competitions,minuteTeam,getBoard} from '../catalog/fotmob.mjs';
 import {sameClub} from './player-sources.mjs';
 import {lineupName} from '../core/opening-goal.mjs';
 
-// League identity and country verified against the men's fixtures directory.
+import {women} from '../core/womens-soccer.mjs';
+// Require matching directory ID, gender and country before looking up the fixture.
 const divisions={
+ 'eng.1':[47,"ENG","premier-league"],
+ 'uefa.champions':[42,"INT","champions-league"],
+ 'uefa.europa':[73,"INT","europa-league"],
+ 'ita.coppa_italia':[141,"ITA","coppa-italia"],
+ 'ned.cup':[235,"NED","knvb-cup"],
+ 'uefa.wchampions':[9375,"INT","womens-champions-league"],
+ 'eng.w.1':[9227,"ENG","wsl"],
+ 'esp.w.1':[9907,"ESP","liga-f"],
+ 'aus.w.1':[9495,"AUS","league-women"],
+ 'fra.w.1':[9677,"FRA","premiere-ligue-feminine"],
+ 'usa.nwsl':[9134,"USA","nwsl"],
+ 'mex.w.1':[9906,"MEX","liga-mx-femenil"],
+ 'ned.w.1':[10289,"NED","eredivisie-vrouwen"],
+ 'can.w.nsl':[10872,"CAN","northern-super-league"],
+ 'concacaf.gold':[298,"INT","concacaf-gold-cup"],
+ 'afc.asian.cup':[290,"INT","asian-cup"],
+ 'fifa.worldq.uefa':[10195,"INT","world-cup-qualification-uefa"],
+ 'fifa.worldq.conmebol':[10199,"INT","world-cup-qualification-conmebol"],
  'esp.copa_del_rey':[138,'ESP','copa-del-rey'],'uefa.europa.conf':[10216,'INT','conference-league'],
  'esp.1':[87,'ESP','laliga'],'ger.1':[54,'GER','bundesliga'],'ita.1':[55,'ITA','serie'],
  'fra.1':[53,'FRA','ligue-1'],'ned.1':[57,'NED','eredivisie'],'por.1':[61,'POR','liga-portugal'],
@@ -56,7 +75,7 @@ export async function readSupplement(event,id,get){
   rows=(await getBoard(id,d.getUTCFullYear()-Number(d.getUTCMonth()<6)))[id];
  }else{
   const data=page((await get(sheetSource(id).url,600000,'text')).value);
-  if(data.details?.gender!=='male'||data.details.id!==spec[0]||data.details.country!==spec[1])throw Error('Invalid competition');
+  if(data.details?.gender!==(women[id]?'female':'male')||data.details.id!==spec[0]||data.details.country!==spec[1])throw Error('Invalid competition');
   rows=data.fixtures.allMatches;
  }
  const games=rows.filter(m=>/^\d+$/.test(m.id)&&Date.parse(m.status?.utcTime)===Date.parse(event.start)&&

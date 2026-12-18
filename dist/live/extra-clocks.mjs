@@ -6,6 +6,7 @@ import {openingMinimum} from '../core/opening-competition.mjs';
 import {women} from '../core/womens-soccer.mjs';
 const catalog={'esp.copa_del_rey':'119243','eng.league_cup':'119237','ned.cup':'1987921','ita.coppa_italia':'127759','eng.4':'24637','ksa.1':'16819','jpn.1':'118737','aus.1':'2905446'};
 export const extraClock=id=>Object.hasOwn(archives,id);
+export const extraAsOf=id=>archives[id]?.sources.map(s=>s.checkedAt).sort().at(-1);
 export const extraHistory=id=>archives[id]?.rows;
 export function extraForecast(event,id,at,updates=[]){
  const data=archives[id],now=Date.parse(at);

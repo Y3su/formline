@@ -1,3 +1,5 @@
+import {sourceTrial,teamIndex,estimate} from './source-trial.mjs';
+import {confirmedSheet} from '../core/women-trial.mjs';
 import {qualifierSupport} from './qualifying.mjs';
 import {lockedReviews,lossReport} from '../core/loss-review.mjs';
 import {extraClock,extraHistory} from './extra-clocks.mjs';
@@ -20,6 +22,11 @@ import {indexHistory} from '../core/early-matchup.mjs';
 import {observationHistory,pricesFor,resolveGame} from './pick-evidence.mjs';
 import {dayKey,version,latest,ranks,key} from '../core/picks.mjs';
 const iso=t=>new Date(t).toISOString(),minute=60000,day=86400000;
+const trialKey='soccer-picks/v1/source-comparison-v1',priorKey=trialKey+'-previous';
+function scoreTrial(g,v,index){
+ if(v?.early)v.sourceTest=estimate(g,v,index,v.at,1-v.early.yes);
+ return v;
+}
 const leagues=competitionProfiles.filter(s=>s.sport==='soccer');
 // Existing ledger keys must remain stable as cup profiles are added.
 import {women} from '../core/womens-soccer.mjs';
@@ -94,7 +101,11 @@ async function news(s,f,bucket){
  const latestContext=await get(bucket,'pregame/v1/'+event.league+'/'+event.providerId+'/latest');
  const data=[saved,latestContext].filter(d=>d&&Date.parse(d.event.start)===Date.parse(event.start)&&['home','away'].every(t=>String(d.event[t].id)===String(event[t].id)))
   .sort((x,y)=>Date.parse(y.checkedAt)-Date.parse(x.checkedAt))[0];
- return data?openingUpdates(event,data.updates??[],data.lineupWatch,iso(Date.now())):[];
+ const at=iso(Date.now());
+ const inputs=data?openingUpdates(event,data.updates??[],data.lineupWatch,at):[];
+ const sheet=confirmedSheet(saved?.series,event.start,at)??confirmedSheet([saved?.announcement].filter(Boolean),event.start,at);
+ if(sheet)inputs.trialXI=sheet.map(x=>({side:x.side,url:x.source.url,observedAt:x.observedAt,players:x.players.map(p=>p.name)}));
+ return inputs;
 }
 const fetchShort=(url,opts)=>fetch(url,{...opts,signal:AbortSignal.timeout(4500)});
 async function updateLeague(s,old,bucket,refresh,preview,renderPage){
@@ -115,6 +126,7 @@ async function updateLeague(s,old,bucket,refresh,preview,renderPage){
   }
  }
  if(s.id==='esp.copa_del_rey'&&fixtures.length&&bucket)await domesticClocks(bucket);
+ const trialIndex=fixtures.length?teamIndex(bucket?await get(bucket,priorKey)??[]:[],now):null;
  const model=profile.fixtures.length&&bucket?await get(bucket,modelKey):null;
  const checkedAt=iso(Date.now());
  for(const g of games){
@@ -134,10 +146,11 @@ async function updateLeague(s,old,bucket,refresh,preview,renderPage){
   const base=fixture(s,f),g=games.find(g=>g.id===base.id)??base;
   const found=board?.fixtures.filter(x=>String(x.providerId)===String(f.id)&&Date.parse(x.start)===Date.parse(f.start))??[];
   const evidence=found.length===1?await pricesFor(found[0],fetchShort,renderPage):{};
-  if(!preview&&s.id==='uefa.europa.conf'&&f.openingPhase==='league-phase'){
-   if(!g.qualifiers&&!(Date.parse(g.qualifierAttempt)>now-3600000)&&qualifierBudget-- > 0){
+  if(!preview&&['uefa.europa.conf','uefa.champions','uefa.europa'].includes(s.id)&&f.openingPhase==='league-phase'){
+   const field=s.id==='uefa.europa.conf'?'qualifiers':'trialQualifiers';
+   if(!g[field]&&!(Date.parse(g.qualifierAttempt)>now-3600000)&&qualifierBudget-- > 0){
     g.qualifierAttempt=iso(now);
-    try{g.qualifiers=await qualifierSupport(eventFor(s,f))}catch{}
+    try{g[field]=await qualifierSupport(eventFor(s,f))}catch{}
    }
    f.qualifiers=g.qualifiers;
   }
@@ -147,7 +160,8 @@ async function updateLeague(s,old,bucket,refresh,preview,renderPage){
   if(!v)continue;
   if(latest(g)?.confirmed&&!v.confirmed){v.confirmed=true;v.early=originalEarly(latest(g));v.xi=latest(g).xi}
   g.missing=false;g.checked=at;g.issue=issue;
-  record(g,forecastML(v,model));
+  if(!v.confirmed&&inputs.trialXI)v.trialXI=inputs.trialXI;
+  record(g,scoreTrial(g,forecastML(v,model),trialIndex));
   if(base===g&&g.history.length)games.push(g);
  }
  // Later fixtures are replaceable previews. Only the near-term ledger publishes daily picks.
@@ -231,7 +245,7 @@ export async function applyLineup(data,bucket){
  if(!next)return;
  next.baseline=prev.baseline;
  const count=g.history.length;
- record(g,forecastML(next,await get(bucket,modelKey)));
+ record(g,scoreTrial(g,forecastML(next,await get(bucket,modelKey)),teamIndex(await get(bucket,priorKey)??[],Date.now())));
  if(g.history.length!==count&&Date.now()<Date.parse(g.start))await put(bucket,id,doc,obj);
 }
 export async function pickJob(state,bucket,refresh,renderPage){
@@ -253,12 +267,36 @@ export function needsResult(g,now){
 const studyKey=prefix+'comparison-20261215';
 const lossKey=prefix+'top-loss-review-v1';
 const heartbeat=prefix+'result-check';
+// Recover pregame observations that arrived between dashboard updates.
+// Work only on copies for replay and never modify a saved forecast or its ranking.
+async function replaySheets(games,ranking,bucket,now){
+ const key=trialKey+'-sheets',cache=await get(bucket,key)??{};
+ const top=new Set(Object.values(ranking._daily??{}).flat().map(r=>r.id));
+ const due=games.filter(g=>top.has(g.id)&&g.result?.clock&&Date.parse(g.start)<now&&
+  !Object.hasOwn(cache,g.id)&&!g.history.some(v=>v.confirmed||v.trialXI)).slice(0,15);
+ await Promise.all(due.map(async g=>{
+  try{
+   const event={sport:'soccer',league:g.league,providerFeed:'soccer/'+g.code,providerId:g.provider,start:g.start,home:{id:g.teams[0]},away:{id:g.teams[1]}};
+   const doc=await savedGame(event,bucket);
+   const sheet=confirmedSheet(doc?.series,g.start,doc?.checkedAt)??confirmedSheet([doc?.announcement].filter(Boolean),g.start,doc?.checkedAt);
+   cache[g.id]=sheet?{at:sheet[0].at,trialXI:sheet.map(x=>({side:x.side,url:x.source.url,observedAt:x.observedAt,players:x.players.map(p=>p.name)}))}:null;
+  }catch{}
+ }));
+ if(due.length)await bucket.put(key,JSON.stringify(cache));
+ return games.map(g=>{
+  const row=cache[g.id];
+  if(!row||!(Date.parse(row.at)<Date.parse(g.start)))return g;
+  const before=g.history.findLast(v=>v.at<=row.at&&v.early);
+  if(!before)return g;
+  return {...g,history:[...g.history,{...row,early:before.early}].sort((a,b)=>Date.parse(a.at)-Date.parse(b.at))};
+ });
+}
 async function checkResults(request,bucket,url){
  const now=Date.now(),ready=g=>needsResult(g,now)&&(!g.attempt||now-Date.parse(g.attempt)>=10*minute);
  if(request.method==='GET'){
   const docs=await all(bucket);
   return json({pending:docs.flatMap((d,i)=>contents([d]).some(group=>group.games.some(ready))?[i]:[]),
-   reviewAt:(await get(bucket,lossKey))?.at,studyAt:(await get(bucket,studyKey))?.at,last:await get(bucket,heartbeat)});
+   trialAt:(await get(bucket,trialKey))?.at,reviewAt:(await get(bucket,lossKey))?.at,studyAt:(await get(bucket,studyKey))?.at,last:await get(bucket,heartbeat)});
  }
  if(request.method!=='POST')return new Response(null,{status:405});
  if(url.searchParams.get('complete')==='1'){
@@ -267,6 +305,13 @@ async function checkResults(request,bucket,url){
   const ranking=await get(bucket,prefix+'ranking')??{};
   const review=lossReport(lockedReviews(savedGames,ranking,now),now);
   await bucket.put(lossKey,JSON.stringify(review));
+  const replay=await replaySheets(savedGames,ranking,bucket,now);
+  const prior=replay.filter(g=>g.result?.clock&&Date.parse(g.start)>now-540*day).map(g=>{
+   const v=g.history.findLast(x=>x.early&&Date.parse(x.at)<Date.parse(g.start)&&(x.confirmed||x.trialXI));
+   return {code:g.code,teams:g.teams,start:g.start,result:g.result,history:v?[{at:v.at,early:true,xi:v.xi,confirmed:v.confirmed,trialXI:v.trialXI}]:[]};
+  });
+  await bucket.put(priorKey,JSON.stringify(prior));
+  await bucket.put(trialKey,JSON.stringify(sourceTrial(replay,ranking,now)));
   // Allow the normal seven-day settlement window after the final kickoff date.
   if(dayKey(now)>=firstDay&&dayKey(now)<='2027-01-20'){
    const games=savedGames.filter(g=>dayKey(g.start)>=firstDay&&dayKey(g.start)<=lastDay);
@@ -295,6 +340,7 @@ function originalEarly(v){
 async function scoreUpcoming(bucket){
  const model=await get(bucket,modelKey);
  if(!model)return;
+ const index=teamIndex(await get(bucket,priorKey)??[],Date.now());
  for(const [i] of chunks.entries()){
   const id=storeKey(i),old=await bucket.get(id),doc=await old?.json();
   let changed=false;
@@ -302,7 +348,7 @@ async function scoreUpcoming(bucket){
    const v=latest(g),at=iso(Date.now());
    if(g.missing||g.result||!v?.early||v.ml?.run===model.savedAt||Date.parse(g.start)<=Date.now())continue;
    const next=forecastML({...v,early:originalEarly(v),at},model);
-   if(next.ml?.run===model.savedAt){record(g,next);changed=true}
+   if(next.ml?.run===model.savedAt){record(g,scoreTrial(g,next,index));changed=true}
   }
   // A concurrent refresh wins. Its next scheduled sweep also applies the latest fit.
   if(changed)await put(bucket,id,doc,old);
@@ -331,5 +377,5 @@ export async function ledgerResponse(request,env,refresh,renderPage){
  const log=due.length?await get(bucket,prefix+'ranking')??{}:await publish(bucket,docs);
  const games=groups.flatMap(d=>d.games).map(g=>({...observationHistory(g),ranks:(log[g.id]??[]).map(r=>({...r.positions,at:r.at}))}));
  attachDaily(games,log);
- return json({lossReview:await get(bucket,lossKey),outlook:groups.flatMap(d=>d.outlook??[]),study:await get(bucket,studyKey),training:status(await get(bucket,modelKey)),lastResultSweep:await get(bucket,heartbeat),games:await enrichChecks(games,bucket),due,preview:bucket===localLedger,checks:groups.map(({games,outlook,...meta})=>meta),total:leagues.length});
+ return json({sourceTrial:await get(bucket,trialKey),lossReview:await get(bucket,lossKey),outlook:groups.flatMap(d=>d.outlook??[]),study:await get(bucket,studyKey),training:status(await get(bucket,modelKey)),lastResultSweep:await get(bucket,heartbeat),games:await enrichChecks(games,bucket),due,preview:bucket===localLedger,checks:groups.map(({games,outlook,...meta})=>meta),total:leagues.length});
 }

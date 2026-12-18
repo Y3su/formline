@@ -1,10 +1,10 @@
 import {uefaFixture,read,european} from './player-sources.mjs';
 const sides=['home','away'];
-export function qualifyingRows(games,identity,year,source,seen){
+export function qualifyingRows(games,identity,year,source,seen,competition='2019'){
  const result=new Map();
  for(const m of games){
   const start=m.kickOffTime?.dateTime,teams=sides.map(s=>String(m[s+'Team']?.id));
-  if(m.status!=='FINISHED'||m.round?.phase!=='QUALIFYING'||String(m.competition?.id)!=='2019'||
+  if(m.status!=='FINISHED'||m.round?.phase!=='QUALIFYING'||String(m.competition?.id)!==competition||
    Number(m.seasonYear)!==year||!/^\d+$/.test(m.id)||!teams.every(t=>/^\d+$/.test(t))||teams[0]===teams[1]||
    !teams.some(t=>identity.has(t))||!(Date.parse(start)+21600000<=Date.parse(seen)))continue;
   const ids=teams.map(t=>identity.get(t)??'uefa-'+t);
@@ -27,7 +27,8 @@ export function qualifyingRows(games,identity,year,source,seen){
  return [...result.values()];
 }
 export async function qualifierSupport(event,get=read){
- const code='uefa.europa.conf';
+ const code=event.providerFeed?.split('/')[1];
+ if(!Object.hasOwn(european,code))return [];
  if(event.providerFeed!=='soccer/'+code||event.openingPhase!=='league-phase')return [];
  const m=await uefaFixture(event,code,get);
  const ids=new Map(sides.map(s=>[String(m[s].id),String(event[s].id)]));
@@ -36,7 +37,7 @@ export async function qualifierSupport(event,get=read){
   const url='https://match.uefa.com/v5/matches?competitionId='+european[code][0]+'&teamId='+team+'&seasonYear='+m.year+'&limit=50&offset=0';
   const {value,at}=await get(url,86400000);
   if(!Array.isArray(value)||value.length>=50||!value.some(g=>String(g.id)===String(m.id)))throw Error('Incomplete UEFA history');
-  return qualifyingRows(value.filter(g=>sides.some(s=>String(g[s+'Team']?.id)===team)),ids,m.year,url,at);
+  return qualifyingRows(value.filter(g=>sides.some(s=>String(g[s+'Team']?.id)===team)),ids,m.year,url,at,european[code][0]);
  }));
  return [...new Map(rows.flat().map(r=>[r[0],r])).values()];
 }

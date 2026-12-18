@@ -1,4 +1,4 @@
-import {lossPanel,matchLoss} from './loss-ui.mjs';
+import {trialPanel,lossPanel,matchLoss} from './loss-ui.mjs';
 import {dailyReview} from './daily-review.mjs';
 import {trialView,confidence} from './women-ui.mjs';
 let womenStudy;
@@ -347,7 +347,7 @@ function review(games){
  const candidate=challenger(allFive);
  const band=metrics(allFive.filter(r=>r.m.p>=.85&&r.m.p<.95));
  return '<div class="page-head"><div><h1>'+(mine?'My picks':'Results')+'</h1><p>'+(mine?'Paper tracking on this device. Saved at the original model probability and available price.':'Model outcomes by kickoff date in PHT. Settlement follows the displayed Formline rules.')+'</p></div><button class="button" data-pk="refresh">'+icon("refresh")+'Refresh</button></div>'+
- (mine?'':lossPanel(data.lossReview,data.training)+studyView(data.study))+'<div class="pk-bar">'+select('period','Period',{1:'Today',yesterday:'Yesterday',7:'Last 7 days',30:'Last 30 days',90:'Last 90 days',season:'Season from July',all:'All time'},period)+
+ (mine?'':trialPanel(data.sourceTrial)+lossPanel(data.lossReview,data.training)+studyView(data.study))+'<div class="pk-bar">'+select('period','Period',{1:'Today',yesterday:'Yesterday',7:'Last 7 days',30:'Last 30 days',90:'Last 90 days',season:'Season from July',all:'All time'},period)+
  (mine?'':select('market','Show',menu,stats.market)+select('stage','Forecast',{final:'Latest pregame',original:'First published'},stats.stage))+select('by','Group by',groups,stats.by)+'</div>'+
  (mine&&unique(list).length<list.length?'<p class="pk-alert">Several picks share a match. Their outcomes can be correlated.</p>':'')+
  (!mine&&stats.market==='top'?'<p class="pk-caption">Fixed PHT membership · '+five.filter(x=>x.g.fixed?.reconstructed).length+' reconstructed from earlier rankings. Open a pick to compare its locked and latest estimates.</p>':'')+resultStatus(list)+summary(list)+(mine?'':trialView(womenStudy,true)+trainingView(games))+performanceView(list,mine)+(list.length?'<details class="pk-analysis"><summary>Performance by '+groups[stats.by].toLowerCase()+'</summary>'+table(batch)+'</details>':'')+

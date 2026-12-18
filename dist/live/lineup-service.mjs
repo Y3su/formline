@@ -1,4 +1,4 @@
-import {women} from '../core/womens-soccer.mjs';
+
 import {competitionProfiles,parseEspn} from '../catalog/models.mjs';
 import {lowerResults,resultFeeds} from '../catalog/lower-results.mjs';
 import {openingCompetitionId,openingExpansion} from '../core/opening-competition.mjs';
@@ -60,7 +60,7 @@ async function providerXI(event){
  const at=iso(Date.now());
  const both=matchNews(event,summary,at,url).filter(u=>u.type==='lineup');
  const updates=both.filter(u=>u.confirmed);
- const announcement=women[openingCompetitionId(event)]&&both.length===2&&
+ const announcement=both.length===2&&
   summary.commentary?.some(c=>c.time?.value===0&&c.text==='Lineups are announced and players are warming up.')?
   {at,status:'confirmed',players:both.map(u=>({side:u.side,confirmed:true,source:u.source,observedAt:at,names:u.players.map(p=>p.name)}))}:undefined;
  return {status:updates.length===2?'published':'pending',updates,announcement};
@@ -94,7 +94,7 @@ export async function checkGame(event,bucket,clock=Date.now,load=checkLineupWatc
  if(clock()>=kick)return 'stopped';
  const sources={supplement:watch.value?.status??'failed',summary:espn.value?.status??'failed',
   league:sheets.value?['home','away'].map(s=>sheets.value[s]?.sheetCheck?.status):null};
- // Commentary-backed sheets belong to the independent study, never to ranking inputs.
+ // Keep announcements out of ranking inputs until the separate trial has evidence.
  const fresh=espn.value?.announcement;
  const announcement=!fresh||JSON.stringify(old?.announcement?.players.map(x=>x.names))===JSON.stringify(fresh.players.map(x=>x.names))?old?.announcement:fresh;
  const doc={event,checkedAt,lineupWatch,updates,series,status,sources,announcement};

@@ -140,7 +140,15 @@ export async function checkLineupWatch(event,{get=read,now=Date.now}={}){
  try{
   const id=openingCompetitionId(event);
   let report;
-  if(id==='eng.1')report=await guardianCheck(event,get,source);
+  if(id==='eng.1'){
+   report=await guardianCheck(event,get,source);
+   if(!report?.confirmed){
+    try{
+     const alt=await readSupplement(event,id,get);
+     if(alt?.confirmed){report=alt;base.source=alt.source}
+    }catch{}
+   }
+  }
   else if(source.name==='FotMob'){
    if(spanish[id]){
     try{report=spanishXI(await spanishMatch(event,id,false,get),event.start)}catch{}
@@ -163,9 +171,10 @@ export async function checkLineupWatch(event,{get=read,now=Date.now}={}){
  }catch(error){
   const checkedAt=iso(now());
   if(Date.parse(checkedAt)>=Date.parse(event.start))return null;
-  if(event.providerFeed==='soccer/uefa.europa.conf'&&source.name==='UEFA tactical sheet'){
+  const fallback=openingCompetitionId(event);
+  if((source.name==='UEFA tactical sheet'||fallback==='eng.1')&&event.providerFeed==='soccer/'+fallback){
    try{
-    const report=await readSupplement(event,'uefa.europa.conf',get);
+    const report=await readSupplement(event,fallback,get);
     const done=iso(now());
     if(Date.parse(done)>=Date.parse(event.start))return null;
     if(report?.confirmed&&Date.parse(report.observedAt)<=Date.parse(done))

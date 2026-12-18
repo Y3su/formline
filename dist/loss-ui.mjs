@@ -51,3 +51,20 @@ export function lossPanel(report,training){
  (report.factors.map(f=>'<p><b>'+e(labels[f.code])+'</b><br>With · '+ratio(f)+'<br>Without · '+ratio(f.without)+'</p>').join('')||'<p>No flagged losses yet.</p>')+
  '<h3>Reviewed matches</h3>'+report.losses.map(r=>'<details data-row="loss:'+e(r.id)+'"><summary>'+e(r.day)+' · #'+r.rank+' · '+e(r.home)+' vs '+e(r.away)+'</summary>'+evidence(r)+'</details>').join('')+'</details>';
 }
+
+export function trialPanel(t){
+ if(!t)return '<p class="pk-caption">Top 10 source test · Waiting for the next results check.</p>';
+ const comparison=(label,row)=>'<p><b>'+e(label)+'</b> · '+row.current.n+' picks across '+row.days+' PHT days<br>'+
+  (row.current.n?'Brier '+score(row.current.brier)+' → '+score(row.candidate.brier)+' · '+row.changed+' changed<br>Log loss '+score(row.current.log)+' → '+score(row.candidate.log):'Waiting for graded picks')+'</p>';
+ return '<details class="pk-analysis" data-row="source-trial"><summary>Top 10 source test · '+t.combined.current.n+' graded · '+(t.prospective.clear?'Review evidence':'Testing separately')+'</summary>'+
+  '<p>No goal before 05:00 · '+t.leagues+' eligible competitions · '+time(t.at)+'</p>'+
+  '<h3>Would the daily list change?</h3><p>Published <b>'+t.original.w+'/'+t.original.n+'</b> wins · Test <b>'+t.reranked.w+'/'+t.reranked.n+'</b> wins<br>'+
+  t.swaps+' replacements across '+t.complete+' fully settled days. Only information available at the daily lock can affect selection.</p>'+
+  '<h3>How accurate were the probabilities?</h3><p>Each comparison uses the same picks. Lower Brier and log loss scores mean better probabilities. Includes dated replays.</p>'+
+  comparison('Published vs extra history',t.history)+comparison('History vs adding confirmed starters',t.lineups)+comparison('Published vs both',t.combined)+
+  '<p>Extra history available for '+t.extra+' picks. Both lineups confirmed for '+t.confirmed+', with enough prior starts for '+t.usable+'. Later team sheets can update the test probability until kickoff. The daily list stays fixed.</p>'+
+  '<h3>Recorded before kickoff</h3>'+comparison('New predictions only',t.prospective)+
+  '<p>'+t.pending+' pending or unverified. The test stays separate from published picks. We look for clear Brier gains across at least 200 picks and 30 days, with no increase in log loss.</p>'+
+  '<details data-row="trial-leagues"><summary>By competition · '+t.byLeague.length+' with results</summary>'+
+  t.byLeague.map(r=>'<p><b>'+e(r.name)+'</b> · '+r.n+' graded<br>Extra history '+r.history+' · Usable lineups '+r.xi+'<br>Brier '+score(r.current.brier)+' → '+score(r.candidate.brier)+'</p>').join('')+'</details></details>';
+}
