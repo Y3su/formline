@@ -61,4 +61,4 @@ When the Site cannot load WSL 2, the GitHub runner can fetch the public FotMob s
 
 ### Reviewing a match day
 
-The day tiles use Asia/Manila kickoff dates. The expanded list counts distinct matches and shows each matching selection. Only wins and losses contribute to the hit rate. Open a different date to switch lists, or select the active date again to close it.
+The day tiles use Asia/Manila kickoff dates. The expanded list counts distinct matches and shows each matching selection. Only wins and losses contribute to the hit rate. Open a different date to switch lists, or select the active date again to restore the full filtered history.
