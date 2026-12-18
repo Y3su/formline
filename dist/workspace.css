@@ -362,3 +362,13 @@ html:has(dialog[open]){overflow:hidden}
  .pk-row summary [data-start-in]{display:inline;margin-left:var(--space-2xs)}
  .pk-lead .pk-meta{margin-top:var(--space-xs);padding-top:var(--space-xs)}
 }
+.day-grid button[aria-expanded=true]{outline:2px solid var(--forest);outline-offset:2px}
+#day-results h3{margin:16px 0 4px;font-size:1.07rem}
+#day-results p{margin:4px 0 12px}
+#day-results .pk-list{box-shadow:none}
+#day-results .pk-result{overflow-wrap:anywhere}
+@media(max-width:540px){
+ #day-results .pk-result{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+ #day-results .pk-result>div:last-child{display:flex;flex-wrap:wrap;gap:8px;text-align:left;align-items:center}
+ #day-results .pk-row{padding:12px}
+}

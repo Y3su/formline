@@ -131,3 +131,8 @@ export function challenger(list){
  const n=diffs.length,mean=sum(diffs)/n,se=Math.sqrt(sum(diffs.map(x=>(x-mean)**2))/(n*(n-1)));
  return {n,brier:brier/n,alt:alt/n,log:log/n,altLog:altLog/n,review:n>=200&&mean>1.96*se&&altLog<=log};
 }
+
+export function dayResults(list,day){
+ const selections=list.filter(r=>dayKey(r.g.start)===day);
+ return {selections,count:new Set(selections.map(r=>r.g.id)).size,stats:metrics(selections)};
+}

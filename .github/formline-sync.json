@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "sourceCommit": "357203ed66b6247a5dfc4f2075eeeded4f3d4964",
+  "sourceCommit": "12890d53c0d126191587ec2731937f414457ee0e",
   "paths": [
     "DIVISIONS.md",
     "TOP-PRICES.md",
@@ -292,6 +292,7 @@
     "tests/availability.test.mjs",
     "tests/catalog.test.mjs",
     "tests/club-news.test.mjs",
+    "tests/day-results.test.mjs",
     "tests/early-divisions.test.mjs",
     "tests/first-goal-pair.test.mjs",
     "tests/five-ml.test.mjs",
