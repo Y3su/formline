@@ -362,7 +362,6 @@ html:has(dialog[open]){overflow:hidden}
  .pk-row summary [data-start-in]{display:inline;margin-left:var(--space-2xs)}
  .pk-lead .pk-meta{margin-top:var(--space-xs);padding-top:var(--space-xs)}
 }
-.day-grid button[aria-expanded=true]{outline:2px solid var(--forest);outline-offset:2px}
 #day-results h3{margin:16px 0 4px;font-size:1.07rem}
 #day-results p{margin:4px 0 12px}
 #day-results .pk-list{box-shadow:none}

@@ -133,6 +133,6 @@ export function challenger(list){
 }
 
 export function dayResults(list,day){
- const selections=list.filter(r=>dayKey(r.g.start)===day);
+ const selections=day==null?list:list.filter(r=>dayKey(r.g.start)===day);
  return {selections,count:new Set(selections.map(r=>r.g.id)).size,stats:metrics(selections)};
 }
