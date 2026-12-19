@@ -1,0 +1,101 @@
+import {evaluate,measure,shortlist} from '../core/match-lab.mjs';
+import {savedGame,monitorSummary} from './lineup-service.mjs';
+import {dayKey} from '../core/picks.mjs';
+import {readStyle,styleURL} from '../core/opening-style.mjs';
+import styles from '../data/early-style.json' with {type:'json'};
+import women from '../data/women-study.json' with {type:'json'};
+
+export const labKey='soccer-picks/v1/shadow-v1';
+const ms=Date.parse,day=86400000;
+const get=async(b,k)=>await (await b.get(k))?.json();
+async function collect(games,state,now){
+ const recent=games.filter(g=>/^\d+$/.test(g.provider)&&/^[a-z0-9.]+$/.test(g.code)&&g.result?.clock&&g.result.status==='Final'&&
+  ms(g.start)<now-21600000&&ms(g.start)>now-14*day&&!state.style[g.id]&&!(ms(state.attempt[g.id])>now-day))
+  .sort((a,b)=>Number(!!state.attempt[a.id])-Number(!!state.attempt[b.id])||ms(b.start)-ms(a.start)).slice(0,4);
+ for(const g of recent){
+  state.attempt[g.id]=new Date(now).toISOString();
+  try{
+   let url=styleURL(g.code,g.provider);
+   const read=u=>fetch(u,{redirect:'error',signal:AbortSignal.timeout(3500)});
+   let res=await read(url);
+   const backup=[403,404].includes(res.status);
+   if(backup){
+    url='https://www.espn.com/core/soccer/match/_/gameId/'+g.provider+'?xhr=1';
+    res=await read(url);
+   }
+   if(res.status===429)break;
+   if(!res.ok)continue;
+   const body=await res.json(),d=backup?body.gamepackageJSON:body,c=d.header?.competitions?.[0];
+   if(!['home','away'].every((s,i)=>Number(c?.competitors?.find(t=>t.homeAway===s)?.score)===g.result.score?.[i]))continue;
+   const goals=d.keyEvents.filter(p=>p.scoringPlay&&p.period?.number===1&&p.clock?.value<300).map(p=>[String(p.team?.id),p.clock.value]);
+   if(!!goals.length!==g.result.early)continue;
+   const r=readStyle(d,g.code,[g.provider,d.header.season?.year,g.start,...g.teams,goals,'competition'],new Date().toISOString());
+   if(r)state.style[g.id]={...r,url,code:g.code};
+  }catch{}
+ }
+}
+export function gradeLab(state,games,log,now){
+ const byId=new Map(games.map(g=>[g.id,g])),graded=[],chosen=[],published=[];
+ for(const [id,record] of Object.entries(state.records)){
+  const g=byId.get(id),v=record.last,r=g?.result;
+  if(!g||r?.status!=='Final'||!r.clock||typeof r.early!=='boolean'||!(ms(v.at)<ms(g.start)&&ms(g.start)<ms(r.at)&&ms(r.at)<=now)||
+   (Number.isFinite(r.seconds)&&(r.seconds<0||r.early!==(r.seconds<300))))continue;
+  const y=+!r.early;
+  graded.push({...v,y});
+  if(v.qualified)chosen.push({...v,y});
+  if(log?._daily?.[v.day]?.some(t=>t.id===id&&!t.reconstructed&&ms(t.at)<=ms(v.at)))published.push({...v,y});
+ }
+ const lists=Object.values(state.lists).flatMap(list=>list.flatMap(r=>{
+  const match=graded.find(x=>x.id===r.id);
+  return match&&ms(r.at)<ms(match.start)?[{...r,y:match.y}]:[];
+ }));
+ return {graded,summary:{all:measure(graded),published:measure(published),qualified:measure(chosen),locked:measure(lists)}};
+}
+export async function runLab(bucket,groups,log){
+ const obj=await bucket.get(labKey),state=await obj?.json()??{records:{},lists:{},attempt:{},style:{}};
+ const games=groups.flatMap(x=>x.games),start=Date.now();
+ await collect(games,state,start);
+ const pending=games.filter(g=>!g.result&&!g.missing&&g.history.at(-1)?.early&&ms(g.start)>start&&ms(g.start)-start<=6000000)
+  .sort((a,b)=>ms(a.start)-ms(b.start)).slice(0,30);
+ const docs=new Map();
+ for(let i=0;i<pending.length;i+=5)await Promise.all(pending.slice(i,i+5).map(async g=>{
+  try{
+   const d=await savedGame({sport:'soccer',league:g.league,providerFeed:'soccer/'+g.code,providerId:g.provider,start:g.start,home:{id:g.teams[0]},away:{id:g.teams[1]}},bucket);
+   if(d)docs.set(g.id,d);
+  }catch{}
+ }));
+ const monitor=monitorSummary(await get(bucket,'lineup-service/v1/directory')??{});
+ const now=Date.now(),at=new Date(now).toISOString(),today=dayKey(now);
+ const {summary,graded}=gradeLab(state,games,log,now);
+ const current=[],issues=[];
+ for(const group of groups){
+  const code=group.code;
+  const history=[...new Map([...(styles[code]??women.styles[code]??[]),...Object.values(state.style).filter(x=>x.code===code)].map(x=>[x.id,x])).values()];
+  const prior=graded.filter(x=>x.code===code);
+  if(group.failed||group.clockInfo?.error||!(ms(group.checked)>now-2700000))issues.push({code,at:group.checked,reason:group.failed?'Schedule failed':group.clockInfo?.error??'Schedule stale'});
+  for(const g of group.games){
+   const row=evaluate(g,group,history,docs.get(g.id),prior,now);
+   if(!row||ms(g.start)<=Date.now()+5000)continue;
+   const record=state.records[g.id]??={first:row};
+   record.last=row;
+   current.push(row);
+  }
+ }
+ const ranked=shortlist(current.filter(r=>r.day===today));
+ if(!state.lists[today]&&log?._daily?.[today]?.length&&ranked.length&&!groups.some(g=>g.failed))state.lists[today]=ranked;
+ for(const [id,r] of Object.entries(state.style))if(ms(r.start)<now-365*day)delete state.style[id];
+ const checks=[...docs.values()];
+ const provider=key=>checks.filter(d=>d.sources?.[key]==='failed').length;
+ const health={checked:checks.length,espnFailed:provider('summary'),fallbackFailed:provider('supplement'),
+  monitor:monitor.completedAt,verified:monitor.verified,total:monitor.competitions,gaps:monitor.gaps,
+  sources:groups.length,issues,boardGaps:groups.filter(g=>g.issue).length,clockGaps:groups.filter(g=>g.clockInfo&&!g.clockInfo.ready).length,
+  near:pending.length,sheets:pending.filter(g=>state.records[g.id]?.last.confirmed).length,
+  conflicts:current.filter(r=>r.conflict).length,styles:Object.keys(state.style).length,
+  missing:games.filter(g=>g.result?.status==='Final'&&!g.result.clock&&ms(g.start)>now-7*day).length};
+ state.report={at,health,summary,current,locked:(state.lists[today]??[]).map(r=>r.id)};
+ const saved=await bucket.put(labKey,JSON.stringify(state),{onlyIf:obj?{etagMatches:obj.etag}:{etagDoesNotMatch:'*'}});
+ if(!saved)throw Error('Concurrent lab update');
+ const check=await get(bucket,labKey);
+ if(check?.report?.at!==at)throw Error('Lab readback failed');
+ return {at,games:current.length,qualified:ranked.length,issues:issues.length,monitor:monitor.completedAt};
+}

@@ -1,4 +1,5 @@
 import {auditStatus,covered,mergeClock,sampleFor} from './verified-clocks.mjs';
+import {labKey,runLab} from './match-lab.mjs';
 import {sourceTrial,teamIndex,estimate} from './source-trial.mjs';
 import {confirmedSheet} from '../core/women-trial.mjs';
 import {qualifierSupport} from './qualifying.mjs';
@@ -327,6 +328,10 @@ async function checkResults(request,bucket,url){
    trialAt:(await get(bucket,trialKey))?.at,reviewAt:(await get(bucket,lossKey))?.at,studyAt:(await get(bucket,studyKey))?.at,last:await get(bucket,heartbeat)});
  }
  if(request.method!=='POST')return new Response(null,{status:405});
+ if(url.searchParams.get('lab')==='1'){
+  if(request.headers.has('Origin'))return new Response(null,{status:403});
+  return json(await runLab(bucket,contents(await all(bucket)),await get(bucket,prefix+'ranking')??{}));
+ }
  if(url.searchParams.get('complete')==='1'){
   const last=iso(now);
   const savedGroups=contents(await all(bucket));
@@ -409,5 +414,5 @@ export async function ledgerResponse(request,env,refresh,renderPage){
  const log=due.length?await get(bucket,prefix+'ranking')??{}:await publish(bucket,docs);
  const games=groups.flatMap(d=>d.games).map(g=>({...observationHistory(g),ranks:(log[g.id]??[]).map(r=>({...r.positions,at:r.at}))}));
  attachDaily(games,log);
- return json({clockCoverage:leagues.map(s=>groups.find(g=>g.code===s.id)?.clockInfo??clockInfo(s)).filter(Boolean),sourceTrial:await get(bucket,trialKey),lossReview:await get(bucket,lossKey),outlook:groups.flatMap(d=>d.outlook??[]),study:await get(bucket,studyKey),training:status(await get(bucket,modelKey)),lastResultSweep:await get(bucket,heartbeat),games:await enrichChecks(games,bucket),due,preview:bucket===localLedger,checks:groups.map(({games,outlook,...meta})=>meta),total:leagues.length});
+ return json({lab:(await get(bucket,labKey).catch(()=>null))?.report,clockCoverage:leagues.map(s=>groups.find(g=>g.code===s.id)?.clockInfo??clockInfo(s)).filter(Boolean),sourceTrial:await get(bucket,trialKey),lossReview:await get(bucket,lossKey),outlook:groups.flatMap(d=>d.outlook??[]),study:await get(bucket,studyKey),training:status(await get(bucket,modelKey)),lastResultSweep:await get(bucket,heartbeat),games:await enrichChecks(games,bucket),due,preview:bucket===localLedger,checks:groups.map(({games,outlook,...meta})=>meta),total:leagues.length});
 }

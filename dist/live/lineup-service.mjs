@@ -88,7 +88,7 @@ export async function checkGame(event,bucket,clock=Date.now,load=checkLineupWatc
   const forecast=openingForecast(event,checkedAt,inputs);
   const pressure=forecast?.pressure;
   series.push({at:checkedAt,status,signature,baseline:forecast?.yes??null,adjusted:pressure?.yes??null,
-   players:inputs.map(u=>({side:u.side,confirmed:u.confirmed,source:u.source,sourceUpdatedAt:u.sourceUpdatedAt,
+   players:inputs.map(u=>({side:u.side,formation:u.formation,confirmed:u.confirmed,source:u.source,sourceUpdatedAt:u.sourceUpdatedAt,
     observedAt:u.observedAt,names:u.players.filter(p=>p.starter).map(p=>p.name)}))});
  }
  if(clock()>=kick)return 'stopped';

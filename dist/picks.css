@@ -105,3 +105,5 @@
  .pk-bar label:nth-child(2){flex:1.4 1 110px}
  .pk-save{padding-inline:var(--space-xs)}
 }
+
+.lab-values{display:flex;flex-wrap:wrap;gap:1rem;padding:.8rem;background:#edf6ef;color:#173f31;border-radius:.75rem}.lab-values span{flex:1 1 5rem}.lab-values b{display:block;font-size:1.15rem;font-variant-numeric:tabular-nums}#pickRoot .pk-analysis details:not([open])>summary:before{content:"▸"}
