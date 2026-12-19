@@ -21,6 +21,20 @@ async function main(){
   }
   const run=await refreshSoccer(api.monitor);
   info('Verified '+run.verified+'/'+run.checked+' competitions. Upcoming fixtures in scan: '+run.fixtures+'. Confirmed: '+(run.results?.confirmed??0)+'. Sweep saved '+new Date(run.completedAt).toISOString());
+  // The lab API reads back its isolated store before returning aggregate counts.
+  for(let attempt=0;attempt<2;attempt++){
+   try{
+    const lab=await api.results('?lab=1','POST');
+    if(!Number.isFinite(Date.parse(lab.at))||!Number.isInteger(lab.games)||!Number.isInteger(lab.qualified))throw Error('Unverified lab report');
+    console.log('Verified separate lab run',lab.at,'evaluated',lab.games,'qualified',lab.qualified);
+    if(lab.issues)console.log('::warning::Some schedule or goal-clock checks need attention.');
+    if(!(Date.now()-Date.parse(lab.monitor)<2700000))console.log('::warning::Pregame sweep overdue. Check Data health.');
+    break;
+   }catch{
+    if(attempt)throw Error('Five-minute lab failed after retry');
+    await new Promise(resolve=>setTimeout(resolve,8000));
+   }
+  }
   if(!run.verified)throw Error('No schedules verified');
   if(run.gaps?.length||run.results?.failed)console.log('::warning::Some pregame sources were unavailable.');
   return;
