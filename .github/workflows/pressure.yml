@@ -1,0 +1,29 @@
+name: Recover opening pressure
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/pressure.yml']
+  workflow_dispatch:
+  schedule:
+    - cron: '19 */4 * * *'
+permissions:
+  contents: read
+concurrency:
+  group: formline-pressure
+  cancel-in-progress: false
+jobs:
+  recover:
+    if: github.repository == 'Y3su/formline' && github.ref == 'refs/heads/main'
+    environment: formline-results
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Verify shot map safeguards
+        run: node --test tests/shot-recovery.test.mjs
+      - name: Refresh and verify isolated shot reports
+        env:
+          SITE_ACCESS: ${{ secrets.FORMLINE_RESULTS_ACCESS }}
+        run: node scripts/relay-pressure.mjs
