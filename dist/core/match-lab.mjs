@@ -67,12 +67,33 @@ export function signals(rows,g,xi,now){
   tactics:bound(-.014*avg(teams.map(x=>x.tactical)),.012),
   player:teams.every(t=>t.player!==null)?bound(-.03*avg(teams.map(t=>t.player)),.015):null};
 }
-export function evaluate(g,group,history,doc,prior,now){
+// Minute buckets 1–5 are a proxy feature, never a settlement clock.
+export function shotSignals(input,g,now){
+ if(!input||!(now<ms(g.start)))return null;
+ const rows=input.rows.filter(r=>ms(r.seen)<=now&&ms(r.start)+21600000<=now&&ms(g.start)-ms(r.start)<=365*86400000)
+  .sort((a,b)=>ms(b.start)-ms(a.start));
+ if(rows.length<30)return null;
+ const rate=x=>x.shots+.5*x.box;
+ const mean=avg(rows.map(r=>sum(r.stats.map(rate))));
+ if(!mean)return null;
+ const teams=input.teams.map(id=>{
+  const games=rows.filter(r=>r.h===id||r.a===id).slice(0,12);
+  if(games.length<4)return;
+  const own=games.map(r=>r.stats[Number(r.a===id)]);
+  const against=games.map(r=>r.stats[Number(r.h===id)]);
+  return {n:games.length,shots:sum(own.map(x=>x.shots)),box:sum(own.map(x=>x.box)),
+   allowed:sum(against.map(x=>x.shots)),latest:games[0].id,seen:games[0].seen,
+   aggression:sum(games.map(r=>sum(r.stats.map(rate))-mean))/(games.length+8)};
+ });
+ if(!teams.every(Boolean))return null;
+ return {kind:'shots',teams,pace:bound(-.024*avg(teams.map(t=>t.aggression)),.02),tactics:0,player:null};
+}
+export function evaluate(g,group,history,doc,prior,now,input){
  const kick=ms(g.start),v=g.history.at(-1),e=v?.early;
  if(g.result||g.missing||!valid(e?.yes)||!valid(e.average)||!(ms(v.at)<=now&&now<kick))return;
  const current=1-e.yes,league=1-e.average;
  const {xi,conflict,sources}=sheets(v,doc,now,kick);
- const model=signals(history,g,xi,now);
+ const model=signals(history,g,xi,now)??shotSignals(input,g,now);
  const n=e.clubs?.length===2?Math.min(...e.clubs.map(t=>t.n)):0;
  const gap=prior.length>=20?Math.abs(avg(prior.map(r=>r.current-r.y))):null;
  const spread=[current,...Object.values(v.ml?.estimates??{}).filter(valid)];
@@ -82,13 +103,14 @@ export function evaluate(g,group,history,doc,prior,now){
  const clockOK=!group.clockInfo||group.clockInfo.ready&&!group.clockInfo.error;
  const near=kick-now<=75*minute;
  const parts={history:Math.round(25*Math.min(1,n/20)),clock:clockOK?15:0,fresh:fresh?15:0,
-  lineup:xi?15:0,pressure:model?10:0,agreement:spread.length>1&&disagreement<=.04?10:0,calibration:gap!==null&&gap<=.05?10:0};
+  lineup:xi?15:0,pressure:model?.kind==='shots'?5:model?10:0,agreement:spread.length>1&&disagreement<=.04?10:0,calibration:gap!==null&&gap<=.05?10:0};
  const score=sum(Object.values(parts));
  const warnings=[];
  if(!fresh)warnings.push('Schedule stale or failed');
  if(!clockOK)warnings.push('Goal clock check incomplete');
  if(n<12)warnings.push('Limited team history');
  if(!xi)warnings.push(conflict?'Starting lists disagree':'Lineups unconfirmed');
+ if(model?.kind==='shots')warnings.push('FotMob minutes 1–5 only · corners, tactics and player effects unavailable');
  if(!model)warnings.push('Opening pressure unavailable');
  if(spread.length===1)warnings.push('No model comparison');
  if(disagreement>.04)warnings.push('Models differ by over 4 pp');

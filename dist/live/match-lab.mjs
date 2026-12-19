@@ -1,3 +1,5 @@
+import {recover,shotInput,usesRecovery} from './shot-recovery.mjs';
+import australian from '../data/aus-pressure.json' with {type:'json'};
 import {evaluate,measure,shortlist} from '../core/match-lab.mjs';
 import {savedGame,monitorSummary} from './lineup-service.mjs';
 import {dayKey} from '../core/picks.mjs';
@@ -38,6 +40,7 @@ export function gradeLab(state,games,log,now){
  const byId=new Map(games.map(g=>[g.id,g])),graded=[],chosen=[],published=[];
  for(const [id,record] of Object.entries(state.records)){
   const g=byId.get(id),v=record.last,r=g?.result;
+  if(!g||ms(v.start)!==ms(g.start)||v.code!==g.code||v.home!==g.home||v.away!==g.away)continue;
   if(!g||r?.status!=='Final'||!r.clock||typeof r.early!=='boolean'||!(ms(v.at)<ms(g.start)&&ms(g.start)<ms(r.at)&&ms(r.at)<=now)||
    (Number.isFinite(r.seconds)&&(r.seconds<0||r.early!==(r.seconds<300))))continue;
   const y=+!r.early;
@@ -49,12 +52,15 @@ export function gradeLab(state,games,log,now){
   const match=graded.find(x=>x.id===r.id);
   return match&&ms(r.at)<ms(match.start)?[{...r,y:match.y}]:[];
  }));
- return {graded,summary:{all:measure(graded),published:measure(published),qualified:measure(chosen),locked:measure(lists)}};
+ const partial=graded.filter(r=>r.model?.kind==='shots');
+ return {graded,summary:{all:measure(graded),partial:measure(partial),published:measure(published),qualified:measure(chosen),locked:measure(lists)}};
 }
 export async function runLab(bucket,groups,log){
  const obj=await bucket.get(labKey),state=await obj?.json()??{records:{},lists:{},attempt:{},style:{}};
  const games=groups.flatMap(x=>x.games),start=Date.now();
  await collect(games,state,start);
+ const recovery=state.recovery??={};
+ if(groups.some(group=>usesRecovery(group.code)))await recover(recovery,games,start);
  const pending=games.filter(g=>!g.result&&!g.missing&&g.history.at(-1)?.early&&ms(g.start)>start&&ms(g.start)-start<=6000000)
   .sort((a,b)=>ms(a.start)-ms(b.start)).slice(0,30);
  const docs=new Map();
@@ -70,11 +76,11 @@ export async function runLab(bucket,groups,log){
  const current=[],issues=[];
  for(const group of groups){
   const code=group.code;
-  const history=[...new Map([...(styles[code]??women.styles[code]??[]),...Object.values(state.style).filter(x=>x.code===code)].map(x=>[x.id,x])).values()];
+  const history=[...new Map([...(code==='aus.1'?australian:[]),...(styles[code]??women.styles[code]??[]),...Object.values(state.style).filter(x=>x.code===code)].map(x=>[x.id,x])).values()];
   const prior=graded.filter(x=>x.code===code);
   if(group.failed||group.clockInfo?.error||!(ms(group.checked)>now-2700000))issues.push({code,at:group.checked,reason:group.failed?'Schedule failed':group.clockInfo?.error??'Schedule stale'});
   for(const g of group.games){
-   const row=evaluate(g,group,history,docs.get(g.id),prior,now);
+   const row=evaluate(g,group,history,docs.get(g.id),prior,now,shotInput(recovery,g,now));
    if(!row||ms(g.start)<=Date.now()+5000)continue;
    const record=state.records[g.id]??={first:row};
    record.last=row;
@@ -86,7 +92,7 @@ export async function runLab(bucket,groups,log){
  for(const [id,r] of Object.entries(state.style))if(ms(r.start)<now-365*day)delete state.style[id];
  const checks=[...docs.values()];
  const provider=key=>checks.filter(d=>d.sources?.[key]==='failed').length;
- const health={checked:checks.length,espnFailed:provider('summary'),fallbackFailed:provider('supplement'),
+ const health={spain:recovery.spain,recovery:recovery.checks,checked:checks.length,espnFailed:provider('summary'),fallbackFailed:provider('supplement'),
   monitor:monitor.completedAt,verified:monitor.verified,total:monitor.competitions,gaps:monitor.gaps,
   sources:groups.length,issues,boardGaps:groups.filter(g=>g.issue).length,clockGaps:groups.filter(g=>g.clockInfo&&!g.clockInfo.ready).length,
   near:pending.length,sheets:pending.filter(g=>state.records[g.id]?.last.confirmed).length,
@@ -97,5 +103,5 @@ export async function runLab(bucket,groups,log){
  if(!saved)throw Error('Concurrent lab update');
  const check=await get(bucket,labKey);
  if(check?.report?.at!==at)throw Error('Lab readback failed');
- return {at,games:current.length,qualified:ranked.length,issues:issues.length,monitor:monitor.completedAt};
+ return {at,recoveryIssues:Object.values(recovery.checks??{}).filter(x=>x.failed).length+Number(!!recovery.spain?.failed),partial:current.filter(x=>x.model?.kind==='shots').length,full:current.filter(x=>x.model&&!x.model.kind).length,games:current.length,qualified:ranked.length,issues:issues.length,monitor:monitor.completedAt};
 }

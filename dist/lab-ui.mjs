@@ -9,10 +9,10 @@ const detail=(id,title,body)=>'<details class="pk-analysis" data-row="'+e(id)+'"
 const metrics=(label,m)=>'<p><b>'+label+'</b> · '+m.w+'/'+m.n+' hits · '+m.days+' dates<br>Published '+score(m.scores.current)+' · Trial '+score(m.scores.enhanced)+' · League '+score(m.scores.league)+'</p>';
 function report(m){
  return '<p>Lower Brier scores mean better probabilities. Each row compares the same fixtures. The first three use the last saved pregame estimates. The shortlist uses its original trial snapshot.</p>'+
- metrics('All forecasts',m.all)+metrics('Published Top 10 matches',m.published)+metrics('Qualified',m.qualified)+metrics('Locked trial shortlist',m.locked)+
+ metrics('All forecasts',m.all)+(m.partial?metrics('Shot maps only',m.partial)+'<p>Same matches without shot adjustment '+score(m.partial.scores.historyP)+' · With adjustment '+score(m.partial.scores.pace)+' · Experimental only</p>':'')+metrics('Published Top 10 matches',m.published)+metrics('Qualified',m.qualified)+metrics('Locked trial shortlist',m.locked)+
  '<p>History '+score(m.all.scores.historyP)+' → pressure '+score(m.all.scores.pace)+' → tactics '+score(m.all.scores.tactics)+' → players '+score(m.all.scores.enhanced)+
  '. Pressure data available for '+m.all.pressure+' matches. Starter impact available for '+m.all.lineups+'.</p>'+
- '<p>'+(m.all.clear&&m.published.clear&&m.locked.clear?'Ready for review.':'Still testing.')+' Each of the full field, published Top 10 and trial shortlist needs 200 results across 30 PHT dates, a clear Brier gain and no worse log loss against the comparison models. No automatic promotion.</p>';
+ '<p>'+(m.all.clear&&m.published.clear&&m.locked.clear&&(!m.partial?.n||m.partial.clear)?'Ready for review.':'Still testing.')+' Each of the full field, published Top 10, shot-only sample and trial shortlist needs 200 results across 30 PHT dates, a clear Brier gain and no worse log loss against the comparison models. No automatic promotion.</p>';
 }
 function card(r,g,pickLink){
  const x=r.model;
@@ -20,7 +20,8 @@ function card(r,g,pickLink){
  '<p>'+e(r.competition)+' · '+stamp(r.start)+'</p><div class="lab-values"><span>Published<b>'+pct(r.current)+'</b></span><span>Trial<b>'+pct(r.enhanced)+'</b></span><span>Evidence<b>'+r.score+'/100</b></span></div>'+
  '<p>'+r.n+' matches for the less observed team · Model spread '+points(r.disagreement).replace('+','')+'<br>'+Object.entries(r.parts).map(([k,n])=>e(k)+' '+n).join(' · ')+'</p>'+
  '<p>'+e(r.warnings.join(' · ')||'No active data warnings')+'</p>'+
- (x?'<p>Pressure '+points(r.pace-r.historyP)+' · Tactics '+points(r.tactics-r.pace)+' · Players '+(x.player===null?'insufficient data':points(r.enhanced-r.tactics))+'</p>'+
+ (x?.kind==='shots'?'<p>Shot-only adjustment '+points(r.pace-r.historyP)+' · FotMob minutes 1–5</p>'+
+ x.teams.map((t,i)=>'<p><b>'+e(i?r.away:r.home)+'</b> · '+t.n+' games · '+t.shots+' shots, '+t.box+' inside the box · '+t.allowed+' conceded<br><a href="https://www.fotmob.com/match/'+e(t.latest)+'">Latest match</a> · Checked '+stamp(t.seen)+'</p>').join(''):x?'<p>Pressure '+points(r.pace-r.historyP)+' · Tactics '+points(r.tactics-r.pace)+' · Players '+(x.player===null?'insufficient data':points(r.enhanced-r.tactics))+'</p>'+
  x.teams.map((t,i)=>'<p><b>'+e(i?r.away:r.home)+'</b> · '+t.n+' prior starts<br>'+t.shots+' shots, '+t.box+' inside the box, '+t.corners+' corners before 05:00<br>'+e(t.shape??'Shape unknown')+(t.shape?(t.reported?' reported':' from prior matches'):'')+' · '+t.matched+'/11 starters matched</p>').join(''):'')+
  '<p>Saved '+stamp(r.at)+' · <a href="'+e(pickLink(g))+'">Open matchup</a></p>');
 }
@@ -45,6 +46,8 @@ export function labPanel(data,pickLink,home=false,day=dayKey(Date.now())){
  '<p>'+h.verified+'/'+h.total+' schedules verified · '+h.near+' close to kickoff · '+h.sheets+' confirmed lineups · '+h.conflicts+' possible conflicts</p>'+
  '<p>'+h.clockGaps+' timing gaps · '+h.boardGaps+' listing gaps · '+h.missing+' recent finals without a clock · '+h.styles+' new pressure reports</p>'+
  '<p>Near kickoff · '+h.checked+' saved matchup checks · ESPN failures '+h.espnFailed+' · Secondary source failures '+h.fallbackFailed+'. Missing checks are retried on scheduled sweeps.</p>'+
+ (h.spain?'<p>Primera Federación · '+(h.spain.failed?'Retry pending · ':'')+e(h.spain.counts?.join(' / ')??'Unknown')+' eligible fixtures · Last success '+stamp(h.spain.success)+' · Attempt '+stamp(h.spain.attempt)+'</p>':'')+
+ Object.entries(h.recovery??{}).map(([id,c])=>'<p>FotMob · '+e(id)+' · '+(c.total??0)+' verified shot maps · '+(c.failed?'Retry pending':(c.missing??0)+' incomplete this sweep')+' · Last success '+stamp(c.success)+' · Attempt '+stamp(c.attempt)+'</p>').join('')+
  '<p>Schedule gaps · '+e(h.gaps.join(', ')||'None')+'</p>'+h.issues.map(x=>'<p>'+e(x.code)+' · '+e(x.reason)+' · Last snapshot '+stamp(x.at)+'</p>').join(''))+
  (delayed.length?'<p class="pk-alert">Delayed or missing · '+e(delayed.join(', '))+'. Saved reports remain available.</p>':'')+
  tools+detail('lab-report','Trial accuracy · '+lab.summary.all.n+' graded',report(lab.summary));

@@ -15,6 +15,15 @@ export function page(html){
 export function schedule(p,key,season){
  const [id,country,,groups]=competitions[key],d=p.details;
  if(d.id!==id||d.country!==country||d.gender!=='male'||d.selectedSeason!==season)throw Error('Unexpected competition or season');
+ if(key==='esp.3'){
+  const tables=p.table[0].data.tables;
+  const ids=['Group 1','Group 2'].flatMap(name=>{
+   const group=tables.filter(t=>t.leagueName===name);
+   if(group.length!==1||group[0].table.all.length!==20)throw Error('Incomplete Spanish groups');
+   return group[0].table.all.map(t=>String(t.id));
+  });
+  if(new Set(ids).size!==40||ids.some(id=>!/^\d+$/.test(id)))throw Error('Ambiguous Spanish membership');
+ }
  const result={};
  for(const g of groups||['']){
   const tag=key==='ita.3'?'Girone '+g.toUpperCase():key==='por.3'?'3 Zona '+g.toUpperCase():'Group '+(g==='a'?1:2);
@@ -22,9 +31,9 @@ export function schedule(p,key,season){
   const matches=[],seen=new Set();
   for(const m of p.fixtures.allMatches){
    const s=m.status;
-   if(groups&&(!members.has(m.home.id)||!members.has(m.away.id)))continue;
+   if(groups&&(!members.has(String(m.home.id))||!members.has(String(m.away.id))))continue;
    if(key==='por.3'&&(m.group!==g.toUpperCase()||Number(m.round)>18||Date.parse(s.utcTime)>=Date.UTC(Number(season.slice(5)),1,1)))continue;
-   if(key==='esp.3'&&m.group!==tag.slice(-1))continue;
+   if(key==='esp.3'&&m.group!=null&&String(m.group)!==tag.slice(-1))continue;
    if(!/^\d+$/.test(m.home.id)||!/^\d+$/.test(m.away.id)||m.home.id===m.away.id||!/^\d+$/.test(m.id)||seen.has(m.id)||!Number.isFinite(Date.parse(s.utcTime))||s.cancelled||s.awarded||s.started&&!s.finished||s.finished&&(s.reason?.short!=='FT'||!/^\d+ - \d+$/.test(s.scoreStr)))continue;
    seen.add(m.id); matches.push(m);
   }
