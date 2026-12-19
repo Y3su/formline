@@ -1,4 +1,5 @@
 import {auditStatus,covered,mergeClock,sampleFor} from './verified-clocks.mjs';
+import {relay} from './shot-relay.mjs';
 import {labKey,runLab} from './match-lab.mjs';
 import {sourceTrial,teamIndex,estimate} from './source-trial.mjs';
 import {confirmedSheet} from '../core/women-trial.mjs';
@@ -394,6 +395,7 @@ async function scoreUpcoming(bucket){
 export async function ledgerResponse(request,env,refresh,renderPage){
  const bucket=env.BUCKET??localLedger;
  const url=new URL(request.url);
+ if(request.headers.get('X-Formline-Job')==='shot-relay')return relay(request,bucket,contents(await all(bucket)).flatMap(x=>x.games),labKey);
  if(request.headers.get('X-Formline-Job')==='results')return checkResults(request,bucket,url);
  if(request.headers.get('X-Formline-Job')==='training'){
   const reply=await training(request,bucket,contents(await all(bucket)).flatMap(d=>d.games),await get(bucket,prefix+'ranking')??{});

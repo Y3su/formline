@@ -55,3 +55,12 @@ test('failed scheduled check retains verified reports and last success',async t=
  assert.equal(state.checks['eng.4'].success,iso(-2));
  assert.ok(Object.keys(state.rows['eng.4']).length>30);
 });
+
+test('runner relay accepts only bounded historical summaries and cannot backdate observations',async()=>{
+ const {acceptMaps}=await import('../dist/live/shot-relay.mjs');
+ const row={id:'7',h:'1',a:'2',seen:iso(-48),start:iso(-24),stats:[{shots:1,box:1},{shots:0,box:0}]};
+ const save=r=>acceptMaps({},{'eng.4':{fixtures:[],rows:[r]}},[],now);
+ assert.equal(save(row)['eng.4'].rows['7'].seen,iso(0));
+ assert.throws(()=>save({...row,start:iso(1)}));
+ assert.throws(()=>save({...row,stats:[{shots:0,box:1},row.stats[1]]}));
+});

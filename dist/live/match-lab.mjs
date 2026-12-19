@@ -1,3 +1,4 @@
+import {relayKey} from './shot-relay.mjs';
 import {recover,shotInput,usesRecovery} from './shot-recovery.mjs';
 import australian from '../data/aus-pressure.json' with {type:'json'};
 import {evaluate,measure,shortlist} from '../core/match-lab.mjs';
@@ -60,6 +61,16 @@ export async function runLab(bucket,groups,log){
  const games=groups.flatMap(x=>x.games),start=Date.now();
  await collect(games,state,start);
  const recovery=state.recovery??={};
+ for(const [code,batch] of Object.entries(await get(bucket,relayKey)??{})){
+  const rows=(recovery.rows??={})[code]??={};
+  for(const row of Object.values(batch.rows))rows[row.id]??=row;
+  for(const [id,link] of Object.entries(batch.links)){
+   const map=recovery.links??={};
+   if(!map[id]||ms(map[id].seen)<ms(link.seen))map[id]=link;
+  }
+  const check=(recovery.checks??={})[code]??={};
+  check.relay=batch.at;check.total=Object.keys(rows).length;
+ }
  if(groups.some(group=>usesRecovery(group.code)))await recover(recovery,games,start);
  const pending=games.filter(g=>!g.result&&!g.missing&&g.history.at(-1)?.early&&ms(g.start)>start&&ms(g.start)-start<=6000000)
   .sort((a,b)=>ms(a.start)-ms(b.start)).slice(0,30);

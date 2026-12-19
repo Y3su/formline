@@ -47,7 +47,7 @@ export function labPanel(data,pickLink,home=false,day=dayKey(Date.now())){
  '<p>'+h.clockGaps+' timing gaps · '+h.boardGaps+' listing gaps · '+h.missing+' recent finals without a clock · '+h.styles+' new pressure reports</p>'+
  '<p>Near kickoff · '+h.checked+' saved matchup checks · ESPN failures '+h.espnFailed+' · Secondary source failures '+h.fallbackFailed+'. Missing checks are retried on scheduled sweeps.</p>'+
  (h.spain?'<p>Primera Federación · '+(h.spain.failed?'Retry pending · ':'')+e(h.spain.counts?.join(' / ')??'Unknown')+' eligible fixtures · Last success '+stamp(h.spain.success)+' · Attempt '+stamp(h.spain.attempt)+'</p>':'')+
- Object.entries(h.recovery??{}).map(([id,c])=>'<p>FotMob · '+e(id)+' · '+(c.total??0)+' verified shot maps · '+(c.failed?'Retry pending':(c.missing??0)+' incomplete this sweep')+' · Last success '+stamp(c.success)+' · Attempt '+stamp(c.attempt)+'</p>').join('')+
+ Object.entries(h.recovery??{}).map(([id,c])=>'<p>FotMob · '+e(id)+' · '+(c.total??0)+' verified shot maps · '+(c.failed?'Retry pending':(c.missing??0)+' incomplete this sweep')+' · Last success '+stamp(c.success)+' · Attempt '+stamp(c.attempt)+(c.relay?'<br>GitHub check '+stamp(c.relay):'')+'</p>').join('')+
  '<p>Schedule gaps · '+e(h.gaps.join(', ')||'None')+'</p>'+h.issues.map(x=>'<p>'+e(x.code)+' · '+e(x.reason)+' · Last snapshot '+stamp(x.at)+'</p>').join(''))+
  (delayed.length?'<p class="pk-alert">Delayed or missing · '+e(delayed.join(', '))+'. Saved reports remain available.</p>':'')+
  tools+detail('lab-report','Trial accuracy · '+lab.summary.all.n+' graded',report(lab.summary));
