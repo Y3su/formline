@@ -63,6 +63,8 @@ jobs:
             const lab=await request('?lab=1','POST');
             if(!Number.isFinite(Date.parse(lab.at))||!Number.isInteger(lab.games)||!Number.isInteger(lab.qualified))throw Error('Unverified lab report');
             console.log('Verified separate lab run',lab.at,'evaluated',lab.games,'qualified',lab.qualified);
+            if(Number.isInteger(lab.partial))console.log('Pressure coverage · full',lab.full,'shot maps only',lab.partial,'unavailable',lab.games-lab.full-lab.partial);
+            if(lab.recoveryIssues)console.log('::warning::Pressure sources need a retry. Prior verified reports retained.');
             if(lab.issues)console.log('::warning::Some schedule or goal-clock checks need attention.');
             if(!(Date.now()-Date.parse(lab.monitor)<2700000))console.log('::warning::Pregame sweep overdue. Check Data health.');
             break;

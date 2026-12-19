@@ -204,3 +204,11 @@ The evidence score is a checklist out of 100. History contributes 25 points, tim
 The trial measures opening shots, attempts inside the box, corners, opponent pressure, formation history, shooters and defensive continuity. It shrinks sparse samples, uses previous formations when unconfirmed and skips player impact without enough matching starts. These are experimental rules. Accuracy uses timestamped prospective observations, grouped by Manila date. The review threshold requires 200 graded observations over 30 dates in each evaluation set, day-clustered Brier gains over 2.58 standard errors and no increase in log loss. Eligibility for review never changes production automatically.
 
 The existing cloud jobs use the private results endpoint. Run the regression suite with **node --test**.
+
+### Recovering opening pressure
+
+The quarter-hour GitHub Actions results sweep calls the private lab. Each pass rotates through active competitions and checks up to five missing completed reports. Spanish Primera Federación schedules are checked daily using disjoint standings tables when group tags are absent. Failed source checks retain previous verified reports. See Results → Data health and Trial accuracy.
+
+The lab uses ESPN commentary for A-League pressure. For competitions with only FotMob shot maps, it checks both team totals, competition identity, participant IDs and kickoff. Minutes 1–5 approximate opening pressure. They never settle picks. The shot-only trial needs 30 prior reports and at least four matches per club. It earns five evidence points and omits corners, tactics and player effects. The published ranking has no promotion path from this trial.
+
+Run `node scripts/backtest-shot-pressure.mjs` to reconstruct the ESPN shots-only comparison using prior completed games. Add `--strict` to require pressure reports collected before prediction time. The retrospective exercise cannot verify FotMob accuracy. Only timestamped pregame trials count toward review.
