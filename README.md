@@ -194,3 +194,13 @@ The monitor has secondary directory routes across 65 soccer profiles. Only the 3
 Run `node --test tests/source-trial.test.mjs` for timing, coverage and ranking checks. The existing pregame and results workflows save and evaluate comparisons in private storage.
 
 See the [additional competition audit](docs/FIVE-MINUTE-COVERAGE.md) for the 31 source checks, activation thresholds and remaining minute-only coverage.
+
+### Five-minute lab
+
+Results → Data health shows schedule gaps, delayed cloud checks, missing clocks and lineup conflicts. Results → Five-minute lab shows experimental match estimates. Trial accuracy compares those estimates against the published model and league rate. The private service stores the trial independently. It has no promotion path, no writes to the published ledger and no input to production training.
+
+The evidence score is a checklist out of 100. History contributes 25 points, time coverage 15, schedule freshness 15, confirmed lineups 15, pressure 10, model agreement 10 and league calibration 10. The trial requires 75 points, a 90% estimated no-goal probability, fresh sources, at least 12 matches each and no more than four percentage points of model disagreement. Both teams must have confirmed starters inside 75 minutes. At most three fixtures per competition qualify. A live screen may change. The first qualifying slate after the published daily lock is retained separately.
+
+The trial measures opening shots, attempts inside the box, corners, opponent pressure, formation history, shooters and defensive continuity. It shrinks sparse samples, uses previous formations when unconfirmed and skips player impact without enough matching starts. These are experimental rules. Accuracy uses timestamped prospective observations, grouped by Manila date. The review threshold requires 200 graded observations over 30 dates in each evaluation set, day-clustered Brier gains over 2.58 standard errors and no increase in log loss. Eligibility for review never changes production automatically.
+
+The existing cloud jobs use the private results endpoint. Run the regression suite with **node --test**.
