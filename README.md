@@ -224,3 +224,11 @@ The optional [standalone deployment](docs/PRIVATE-HOSTING.md) uses a Google owne
 Open a soccer fixture in Forecasts and scroll to **Goals before 05:00 by team**. Switch seasons to inspect each side’s scoring and conceding rates, home and away samples, individual matches and timing sources. The season control changes the evidence shown. The forecast and its competition benchmark stay tied to the selected revision. A dash means no usable sample. Reports with whole minutes are labeled separately and cannot settle an exact cutoff.
 
 The women’s study also includes team history inside its matchup disclosures. WSL 2 reports without scoring-side information stay outside team rates until the collector verifies them. These records do not change the production ranking.
+
+### Automatic team history checks
+
+GitHub Actions runs the supplemental history collector every six hours. It scans the current and previous ESPN months and rotates an older month daily, revisiting known gaps. For lower divisions it checks the official competition identity on FotMob, then reads up to six recent outstanding match reports per group. WSL 2 uses the separate women’s study collector. The German federation report for Greuther Fürth vs Dynamo Dresden is linked directly to the previously incomplete match.
+
+A score mismatch, incomplete goal sequence, or ambiguous team match cannot establish an early-goal rate. Minutes stay separate from exact seconds. Failed checks retain saved records. This supplemental layer adds evidence to the team panel only. Forecast model training, settlement and the Top 10 keep their existing input rules.
+
+The main-only workflow uses the existing service key in the planning and write steps. The public collection step receives only previously seen match IDs. No credentials, reports or database exports are uploaded as workflow artifacts. To repeat the checks use **Actions → Backfill team goal history → Run workflow**.
