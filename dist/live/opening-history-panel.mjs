@@ -1,6 +1,6 @@
 import {covered,loadClocks} from './verified-clocks.mjs';
 import {minuteLeague,refreshMinutes} from './minute-goals.mjs';
-import {minuteHistoryPanel} from './minute-panel.mjs';
+import {teamClocks} from './team-clocks.mjs';
 import { archiveChecks, historyIndex, openingArchive as archive, refreshOpeningArchive } from './opening-archive.mjs';
 import pregame from '../data/psv-atletico-pregame.json' with { type: 'json' };
 import savedTables from '../data/soccer-standings-snapshot.json' with { type: 'json' };
@@ -118,63 +118,90 @@ function evidence(id,title,matches,kind) {
   const rows=matches.filter(row=>kind==='all'||row[kind].length);
   return '<details class="match-disclosure goal-matches" id="'+e(id+'-'+kind)+'"><summary>'+e(title)+'</summary>'+
     (rows.length?'<ul>'+rows.map(row=>{
-      const notes=[row.for.length?'Scored '+times(row.for):'',row.against.length?'Conceded '+times(row.against):''].filter(Boolean);
-      return '<li>'+sourceLink({name:row.opponent,url:'https://www.espn.com/soccer/match/_/gameId/'+encodeURIComponent(row.id)})+
+      const display=list=>row.minutes?list.map(m=>m+'′').join(', '):times(list);
+      const notes=[row.for.length?'Scored '+display(row.for):'',row.against.length?'Conceded '+display(row.against):''].filter(Boolean);
+      return '<li>'+sourceLink({name:row.opponent,url:row.link??'https://www.espn.com/soccer/match/_/gameId/'+encodeURIComponent(row.id)})+
         '<span>'+e(row.side+' · '+ph(row.start)+' PHT'+(row.phase&&row.phase!=='league'?' · '+row.phase.replaceAll('-',' '):''))+'</span><strong>'+
-        e(notes.join(' · ')||'0–0 at 05:00')+'</strong>'+(row.source&&row.checkedAt?'<small>'+sourceLink({name:'Goal-clock source',url:row.source})+
+        e(notes.join(' · ')||(row.minutes?'No goal reported in minutes 1–5':'0–0 at 05:00'))+'</strong>'+(row.source&&row.checkedAt?'<small>'+sourceLink({name:'Goal-clock source',url:row.source})+
         ' · checked '+e(ph(row.checkedAt))+' PHT</small>':'')+'</li>';
     }).join('')+'</ul>':'<p>No matches in this sample.</p>')+'</details>';
 }
 
-function clubHistory(team, id, league, season, cutoff) {
-  const history=historyTotals(league,id,season,cutoff);
-  const title=openingExpansion[league]?.name ?? standingsLeagues[league]?.name ?? 'Domestic league';
-  if (!history?.matches.length) return '<div class="goal-team-record"><h4>'+e(title)+'</h4><p class="muted">Verified goal-clock history unavailable for '+e(team.name)+' in '+seasonLabel(season)+'.</p></div>';
+function clubHistory(team, id, league, season, cutoff, history=historyTotals(league,id,season,cutoff),label) {
+  const title=label??openingExpansion[league]?.name ?? standingsLeagues[league]?.name ?? 'Domestic league';
+  if (!history?.matches.length) return '<div class="goal-team-record"><h4>'+e(title)+'</h4><p class="muted">Verified goal-clock history unavailable for '+e(team.name)+' this season.</p></div>';
   const total=history.matches.length;
   const forMatches=history.matches.filter(row=>row.for.length).length;
   const against=history.matches.filter(row=>row.against.length).length;
 
+  const splits=['Home','Away'].map(venue=>{
+    const games=history.matches.filter(m=>m.side===venue);
+    const share=k=>games.length?(100*games.filter(m=>m[k].length).length/games.length).toFixed(1)+'%':'—';
+    return '<p class="source-line">'+venue+' ('+games.length+') · '+share('for')+' scored · '+share('against')+' conceded</p>';
+  }).join('');
   const key='early-'+league+'-'+id+'-'+season;
   return '<div class="goal-team-record"><h4>'+e(title)+'</h4><p class="source-line">'+total+' verified '+(total===1?'match':'matches')+
     ' · through '+e(ph(history.through))+' PHT'+(history.missing?' · '+history.missing+' clock gaps':'')+'</p>'+
-    evidence(key,history.goalsFor+' scored · '+forMatches+'/'+total+' matches',history.matches,'for')+
+    splits+evidence(key,history.goalsFor+' scored · '+forMatches+'/'+total+' matches',history.matches,'for')+
     evidence(key,history.goalsAgainst+' conceded · '+against+'/'+total+' matches',history.matches,'against')+
     evidence(key,'All '+total+' matches',history.matches,'all')+'</div>';
 }
 
-export function openingHistoryPanel(event,previous=false,at) {
+export function comparisonText(f){
+  const pct=p=>Number.isFinite(p)?(100*(1-p)).toFixed(1)+'%':'—';
+  const avg=f?.average??(f?.sample&&Number.isFinite(f.noGoals)?1-f.noGoals/f.sample:null);
+  const team=f?.kind==='matchup'||f?.pair;
+  const label=f?.kind==='minute'?'No goal in reported minutes 1–5':'No goal before 05:00';
+  return '<p class="source-line">'+label+' · Matchup <strong>'+pct(team?f.yes:null)+'</strong> · Competition average <strong>'+pct(avg)+'</strong>'+
+    (f?.sample?' ('+f.sample+' matches)':'')+'</p>'+
+    (!team?'<p class="source-line">'+(Number.isFinite(f?.yes)?'Forecast uses the competition average.':'No supported team estimate for this fixture.')+'</p>':'');
+}
+
+export function openingHistoryPanel(event,previous=false,at,forecast,history=[]) {
+  if(event?.sport!=='soccer')return '';
   const league=openingCompetitionId(event);
-  if(minuteLeague(event,league))return minuteHistoryPanel(event,league,previous,at);
-  if (!league || !event.providerId || !archive.competitions[league]) return '';
-  const current=event.openingSeason??seasonAt(event.start,league), selected=previous?current-1:current;
+  const unavailable=reason=>'<section class="card card-pad goal-history"><h2>Goals before 05:00 by team</h2>'+comparisonText(forecast)+
+    '<table class="early-rates"><thead><tr><th>Team</th><th>Verified</th><th>Scored</th><th>Conceded</th></tr></thead><tbody>'+
+    [event.home,event.away].map(t=>'<tr><th scope="row">'+e(t.name)+'</th><td>—</td><td>—</td><td>—</td></tr>').join('')+
+    '</tbody></table><p class="source-line">'+reason+' Missing data does not mean zero goals.</p></section>';
+  if(!league||!event.providerId||!validTime(event.start))return unavailable('Fixture or competition could not be verified.');
+  const calendar=['usa.1','usa.nwsl','can.w.nsl','bra.1','arg.1','conmebol.libertadores','fifa.world','uefa.euro','conmebol.america','concacaf.gold'].includes(league);
+  const current=Number(event.openingSeason??(calendar?new Date(event.start).getUTCFullYear():seasonAt(event.start,league))),selected=current-Number(previous);
   const cutoff=new Date(Math.min(time(event.start),at?time(at):Date.now(),event.openingReplay?time(savedAt):Infinity)).toISOString();
+  if(event.providerFeed?.startsWith('soccer/')&&event.providerFeed!=='soccer/'+league)return unavailable('Competition identifiers disagree.');
+  const other=teamClocks(event,league,previous,cutoff,history);
+  if(!other&&!Object.hasOwn(archive.competitions,league))return unavailable('No verified team goal times for this competition and provider.');
   const comparison=[];
   const cards=['home','away'].map(side=>{
     const team=event[side], id=teamId(team), domestic=domesticLeague(event,id,league);
-    const old=previous&&previousTier(historyIndex,league,id,current,time(cutoff));
-    const stats=historyTotals(old||league,id,selected,cutoff);
+    const old=!other&&previous&&previousTier(historyIndex,league,id,current,time(cutoff));
+    const stats=other?other.games(Number(side==='away'),selected):historyTotals(old||league,id,selected,cutoff);
     const n=stats?.matches.length??0;
     const rate=key=>n?(100*stats.matches.filter(m=>m[key].length).length/n).toFixed(1)+'%':'—';
     comparison.push('<tr><th scope="row">'+e(team.name)+(old?' · '+e(openingExpansion[old].name):'')+'</th><td>'+
-      (stats?n+'/'+(n+stats.missing):'—')+'</td><td>'+rate('for')+'</td><td>'+rate('against')+'</td></tr>');
-    return '<section class="goal-team"><h3>'+e(team.name)+'</h3>'+(old?'<p>Previous division</p>':'')+clubHistory(team,id,old||league,selected,cutoff)+
+      (n||stats?.missing?n+'/'+(n+stats.missing):'—')+'</td><td>'+rate('for')+'</td><td>'+rate('against')+'</td></tr>');
+    return '<section class="goal-team"><h3>'+e(team.name)+'</h3>'+(old?'<p>Previous division</p>':'')+clubHistory(team,other?side:id,old||league,selected,cutoff,stats,other?(event.leagueLabel??league):undefined)+
       (domestic?clubHistory(team,id,domestic,selected,cutoff):league===main?'<div class="goal-team-record"><h4>Domestic league</h4><p class="muted">Verified domestic history unavailable.</p></div>':'')+'</section>';
   }).join('');
-  const status=!at&&!event.openingReplay&&time(event.start)>Date.now()?matchupLeagues(event,league).flatMap(id=>{
+  const status=other?'<p class="source-line">'+other.source+(other.asOf?' · Last verified data '+e(ph(other.asOf))+' PHT':' · No verified records at the forecast cutoff')+'</p>':!at&&!event.openingReplay&&time(event.start)>Date.now()?matchupLeagues(event,league).flatMap(id=>{
     const check=archiveChecks.get(id);
-    if(!check?.attemptedAt)return [];
+    if(!check?.attemptedAt){
+      const stamp=archive.competitions[id]?.boardCheckedAt;
+      return stamp&&time(stamp)<=time(cutoff)?['<p class="source-line">ESPN · Saved check '+e(ph(stamp))+' PHT</p>']:[];
+    }
     const label=openingExpansion[id].name;
     const success=check.lastSuccess??archive.competitions[id].boardCheckedAt;
     return ['<p class="source-line">'+e(label+' · '+(check.error?'Source check failed. Showing saved history. ':''))+
       'Last successful check '+e(ph(success))+' PHT'+(check.error?' · Last attempt '+e(ph(check.attemptedAt))+' PHT':'')+'</p>'];
   }).join(''):'';
-  return '<section class="card card-pad goal-history" aria-labelledby="goal-history-heading"><div class="block-title">'+
-    '<h2 id="goal-history-heading">Goals before 05:00 by team</h2><p>Choose a goal count to see the matches behind it.</p></div>'+
+  return '<section class="card card-pad goal-history" aria-label="Early goal history"><div class="block-title">'+
+    '<h2>Goals before 05:00 by team</h2><p>Choose a goal count to see the matches behind it.</p></div>'+
+    comparisonText(forecast)+(other?.minute?'<p class="source-line">FotMob reports minutes 1–5 when seconds are missing. A 5′ goal cannot confirm the exact cutoff.</p>':'')+
     '<div class="segment goal-season" aria-label="Goal history season">'+[false,true].map(old=>'<button type="button" data-action="goal-season" data-id="'+
       (old?'previous':'current')+'" aria-pressed="'+(previous===old)+'" class="'+(previous===old?'active':'')+'">'+
-      (old?'Previous season':'This season')+'</button>').join('')+'</div><p class="source-line">Season '+seasonLabel(selected)+'</p>'+
+      (old?'Previous season':'This season')+'</button>').join('')+'</div><p class="source-line">Season '+(calendar?selected:seasonLabel(selected))+'</p>'+
     '<table class="early-rates"><thead><tr><th>Team</th><th>Verified</th><th>Scored</th><th>Conceded</th></tr></thead><tbody>'+
-    comparison.join('')+'</tbody></table><p class="source-line">Rates count matches with verified timing. A game can count in both columns.</p>'+
+    comparison.join('')+'</tbody></table><p class="source-line">Rates count matches with timing records. A game can count in both columns. — means no verified sample.</p>'+
     '<div class="goal-team-grid">'+cards+'</div>'+status+'</section>';
 }
 

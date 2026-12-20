@@ -15,7 +15,8 @@ export function checkWSL(p,m){
  const goals=p.content.matchFacts.events.events.filter(e=>e.type==='Goal'&&!e.isPenaltyShootoutEvent);
  if(!goals.every(g=>Number.isInteger(g.time)&&g.time>0&&typeof g.isHome==='boolean')||
  [true,false].map(h=>goals.filter(e=>e.isHome===h).length).join(' - ')!==s.scoreStr)return;
- return {id:m.id,score:s.scoreStr,start:m.status.utcTime,minutes:goals.map(e=>e.time),checked:iso()};
+ return {id:m.id,teams:[m.home.id,m.away.id],names:[m.home.name,m.away.name],
+  early:goals.filter(g=>g.time<=5).map(g=>[g.isHome?m.home.id:m.away.id,g.time]),score:s.scoreStr,start:m.status.utcTime,minutes:goals.map(e=>e.time),checked:iso()};
 }
 export function germanReport(body,score){
  const items=body.split('class="m-MatchDetails-history-item">').slice(1);
@@ -46,9 +47,9 @@ export async function refreshDivision(code,doc,get=html,evidence=null){
   if(!games.every(m=>typeof m.id==='string'&&/^\d+$/.test(m.id)&&[m.home,m.away].every(t=>typeof t.name==='string'&&t.name.length<=120&&/^\d+$/.test(t.id))&&Number.isFinite(Date.parse(m.status.utcTime))))throw Error();
   const available=games.filter(m=>!m.status.cancelled&&!m.status.awarded&&/^\d+$/.test(m.id));
   const previous=new Map([...seed.wsl,...Object.values(doc.extra??{})].map(r=>[r.id,r]));
-  const complete=available.filter(m=>m.status.finished&&m.status.reason?.short==='FT'&&previous.get(m.id)?.score!==m.status.scoreStr);
+  const complete=available.filter(m=>m.status.finished&&m.status.reason?.short==='FT'&&(previous.get(m.id)?.score!==m.status.scoreStr||!previous.get(m.id)?.teams));
   const fresh=available.filter(m=>!m.status.started&&!m.status.finished&&Date.parse(m.status.utcTime)>now)
-    .map(m=>({id:m.id,start:m.status.utcTime,home:m.home.name,away:m.away.name}));
+    .map(m=>({id:m.id,start:m.status.utcTime,teams:[m.home.id,m.away.id],home:m.home.name,away:m.away.name}));
   const extra={};
   doc.extra??={};
   for(const m of complete.slice(0,6)){
@@ -91,6 +92,6 @@ export function divisionView(w={},g={},now=Date.now()){
   const r=rows.find(x=>x.id===f.id&&x.start===f.start);
   return r&&Date.parse(f.at)<Date.parse(f.start)?[(f.yes-Number(r.minutes.some(m=>m<=5)))**2]:[];
  });
- return {graded:graded.length,brier:graded.length?graded.reduce((a,b)=>a+b)/graded.length:null,n:rows.length,no,yes:rows.length>=100?1-no/rows.length:null,games,checked:w.checked??seed.at,attempt:w.attempt,failed:w.failed,backlog:w.backlog,
+ return {reports:rows.filter(r=>r.teams&&r.early&&r.checked),graded:graded.length,brier:graded.length?graded.reduce((a,b)=>a+b)/graded.length:null,n:rows.length,no,yes:rows.length>=100?1-no/rows.length:null,games,checked:w.checked??seed.at,attempt:w.attempt,failed:w.failed,backlog:w.backlog,
  germany:{n:Object.keys(g.reports??{}).length,round:g.round,checked:g.checked,attempt:g.attempt,failed:g.failed}};
 }

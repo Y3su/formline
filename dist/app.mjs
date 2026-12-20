@@ -281,8 +281,10 @@ function matchDetails(content,extra=''){
     '</div>'+extra+'</div><div class="detail-panels" role="tabpanel" aria-labelledby="match-tab-'+state.tab+'" tabindex="0">'+content+'</div>';
 }
 
-function soccerOpeningDetails(event, at) {
-  return openingHistoryPanel(event,goalSeasons.get(event.id)==='previous',at)+soccerStandingsPanel(event);
+function soccerOpeningDetails(event, at, row) {
+  if(event.sport!=='soccer')return '';
+  const f=row?.forecast?.openingGoal??openingForecast(event,at??new Date().toISOString());
+  return openingHistoryPanel(event,goalSeasons.get(event.id)==='previous',at,f,row?.liveData?.history)+soccerStandingsPanel(event);
 }
 
 function liveMatch(event) {
@@ -336,7 +338,7 @@ function liveMatch(event) {
   return hero(subject,(event.leagueLabel??engine.profiles[event.league]?.label)+' · Pregame',row.forecast,
     {lineups:forecastLineups(subject,playerData)})+scope+
     (listing?.fallback?'<p class="source-line">Saved schedule · '+e(ph(listing.checkedAt))+' PHT. Refresh unavailable.</p>':'')+
-    openingGoalPanel(subject,row,revisions,latest,attempt)+soccerOpeningDetails({ ...event, ...subject },state.revision?row.at:undefined)+panel+reasonPanel(subject,row)+
+    openingGoalPanel(subject,row,revisions,latest,attempt)+soccerOpeningDetails({ ...event, ...subject },state.revision?row.at:undefined,row)+panel+reasonPanel(subject,row)+
     playerStatusPanel(subject,playerData,revisions,attempt)+
     (state.tab!=='odds'?prices:'')+tracePanel({...row,liveData:data},latest,attempt,listing)+
     matchDetails(state.tab==='odds'?prices:state.tab==='history'?historyPanel(subject,revisions,row):analysis());
@@ -369,6 +371,7 @@ function matchMarkup(event) {
   const content = state.tab === 'analysis' ? analysisPanel(event, forecast, ctx, engine.scenarios(event, selected.at)) :
     state.tab === 'odds' ? oddsPanel(event, forEvent(event), state.quote, engine, forecast) : historyPanel(event, revisions, selected);
   return hero(event, engine.profiles[event.league].label+(state.mode==='replay'?' · Historical replay':''), forecast) + replayPanel + quick(event, forecast) + finalResult(event, forecast) +
+    (event.sport==='soccer'?openingHistoryPanel(event,goalSeasons.get(event.id)==='previous',selected.at,forecast.openingGoal):'') +
     matchDetails(content,'<label class="revision-control">Forecast revision' +
     '<select id="revision-select">' + [...revisions].reverse().map((rev, index) => '<option value="' + e(rev.key) +
       '"' + (rev.key === selected.key ? ' selected' : '') + '>' + (index === 0 ? 'Latest' : e(rev.label)) + ' · ' +

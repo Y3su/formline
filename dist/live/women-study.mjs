@@ -46,6 +46,7 @@ async function update(id,doc,group,bucket){
   if(!v||Date.now()>=Date.parse(g.start))continue;
   if(doc.records[g.id]?.versions.at(-1)?.confirmed&&!v.confirmed&&!saved){active.push(g.id);continue}
   const r=doc.records[g.id]??={id:g.id,home:g.home,away:g.away,start:g.start,season:g.openingSeason??clocks[0][1],versions:[]};
+  r.teams=g.teams;
   const signature=({at,referenceAt,...rest})=>JSON.stringify(rest);
   if(!r.versions.length||signature(v)!==signature(r.versions.at(-1)))r.versions.push(v);
   active.push(g.id);
@@ -73,7 +74,7 @@ export async function womenResponse(request,bucket){
   if(!await bucket.put(key,JSON.stringify(doc),{onlyIf:stored?{etagMatches:stored.etag}:{etagDoesNotMatch:'*'}}))return reply({error:'Concurrent update'},409);
   const saved=await read(bucket,key);
   const known=relayDue?
-   Object.fromEntries([...seed.wsl,...Object.values(doc.extra??{})].map(r=>[r.id,r.score])):undefined;
+   Object.fromEntries([...seed.wsl,...Object.values(doc.extra??{})].filter(r=>r.teams).map(r=>[r.id,r.score])):undefined;
   return reply({verified:saved?.run===doc.run,failed:!!doc.failed,at:doc.run,known});
  }
  if(request.method!=='GET')return reply({},405);
@@ -86,7 +87,9 @@ export async function womenResponse(request,bucket){
   for(const key of d.active??[]){
    const r=d.records[key],v=r?.versions.at(-1);
    if(!v||Date.parse(r.start)<=Date.now())continue;
-   matches.push({id:key,name:women[id][2],start:r.start,home:r.home,away:r.away,confidence:v.confidence,level:v.level,risk:v.risk,studyValue:v[metrics.selected],flags:v.flags,at:v.at,current:v.current,clubs:v.clubs,selected:metrics.selected});
+   const [competition,provider,home,away,start]=key.split(':');
+   const teams=r.teams??(competition===id&&Number(start)===Date.parse(r.start)&&[provider,home,away].every(x=>/^\d+$/.test(x))?[home,away]:undefined);
+   matches.push({code:id,teams,season:r.season,id:key,name:women[id][2],start:r.start,home:r.home,away:r.away,confidence:v.confidence,level:v.level,risk:v.risk,studyValue:v[metrics.selected],flags:v.flags,at:v.at,current:v.current,clubs:v.clubs,selected:metrics.selected});
   }
  }
  return reply({matches:matches.sort((a,b)=>a.start.localeCompare(b.start)),leagues,divisions:divisionView(docs.wsl2,docs.dfb2),replay:seed.replay});

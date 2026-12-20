@@ -1,9 +1,8 @@
 import {pairEvidence,limitedHistory} from './first-goal-panel.mjs';
 import {e,pct,ph,number} from '../views.mjs';
-import {minuteHistory,minuteChecks} from './minute-goals.mjs';
-import {scheduleURL,reportURL} from '../catalog/fotmob.mjs';
+import {minuteChecks} from './minute-goals.mjs';
+import {scheduleURL} from '../catalog/fotmob.mjs';
 import {resultFeeds} from '../catalog/lower-results.mjs';
-import {seasonLabel} from '../core/opening-competition.mjs';
 
 export function minutePanel(f,event){
  const start='<section class="card card-pad opening-goals"><h2>No goal before 05:00</h2>';
@@ -28,31 +27,4 @@ export function minutePanel(f,event){
   '<details class="match-disclosure"><summary>Source and cutoff</summary>'+
   (f.version==='minute-v1'?'<p>This saved forecast used the competition rate.</p>':'')+
   '<p>Latest included report '+e(ph(f.asOf))+' PHT · Estimate recorded '+e(ph(f.at))+' PHT.</p></details>'+source+'</section>';
-}
-
-export function minuteHistoryPanel(event,id,previous,at){
- const cutoff=new Date(Math.min(Date.parse(event.start),at?Date.parse(at):Date.now())).toISOString();
- const {season,clubs,names,previousAvailable}=minuteHistory(id,event,previous,cutoff);
- const stats=[],cards=[];
- for(const {team,name,games} of clubs){
-  const counts=[true,false].map(own=>games.filter(r=>r[6].some(g=>(g[0]===team)===own)).length);
-  stats.push('<tr><th scope="row">'+e(name)+'</th><td>'+games.length+'</td>'+
-   counts.map(n=>'<td>'+pct(n/games.length,0)+'</td>').join('')+'</tr>');
-  const goals=games.flatMap(r=>r[6]),scored=goals.filter(g=>g[0]===team).length;
-  const list=games.map(([key,,date,h,a,score,early,time])=>{
-    const detail=early.map(([club,minute])=>e(names[club])+' '+minute+'′').join(', ')||'No early goal';
-    return '<li><a href="'+reportURL(key)+'">'+e(names[h])+' '+e(score)+' '+e(names[a])+'</a><br>'+detail+
-     '<p class="source-line">'+e(ph(date))+' PHT · Checked '+e(ph(time))+' PHT</p></li>';
-  }).join('');
-  cards.push('<section class="goal-team"><h3>'+e(name)+'</h3>'+(games.length?
-   '<details class="match-disclosure"><summary>'+scored+' scored · '+(goals.length-scored)+' conceded · '+games.length+
-   ' matches</summary><ul>'+list+'</ul></details>':'<p>Team history unavailable for this season.</p>')+'</section>');
- }
- return '<section class="card card-pad goal-history"><h2>Goals by team · 1′–5′</h2>'+
-  (previousAvailable?'<div class="segment goal-season">'+[false,true].map(old=>'<button type="button" data-action="goal-season" data-id="'+
-   (old?'previous':'current')+'" aria-pressed="'+(previous===old)+'" class="'+(previous===old?'active':'')+'">'+
-   (old?'Previous season':'This season')+'</button>').join('')+'</div>':'')+
-  '<p class="source-line">'+seasonLabel(season)+' · Share of matches with an early goal for or against each team.</p>'+
-  '<table class="early-rates"><thead><tr><th>Team</th><th>Games</th><th>Scored</th><th>Conceded</th></tr></thead><tbody>'+
-  stats.join('')+'</tbody></table><div class="goal-team-grid">'+cards.join('')+'</div></section>';
 }
