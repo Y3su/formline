@@ -32,3 +32,5 @@ The existing private jobs remain pointed at Sites until the new ledger is reconc
 D1 Time Travel provides seven days of continuous recovery on Free. Use the Cloudflare dashboard to choose the last known good timestamp, pause writes, verify a backup and restore only with owner approval. Reconcile results before restarting jobs. For a code-only issue use the previous Worker version in Deployments. Keep the old Site available through cutover.
 
 Offline viewing is opt-in on each trusted device. Save a snapshot with a separate passphrase while connected. The offline page unlocks the saved five-minute estimates with their observation times. Signing out removes that copy. Existing device-local favorites and personal picks stay in that browser profile.
+
+The temporary migration helper is limited to the original owner-private deployment. It supports a user-initiated device copy and a paginated read-only export. Remove the helper after transfer.
