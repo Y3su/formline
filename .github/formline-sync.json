@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "sourceCommit": "13dddc82eee9a55270ce952d97d6f926c180caab",
+  "sourceCommit": "b2bba8bc30239d7f6e7972c3291e6b12f8033dc5",
   "paths": [
     "DIVISIONS.md",
     "TOP-PRICES.md",
@@ -286,7 +286,6 @@
     "scripts/fit-five.mjs",
     "scripts/formline-refresh.mjs",
     "scripts/lineup-replay.mjs",
-    "scripts/owner-transfer.mjs",
     "scripts/parse-uefa-sheets.py",
     "scripts/reconcile-opening-expansion.mjs",
     "scripts/refresh-service.mjs",

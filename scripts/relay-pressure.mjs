@@ -1,3 +1,4 @@
+import {base,authHeader} from './refresh-service.mjs';
 import {page,reportURL} from '../dist/catalog/fotmob.mjs';
 import {sheetSource} from '../dist/live/soccer-sheets.mjs';
 import {directory,shotRow} from '../dist/live/shot-recovery.mjs';
@@ -12,9 +13,9 @@ async function read(url){
 }
 async function site(body){
  if(!process.env.SITE_ACCESS)throw Error('Missing private access');
- const r=await fetch('https://formline-match-lab.yukiiithegreat.chatgpt.site/api/picks',{
+ const r=await fetch(base+'picks',{
   method:body?'POST':'GET',redirect:'error',signal:AbortSignal.timeout(45000),
-  headers:{'OAI-Sites-Authorization':'Bearer '+process.env.SITE_ACCESS,'X-Formline-Job':'shot-relay'},
+  headers:{[authHeader]:'Bearer '+process.env.SITE_ACCESS,'X-Formline-Job':'shot-relay'},
   body:body?JSON.stringify(body):undefined});
  if(!r.ok)throw Error('Relay HTTP '+r.status);
  return r.json();

@@ -1,5 +1,8 @@
 // Only these requests can receive the private Site credential.
-const base='https://formline-match-lab.yukiiithegreat.chatgpt.site/api/';
+const worker=process.env.FORMLINE_WORKER_ORIGIN;
+if(worker!==undefined&&!/^https:\/\/[a-z0-9-]+\.[a-z0-9-]+\.workers\.dev$/.test(worker))throw Error('Invalid Worker origin');
+export const base=(worker||'https://formline-match-lab.yukiiithegreat.chatgpt.site')+'/api/';
+export const authHeader=(worker?'':'OAI-Sites-')+'Authorization';
 export const minute=60_000;
 export function retryAfter(value,now=Date.now()){
  return /^\d+$/.test(value??'')?now+Number(value)*1000:Date.parse(value)||now+15*minute;
@@ -7,7 +10,7 @@ export function retryAfter(value,now=Date.now()){
 export function formline(token,send=fetch){
  async function request(path,job,method,body){
   const response=await send(base+path,{method,redirect:'error',signal:AbortSignal.timeout(60000),
-   headers:{'OAI-Sites-Authorization':'Bearer '+token,'X-Formline-Job':job,'Content-Type':'application/json'},
+   headers:{[authHeader]:'Bearer '+token,'X-Formline-Job':job,'Content-Type':'application/json'},
    body:body===undefined?undefined:JSON.stringify(body)});
   if(!response.ok){
    const e=Error('Private site HTTP '+response.status);
