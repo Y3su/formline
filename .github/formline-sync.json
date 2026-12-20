@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "sourceCommit": "386c0df0fcf13c3273cc2fd7ca442ad154e7c88a",
+  "sourceCommit": "b819b8e57031d16f403cd95ec5a9e415b24619c6",
   "paths": [
     "DIVISIONS.md",
     "TOP-PRICES.md",
@@ -202,6 +202,7 @@
     "dist/live/extra-clocks.mjs",
     "dist/live/feed.mjs",
     "dist/live/first-goal-panel.mjs",
+    "dist/live/history-backfill.mjs",
     "dist/live/lineup-service.mjs",
     "dist/live/lineup-watch.mjs",
     "dist/live/match-lab.mjs",
@@ -286,6 +287,8 @@
     "scripts/extend-clocks.mjs",
     "scripts/fit-five.mjs",
     "scripts/formline-refresh.mjs",
+    "scripts/history-collect.mjs",
+    "scripts/history-sync.mjs",
     "scripts/lineup-replay.mjs",
     "scripts/parse-uefa-sheets.py",
     "scripts/reconcile-opening-expansion.mjs",
@@ -320,6 +323,7 @@
     "tests/early-divisions.test.mjs",
     "tests/first-goal-pair.test.mjs",
     "tests/five-ml.test.mjs",
+    "tests/history-backfill.test.mjs",
     "tests/international-soccer.test.mjs",
     "tests/lineup-replay.test.mjs",
     "tests/lineup-service.test.mjs",

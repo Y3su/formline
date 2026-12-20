@@ -1,3 +1,4 @@
+import {mergeHistory} from './history-backfill.mjs';
 import extra from '../data/additional-clocks.json' with {type:'json'};
 import {sampleFor,covered} from './verified-clocks.mjs';
 import {minuteLeague,minuteRows,minuteHistory} from './minute-goals.mjs';
@@ -41,7 +42,8 @@ export function teamClocks(event,id,previous,cutoff,history=[]){
    });
   }
  }
- asOf??=rows.map(r=>r[8]).sort().at(-1);
+ if(!wsl)rows=mergeHistory(rows,id,cutoff,names);
+ asOf=[asOf,...rows.filter(r=>!r[9]).map(r=>r[8])].filter(Boolean).sort().at(-1)??rows.map(r=>r[8]).sort().at(-1);
  const games=(side,season)=>{
   const team=ids[side];
   if(!team||ids[0]===ids[1])return null;
@@ -50,11 +52,11 @@ export function teamClocks(event,id,previous,cutoff,history=[]){
    const home=h===team,opponent=home?a:h;
    const early=goals.filter(g=>g[1]>=0&&(minutes?g[1]<=5:g[1]<300));
    return {id:key,start,side:home?'Home':'Away',opponent:names.get(opponent)??'Opponent #'+opponent,
-    link:minute?url:undefined,source:url,checkedAt,minutes,
+    link:minute||minutes?url:undefined,source:url,checkedAt,minutes,
     for:early.filter(g=>g[0]===team).map(g=>g[1]),against:early.filter(g=>g[0]===opponent).map(g=>g[1])};
   }).sort((a,b)=>date(b.start)-date(a.start));
   return {matches,through:matches[0]?.start,missing:group.length-matches.length,
    goalsFor:matches.reduce((n,g)=>n+g.for.length,0),goalsAgainst:matches.reduce((n,g)=>n+g.against.length,0)};
  };
- return {games,source,asOf,minute};
+ return {games,source,asOf,minute:minute||rows.some(r=>r[9]===true)};
 }

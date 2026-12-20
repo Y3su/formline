@@ -1,3 +1,4 @@
+import {loadHistory,historyCache,mergeHistory} from './history-backfill.mjs';
 import {covered,loadClocks} from './verified-clocks.mjs';
 import {minuteLeague,refreshMinutes} from './minute-goals.mjs';
 import {teamClocks} from './team-clocks.mjs';
@@ -38,6 +39,7 @@ export const openingReplayAt = savedAt;
 export function refreshOpeningHistory(event, changed) {
   const league=openingCompetitionId(event);
   if(!league||!event.providerId||event.openingReplay||!(time(event.start)>Date.now()))return;
+  loadHistory(league,changed);
   if(covered(league))return loadClocks(league,changed);
   if(minuteLeague(event,league))return refreshMinutes(league,changed);
   refreshOpeningArchive(matchupLeagues(event,league),changed);
@@ -100,14 +102,15 @@ function matchupLeagues(event,league) {
 export function historyTotals(league,id,season,at) {
   const sample=archive.competitions[league];
   if (!sample || !id || (sample.teams && !sample.teams.includes(id))) return null;
-  const rows = sample.rows.filter(row=>row[1]===season && (row[3]===id || row[4]===id) && time(row[2])+21600000<=time(at) &&
-    (!row[9] || time(row[9])<=time(at)));
+  const labels=new Map();
+  const rows = mergeHistory(sample.rows,league,at,labels).filter(row=>row[1]===season && (row[3]===id || row[4]===id) && time(row[2])+21600000<=time(at) &&
+    (typeof row[9]==='boolean'||!row[9] || time(row[9])<=time(at)));
   if(!rows.length)return null;
-  const matches = rows.toSorted((a,b)=>time(b[2])-time(a[2])).flatMap(([matchId,,start,home,away,goals,phase,source,checkedAt])=>goals===null?[]:[{
-    id:matchId,start,side:home===id?'Home':'Away',opponent:archive.names[home===id?away:home],
+  const matches = rows.toSorted((a,b)=>time(b[2])-time(a[2])).flatMap(([matchId,,start,home,away,goals,phase,source,checkedAt,precision])=>goals===null?[]:[{
+    id:matchId,start,side:home===id?'Home':'Away',opponent:labels.get(home===id?away:home)??archive.names[home===id?away:home]??'Opponent #'+(home===id?away:home),minutes:precision===true,
     for:goals.filter(goal=>goal[0]===id).map(goal=>goal[1]),against:goals.filter(goal=>goal[0]!==id).map(goal=>goal[1]),
     phase,source,checkedAt }]);
-  return { through: new Date(Math.min(time(sample.through),time(at))).toISOString(), missing: rows.length-matches.length, matches,
+  return { through: new Date(Math.min(Math.max(time(sample.through),time(matches[0]?.start) || 0),time(at))).toISOString(), missing: rows.length-matches.length, matches,
     goalsFor:matches.reduce((n,row)=>n+row.for.length,0),goalsAgainst:matches.reduce((n,row)=>n+row.against.length,0) };
 }
 
@@ -172,10 +175,13 @@ export function openingHistoryPanel(event,previous=false,at,forecast,history=[])
   const other=teamClocks(event,league,previous,cutoff,history);
   if(!other&&!Object.hasOwn(archive.competitions,league))return unavailable('No verified team goal times for this competition and provider.');
   const comparison=[];
+  const sync=historyCache.get(league);
+  let minuteOnly=false;
   const cards=['home','away'].map(side=>{
     const team=event[side], id=teamId(team), domestic=domesticLeague(event,id,league);
     const old=!other&&previous&&previousTier(historyIndex,league,id,current,time(cutoff));
     const stats=other?other.games(Number(side==='away'),selected):historyTotals(old||league,id,selected,cutoff);
+    if(stats?.matches.some(m=>m.minutes))minuteOnly=true;
     const n=stats?.matches.length??0;
     const rate=key=>n?(100*stats.matches.filter(m=>m[key].length).length/n).toFixed(1)+'%':'—';
     comparison.push('<tr><th scope="row">'+e(team.name)+(old?' · '+e(openingExpansion[old].name):'')+'</th><td>'+
@@ -196,13 +202,13 @@ export function openingHistoryPanel(event,previous=false,at,forecast,history=[])
   }).join(''):'';
   return '<section class="card card-pad goal-history" aria-label="Early goal history"><div class="block-title">'+
     '<h2>Goals before 05:00 by team</h2><p>Choose a goal count to see the matches behind it.</p></div>'+
-    comparisonText(forecast)+(other?.minute?'<p class="source-line">FotMob reports minutes 1–5 when seconds are missing. A 5′ goal cannot confirm the exact cutoff.</p>':'')+
+    comparisonText(forecast)+(minuteOnly||other?.minute?'<p class="source-line">Minute-only reports count minutes 1–5 when seconds are missing. A 5′ goal cannot confirm the exact cutoff.</p>':'')+
     '<div class="segment goal-season" aria-label="Goal history season">'+[false,true].map(old=>'<button type="button" data-action="goal-season" data-id="'+
       (old?'previous':'current')+'" aria-pressed="'+(previous===old)+'" class="'+(previous===old?'active':'')+'">'+
       (old?'Previous season':'This season')+'</button>').join('')+'</div><p class="source-line">Season '+(calendar?selected:seasonLabel(selected))+'</p>'+
     '<table class="early-rates"><thead><tr><th>Team</th><th>Verified</th><th>Scored</th><th>Conceded</th></tr></thead><tbody>'+
     comparison.join('')+'</tbody></table><p class="source-line">Rates count matches with timing records. A game can count in both columns. — means no verified sample.</p>'+
-    '<div class="goal-team-grid">'+cards+'</div>'+status+'</section>';
+    '<div class="goal-team-grid">' +cards+'</div>'+status+(!at&&sync?'<p class="source-line">Supplemental reports · '+(sync.success?'Last successful check '+e(ph(sync.success))+' PHT':'No successful check yet')+(sync.failed?' · Incomplete check. Saved records retained.':'')+(sync.conflicts?' · Conflicting reports excluded.':'')+'</p>':'')+'</section>';
 }
 
 function fullTable(league, table, ids) {

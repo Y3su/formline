@@ -1,3 +1,5 @@
+import {historyResponse} from './history-backfill.mjs';
+import {extraClock} from './extra-clocks.mjs';
 import {womenResponse} from './women-study.mjs';
 import {ledgerResponse,pickJob,applyLineup} from "./pick-service.mjs";
 import {monitorResponse,savedGame} from './lineup-service.mjs';
@@ -134,6 +136,11 @@ function renderer(env) {
 }
 export async function apiResponse(request,env={}) {
   const url = new URL(request.url);
+  if(url.pathname==='/api/picks'&&url.searchParams.has('teamHistory')){
+    const id=url.searchParams.get('teamHistory');
+    if(!covered(id)&&!extraClock(id)&&!Object.hasOwn(openingExpansion,id)&&!Object.hasOwn(resultFeeds,id))return new Response(null,{status:404});
+    return historyResponse(request,env.BUCKET,id);
+  }
   if(url.pathname==='/api/picks'&&url.searchParams.has('women'))return womenResponse(request,env.BUCKET);
   if(url.pathname==='/api/lineup-monitor')return monitorResponse(request,env.BUCKET,state=>pickJob(state,env.BUCKET,refreshOpeningResults,renderer(env)));
   if(['/api/picks','/api/top-prices'].includes(url.pathname))return ledgerResponse(request,env,refreshOpeningResults,renderer(env));

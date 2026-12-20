@@ -23,9 +23,9 @@ export function germanReport(body,score){
  if(!items.length)return;
  // DFB repeats a goal in the timeline and the team-specific list.
  const goals=[...new Map(items.filter(t=>t.includes('icon-goal--')).map(t=>[
-  t.match(/history-minute">\s*([^<]+)/)?.[1].trim()+'@'+t.match(/\d+:\d+&nbsp;/)?.[0],t])).values()];
+  t.match(/history-minute">\s*([^<]+)/)?.[1].trim()+'@'+t.match(/(?:&nbsp;|\s)(\d+:\d+)(?:&nbsp;|\s)/)?.[1],t])).values()];
  const minutes=goals.map(t=>Number(t.match(/history-minute">\s*(\d+)(?:\+\d+)?'/)?.[1]));
- const scores=goals.map(t=>t.match(/(\d+):(\d+)&nbsp;/)?.slice(1).map(Number));
+ const scores=goals.map(t=>t.match(/(?:&nbsp;|\s)(\d+):(\d+)(?:&nbsp;|\s)/)?.slice(1).map(Number));
  if(minutes.some(n=>!(n>=1&&n<=90))||scores.some(x=>!x))return;
  scores.sort((a,b)=>a[0]+a[1]-b[0]-b[1]);
  let prev=[0,0];
