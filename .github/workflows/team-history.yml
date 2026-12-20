@@ -33,6 +33,8 @@ jobs:
         run: node scripts/history-sync.mjs plan "$RUNNER_TEMP/known.json"
       - name: Collect public match reports without credentials
         run: node scripts/history-collect.mjs "$RUNNER_TEMP/known.json" "$RUNNER_TEMP/reports.json"
+      - name: Recheck verified archival links outside current schedules
+        run: node .github/jobs/archived-goals.mjs "$RUNNER_TEMP/known.json" "$RUNNER_TEMP/reports.json"
       - name: Save and read back each competition
         env:
           SITE_ACCESS: ${{ secrets.FORMLINE_WORKER_KEY }}
