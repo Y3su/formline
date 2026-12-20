@@ -1,8 +1,10 @@
+import {transfer} from './scripts/owner-transfer.mjs';
 import assets from 'formline-assets';
 import { apiResponse } from './dist/live/api.mjs';
 export default {
   async fetch(request,env) {
     const path=new URL(request.url).pathname;
+    if (path==='/api/owner-device'||path==='/api/owner-archive')return transfer(request,env.BUCKET);
     if (path.startsWith('/api/')) return apiResponse(request,env);
     const asset=assets[path==='/'?'/index.html':path];
     if (!asset || !['HEAD','GET'].includes(request.method)) return new Response('Not found',{status:404});
