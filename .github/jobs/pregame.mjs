@@ -3,7 +3,23 @@ import {formline,refreshSoccer} from '../../scripts/refresh-service.mjs';
 
 const task=process.argv[2],token=process.env.SITE_ACCESS;
 delete process.env.SITE_ACCESS;
-const api=formline(token);
+// A sweep resumes from its persisted cursor. Never replay a price write.
+async function send(url,init){
+ const resumable=init.method==='GET'||new URL(url).pathname==='/api/lineup-monitor';
+ for(let attempt=0;;attempt++){
+  const target=new URL(url);
+  if(init.method==='GET')target.searchParams.set('check',Date.now());
+  const response=await fetch(target,init);
+  if(![502,503,504].includes(response.status))return response;
+  const detail=await response.clone().text();
+  const code=detail.match(/(?:error code: |Error )(1[01]\d\d)/i)?.[1]??'unavailable';
+  console.log('Worker',target.pathname,response.status,code);
+  if(!resumable||attempt>=3)return response;
+  await response.body?.cancel();
+  await new Promise(resolve=>setTimeout(resolve,2000*2**attempt));
+ }
+}
+const api=formline(token,send);
 const local=name=>process.env.RUNNER_TEMP+'/formline-'+name+'.json';
 const read=name=>JSON.parse(readFileSync(local(name),'utf8'));
 const save=(name,data)=>writeFileSync(local(name),JSON.stringify(data),{mode:0o600});
