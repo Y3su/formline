@@ -217,4 +217,4 @@ An independent GitHub runner checks FotMob every four hours. It posts compact hi
 
 ## Private hosting
 
-The optional [standalone deployment](docs/PRIVATE-HOSTING.md) uses a Google owner allowlist, Worker-first asset checks and D1. It restores the migrated device archive once per browser and supports encrypted offline five-minute snapshots. Automatic deployment stays disabled until the hosting environment is configured and verified.
+The optional [standalone deployment](docs/PRIVATE-HOSTING.md) uses a Google owner allowlist, Worker-first asset checks and D1. It restores the migrated device archive once per browser and supports encrypted offline five-minute snapshots. The Private hosting workflow tests pushes to main, publishes when enabled, and checks anonymous access after deployment.
