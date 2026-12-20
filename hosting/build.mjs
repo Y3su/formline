@@ -9,7 +9,7 @@ const src=fileURLToPath(new URL('../dist/',import.meta.url));
 await cp(src,assets,{recursive:true,filter:path=>path!==resolve(src,'server')});
 const save=(name,data)=>writeFile(resolve(assets,name),data);
 const html=await readFile(resolve(src,'index.html'),'utf8');
-await save('index.html',html.replace('</head>','<link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/icon192.png"><script type="module" src="/device.mjs"></script></head>'));
+await save('index.html',html.replace('./app.mjs','./start.mjs').replace('</head>','<link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/icon192.png"><script type="module" src="/device.mjs"></script></head>'));
 const uint=n=>{const b=Buffer.alloc(4);b.writeUInt32BE(n);return b};
 function chunk(name,bytes){
  const data=Buffer.concat([Buffer.from(name),bytes]);return Buffer.concat([uint(bytes.length),data,uint(crc32(data))]);
@@ -23,7 +23,7 @@ for(const size of [192,512]){
  await save('icon'+size+'.png',Buffer.concat([Buffer.from('89504e470d0a1a0a','hex'),chunk('IHDR',Buffer.concat([uint(size),uint(size),Buffer.from([8,2,0,0,0])])),chunk('IDAT',deflateSync(pixels)),chunk('IEND',Buffer.alloc(0))]));
 }
 await save('manifest.webmanifest',JSON.stringify({id:'/',start_url:'/',name:'Formline',short_name:'Formline',display:'standalone',theme_color:'#092c20',background_color:'#092c20',icons:[192,512].map(n=>({src:'/icon'+n+'.png',sizes:n+'x'+n,type:'image/png'}))}));
-for(const name of ['device.mjs','offline.html','sw.js'])await cp(new URL(name,import.meta.url),resolve(assets,name));
+for(const name of ['start.mjs','device.mjs','offline.html','sw.js'])await cp(new URL(name,import.meta.url),resolve(assets,name));
 const id=process.env.DATABASE_ID;
 if(!/^[a-f0-9-]{36}$/i.test(id))throw Error('Set DATABASE_ID');
 await writeFile(resolve(dir,'wrangler.json'),JSON.stringify({name:'formline',main:'../../hosting/worker.mjs',compatibility_date:'2026-06-01',minify:true,workers_dev:true,preview_urls:false,assets:{directory:'./assets',binding:'ASSETS',run_worker_first:true},d1_databases:[{binding:'DB',database_name:'formline-private',database_id:id}]}));

@@ -6,6 +6,11 @@ export default {
   const denied=await authorize(request,env);
   if(denied)return denied;
   const url=new URL(request.url);
+  if(url.pathname==='/api/device-copy'){
+   const record=await bucket(env.DB).get('transfer/device-v1');
+   if(!record)return new Response(null,{status:404});
+   return new Response(record.stream(),{headers:{'Content-Type':'application/json','Cache-Control':'private,no-store'}});
+  }
   if(url.pathname.startsWith('/api/')){
    const h=new Headers(request.headers);
    h.delete('Authorization');h.delete('Cookie');

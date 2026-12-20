@@ -7,8 +7,9 @@ export function bucket(db){
    if(!all.results.length)return null;
    const etag=all.results[0].etag;
    const blob=new Blob(all.results.map(r=>Uint8Array.from(r.value)));
-   const text=()=>new Response(blob.stream().pipeThrough(new DecompressionStream('gzip'))).text();
-   return {key,etag,text,json:async()=>JSON.parse(await text())};
+   const stream=()=>blob.stream().pipeThrough(new DecompressionStream('gzip'));
+   const text=()=>new Response(stream()).text();
+   return {key,etag,stream,text,json:async()=>JSON.parse(await text())};
   },
   async put(key,body,{onlyIf:cond}={}){
    const etag=crypto.randomUUID();

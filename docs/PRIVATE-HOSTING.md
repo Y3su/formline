@@ -27,10 +27,10 @@ Set DATABASE_ID in the build environment. A zero UUID is only for local tests. T
 
 ## Cutover and recovery
 
-The existing private jobs remain pointed at Sites until the new ledger is reconciled. Copy archived objects with their keys intact, verify counts and content, then repeat the delta after pausing writes. Browser-local picks and favorites require a separate transfer in each original browser. Avoid running two independent grading pipelines on a single ledger.
+Scheduled jobs use the main-only formline-results environment. Set FORMLINE_WORKER_ORIGIN to the HTTPS workers.dev origin and FORMLINE_WORKER_KEY to the dedicated JOB_KEY. The job key cannot open the dashboard or download the device archive. Never reuse the Sites credential.
 
 D1 Time Travel provides seven days of continuous recovery on Free. Use the Cloudflare dashboard to choose the last known good timestamp, pause writes, verify a backup and restore only with owner approval. Reconcile results before restarting jobs. For a code-only issue use the previous Worker version in Deployments. Keep the old Site available through cutover.
 
 Offline viewing is opt-in on each trusted device. Save a snapshot with a separate passphrase while connected. The offline page unlocks the saved five-minute estimates with their observation times. Signing out removes that copy. Existing device-local favorites and personal picks stay in that browser profile.
 
-The temporary migration helper is limited to the original owner-private deployment. It supports a user-initiated device copy and a paginated read-only export. Remove the helper after transfer.
+On first login each browser merges the original device archive with existing local records. Current local entries take precedence. Later edits remain device-local.
