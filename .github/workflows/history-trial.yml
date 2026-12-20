@@ -1,0 +1,33 @@
+name: Test additional team history
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/history-trial.yml']
+  workflow_dispatch:
+  schedule:
+    - cron: '4,34 * * * *'
+permissions:
+  contents: read
+concurrency:
+  group: formline-history-trial
+  cancel-in-progress: false
+jobs:
+  compare:
+    if: github.repository == 'Y3su/formline' && github.ref == 'refs/heads/main'
+    environment: formline-results
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24
+      - name: Check lock and grading safeguards
+        run: node --test tests/history-trial.test.mjs
+      - name: Lock, grade and verify the separate comparison
+        env:
+          SITE_ACCESS: ${{ secrets.FORMLINE_WORKER_KEY }}
+          FORMLINE_WORKER_ORIGIN: ${{ secrets.FORMLINE_WORKER_ORIGIN }}
+        run: node scripts/history-trial.mjs
