@@ -232,3 +232,11 @@ GitHub Actions runs the supplemental history collector every six hours. It scans
 A score mismatch, incomplete goal sequence, or ambiguous team match cannot establish an early-goal rate. Minutes stay separate from exact seconds. Failed checks retain saved records. This supplemental layer adds evidence to the team panel only. Forecast model training, settlement and the Top 10 keep their existing input rules.
 
 The main-only workflow uses the existing service key in the planning and write steps. The public collection step receives only previously seen match IDs. No credentials, reports or database exports are uploaded as workflow artifacts. To repeat the checks use **Actions → Backfill team goal history → Run workflow**.
+
+### Additional team history trial
+
+Open **Results → Top 10 · Additional team history**. GitHub Actions checks the PHT daily board twice an hour. The isolated trial locks only before the first candidate kicks off. It never rewrites picks or feeds model training. Earlier days cannot be reconstructed using later imports.
+
+The candidate starts with each frozen no-goal probability. It uses only new exact match clocks for either team in the same competition, first observed by the original lock. It excludes duplicate fixtures, separate minute-archive IDs and matches outside 6 hours to 540 days before lock. A shared match counts once. Weights halve every 180 days and use 65% weight for a different venue role. The weighted no-goal rate is shrunk toward the original probability with 36 prior games and capped at a three percentage point shift.
+
+Only full lists with verified outcomes for the union of both tens count. Compare paired Brier scores on the original ten and wins on each separately ranked ten. The 95% intervals resample paired PHT days 2,000 times. These are monitoring estimates. Manual review needs at least 30 affected settled days, an upper Brier difference below zero and a lower hit-rate difference of at least zero. Nothing is promoted automatically. Run **Actions → Test additional team history → Run workflow** to repeat the check.
