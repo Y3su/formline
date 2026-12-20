@@ -348,7 +348,7 @@ function review(games){
  const candidate=challenger(allFive);
  const band=metrics(allFive.filter(r=>r.m.p>=.85&&r.m.p<.95));
  return '<div class="page-head"><div><h1>'+(mine?'My picks':'Results')+'</h1><p>'+(mine?'Paper tracking on this device. Saved at the original model probability and available price.':'Model outcomes by kickoff date in PHT. Settlement follows the displayed Formline rules.')+'</p></div><button class="button" data-pk="refresh">'+icon("refresh")+'Refresh</button></div>'+
- (mine?'':labPanel(data,pickLink)+trialPanel(data.sourceTrial)+clockPanel(data.clockCoverage)+lossPanel(data.lossReview,data.training)+studyView(data.study))+'<div class="pk-bar">'+select('period','Period',{1:'Today',yesterday:'Yesterday',7:'Last 7 days',30:'Last 30 days',90:'Last 90 days',season:'Season from July',all:'All time'},period)+
+ (mine?'':historyPanel(data.historyTrial)+labPanel(data,pickLink)+trialPanel(data.sourceTrial)+clockPanel(data.clockCoverage)+lossPanel(data.lossReview,data.training)+studyView(data.study))+'<div class="pk-bar">'+select('period','Period',{1:'Today',yesterday:'Yesterday',7:'Last 7 days',30:'Last 30 days',90:'Last 90 days',season:'Season from July',all:'All time'},period)+
  (mine?'':select('market','Show',menu,stats.market)+select('stage','Forecast',{final:'Latest pregame',original:'First published'},stats.stage))+select('by','Group by',groups,stats.by)+'</div>'+
  (mine&&unique(list).length<list.length?'<p class="pk-alert">Several picks share a match. Their outcomes can be correlated.</p>':'')+
  (!mine&&stats.market==='top'?'<p class="pk-caption">Fixed PHT membership · '+five.filter(x=>x.g.fixed?.reconstructed).length+' reconstructed from earlier rankings. Open a pick to compare its locked and latest estimates.</p>':'')+resultStatus(list)+summary(list)+(mine?'':trialView(womenStudy,true)+trainingView(games))+performanceView(list,mine)+(list.length?'<details class="pk-analysis"><summary>Performance by '+groups[stats.by].toLowerCase()+'</summary>'+table(batch)+'</details>':'')+
@@ -481,3 +481,16 @@ export function pickPage(root,id,notify){
  if(!busy&&(!data||Date.now()-updated>60000))sync();else draw();
 }
 
+
+export function historyPanel(t){
+ if(!t)return '<p class="pk-caption">Additional team history · Waiting for the first Top 10 check.</p>';
+ const ci=a=>a?' · 95% interval for change '+a.map(x=>x.toFixed(5)).join(' to '):'';
+ return '<details class="pk-analysis" data-row="history-trial"><summary>Top 10 · Additional team history · '+e(t.status)+' · '+e(10*t.complete)+' graded</summary>'+
+ '<p>No goal before 05:00 · Separate test only. Live picks stay unchanged.</p>'+
+ '<p>'+e(t.today)+' PHT · '+e(t.phase)+' · '+e(t.adjusted)+' of '+e(t.candidates)+' candidates adjusted</p>'+
+ '<p>'+e(t.locked)+' days locked · '+e(t.short)+' short lists excluded · '+e(t.pending)+' awaiting verified results · '+e(t.complete)+' complete</p>'+
+ '<p>Across full lists · '+e(t.changed)+' probabilities changed · '+e(t.swaps)+' replacement picks</p>'+
+ (t.complete?'<p>Same matches · Brier score (lower is better)<br>Live '+e(t.brier.toFixed(5))+' → Test '+e(t.trialBrier.toFixed(5))+e(ci(t.errorDelta))+'</p>'+
+ '<p>Wins after reranking · Live '+e(t.hits)+' → Test '+e(t.alternative)+' out of '+e(10*t.complete)+e(ci(t.hitDelta))+' (win rate)</p>':'<p>No full day settled yet.</p>')+
+ '<p>'+e(t.affected)+' changed days settled. Review requires at least 30. Only exact timings available at the original lock count. Last checked '+e(ph(t.checked))+' PHT.</p></details>';
+}
