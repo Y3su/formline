@@ -24,7 +24,8 @@ jobs:
       - name: Identify due price checks
         id: targets
         env:
-          SITE_ACCESS: ${{ secrets.FORMLINE_RESULTS_ACCESS }}
+          SITE_ACCESS: ${{ secrets.FORMLINE_WORKER_KEY }}
+          FORMLINE_WORKER_ORIGIN: ${{ secrets.FORMLINE_WORKER_ORIGIN }}
         run: node .github/jobs/pregame.mjs targets
       - name: Install pinned browser driver
         if: steps.targets.outputs.ready == 'true'
@@ -39,15 +40,18 @@ jobs:
       - name: Save and verify Philippine observations
         if: steps.targets.outputs.ready == 'true'
         env:
-          SITE_ACCESS: ${{ secrets.FORMLINE_RESULTS_ACCESS }}
+          SITE_ACCESS: ${{ secrets.FORMLINE_WORKER_KEY }}
+          FORMLINE_WORKER_ORIGIN: ${{ secrets.FORMLINE_WORKER_ORIGIN }}
         run: node .github/jobs/pregame.mjs publish
       - name: Check lineup sources and verify saved forecasts
         if: ${{ !cancelled() }}
         env:
-          SITE_ACCESS: ${{ secrets.FORMLINE_RESULTS_ACCESS }}
+          SITE_ACCESS: ${{ secrets.FORMLINE_WORKER_KEY }}
+          FORMLINE_WORKER_ORIGIN: ${{ secrets.FORMLINE_WORKER_ORIGIN }}
         run: node .github/jobs/pregame.mjs lineups
       - name: Archive and compare women's pregame forecasts separately
         if: ${{ !cancelled() }}
         env:
-          SITE_ACCESS: ${{ secrets.FORMLINE_RESULTS_ACCESS }}
+          SITE_ACCESS: ${{ secrets.FORMLINE_WORKER_KEY }}
+          FORMLINE_WORKER_ORIGIN: ${{ secrets.FORMLINE_WORKER_ORIGIN }}
         run: node scripts/women-study.mjs

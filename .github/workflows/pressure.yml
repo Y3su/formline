@@ -25,5 +25,6 @@ jobs:
         run: node --test tests/shot-recovery.test.mjs
       - name: Refresh and verify isolated shot reports
         env:
-          SITE_ACCESS: ${{ secrets.FORMLINE_RESULTS_ACCESS }}
+          SITE_ACCESS: ${{ secrets.FORMLINE_WORKER_KEY }}
+          FORMLINE_WORKER_ORIGIN: ${{ secrets.FORMLINE_WORKER_ORIGIN }}
         run: node scripts/relay-pressure.mjs

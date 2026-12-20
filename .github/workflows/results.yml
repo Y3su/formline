@@ -19,17 +19,18 @@ jobs:
     steps:
       - name: Check pending matches and confirm saved timestamp
         env:
-          SITE_ACCESS: ${{ secrets.FORMLINE_RESULTS_ACCESS }}
+          SITE_ACCESS: ${{ secrets.FORMLINE_WORKER_KEY }}
+          FORMLINE_WORKER_ORIGIN: ${{ secrets.FORMLINE_WORKER_ORIGIN }}
         shell: bash
         run: |
           node --input-type=module <<'JS'
           // No checkout, third-party actions, or dependencies receive Site access.
           const token = process.env.SITE_ACCESS;
-          if (!token) throw Error('Missing results environment secret');
+          if (!token || !/^https:\/\/[a-z0-9-]+\.[a-z0-9-]+\.workers\.dev$/.test(process.env.FORMLINE_WORKER_ORIGIN)) throw Error('Missing results environment secret');
           async function request(path = '', method = 'GET') {
-            const response = await fetch('https://formline-match-lab.yukiiithegreat.chatgpt.site/api/picks' + path, {
+            const response = await fetch(process.env.FORMLINE_WORKER_ORIGIN+'/api/picks' + path, {
               redirect: 'error', method, signal: AbortSignal.timeout(60000),
-              headers: {'OAI-Sites-Authorization': 'Bearer ' + token, 'X-Formline-Job': 'results'}
+              headers: {'Authorization': 'Bearer ' + token, 'X-Formline-Job': 'results'}
             });
             if (!response.ok) throw Error('Formline HTTP ' + response.status);
             try { return await response.json() } catch { throw Error('Invalid response from Formline') }
@@ -76,9 +77,9 @@ jobs:
           console.log('Confirmed result sweep at', new Date(last).toISOString(), 'Matches checked:', checked);
           // Catch up missed pregame sweeps without waiting for the next cron tick.
           async function monitor(method='GET'){
-           const r=await fetch('https://formline-match-lab.yukiiithegreat.chatgpt.site/api/lineup-monitor',{
+           const r=await fetch(process.env.FORMLINE_WORKER_ORIGIN+'/api/lineup-monitor',{
             method,redirect:'error',signal:AbortSignal.timeout(60000),
-            headers:{'OAI-Sites-Authorization':'Bearer '+token,'X-Formline-Job':'pregame'}
+            headers:{'Authorization':'Bearer '+token,'X-Formline-Job':'pregame'}
            });
            if(!r.ok)throw Error('Pregame HTTP '+r.status);
            return r.json();

@@ -25,5 +25,6 @@ jobs:
         run: node --test tests/five-ml.test.mjs tests/loss-review.test.mjs
       - name: Train and verify private model
         env:
-          SITE_ACCESS: ${{ secrets.FORMLINE_RESULTS_ACCESS }}
+          SITE_ACCESS: ${{ secrets.FORMLINE_WORKER_KEY }}
+          FORMLINE_WORKER_ORIGIN: ${{ secrets.FORMLINE_WORKER_ORIGIN }}
         run: node scripts/train-five.mjs --publish
