@@ -1,0 +1,40 @@
+name: Backfill team goal history
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/team-history.yml']
+  workflow_dispatch:
+  schedule:
+    - cron: '31 2,8,14,20 * * *'
+permissions:
+  contents: read
+concurrency:
+  group: formline-team-history
+  cancel-in-progress: false
+jobs:
+  backfill:
+    if: github.repository == 'Y3su/formline' && github.ref == 'refs/heads/main'
+    environment: formline-results
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24
+      - name: Verify timing and source safeguards
+        run: node --test tests/history-backfill.test.mjs tests/team-clocks.test.mjs
+      - name: Load saved match identifiers
+        env:
+          SITE_ACCESS: ${{ secrets.FORMLINE_WORKER_KEY }}
+          FORMLINE_WORKER_ORIGIN: ${{ secrets.FORMLINE_WORKER_ORIGIN }}
+        run: node scripts/history-sync.mjs plan "$RUNNER_TEMP/known.json"
+      - name: Collect public match reports without credentials
+        run: node scripts/history-collect.mjs "$RUNNER_TEMP/known.json" "$RUNNER_TEMP/reports.json"
+      - name: Save and read back each competition
+        env:
+          SITE_ACCESS: ${{ secrets.FORMLINE_WORKER_KEY }}
+          FORMLINE_WORKER_ORIGIN: ${{ secrets.FORMLINE_WORKER_ORIGIN }}
+        run: node scripts/history-sync.mjs save "$RUNNER_TEMP/reports.json"
