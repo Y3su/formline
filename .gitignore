@@ -35,3 +35,6 @@ cookies*.json
 credentials*.json
 secrets*.json
 service-account*.json
+hosting/.wrangler/
+hosting/.dev.vars*
+hosting/.env*

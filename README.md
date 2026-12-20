@@ -214,3 +214,7 @@ The lab uses ESPN commentary for A-League pressure. For competitions with only F
 Run `node scripts/backtest-shot-pressure.mjs` to reconstruct the ESPN shots-only comparison using prior completed games. Add `--strict` to require pressure reports collected before prediction time. The retrospective exercise cannot verify FotMob accuracy. Only timestamped pregame trials count toward review.
 
 An independent GitHub runner checks FotMob every four hours. It posts compact historical counts and fixture identities to a separate private lab store. Formline stamps receipt time, verifies the write, and reads these reports on the next results sweep. Incomplete maps remain unavailable and are retried. The runner never writes to the published rankings.
+
+## Private hosting
+
+The optional [standalone deployment](docs/PRIVATE-HOSTING.md) uses a Google owner allowlist, Worker-first asset checks and D1. It includes encrypted offline five-minute snapshots. Automatic deployment stays disabled until the hosting environment is configured and verified.

@@ -1,0 +1,20 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>Formline offline</title><style>body{background:#082b20;color:white;font:16px/1.5 system-ui;margin:2em auto;padding:1em;max-width:40em}input,button{padding:1em;border-radius:12px;border:0;margin-bottom:8px}button{background:#c3ff87}p{border-bottom:1px solid #497361;padding:12px 0}</style>
+<h1>Formline · Offline</h1><p id="note">Saved estimates may be stale. Reconnect for lineup changes and results.</p>
+<form><input type=password autocomplete=off aria-label="Offline passphrase" placeholder="Offline passphrase" required><button>Unlock</button></form><main></main>
+<script>
+const form=document.querySelector('form'),note=document.querySelector('#note');
+const stamp=t=>new Date(t).toLocaleString('en-PH',{timeZone:'Asia/Manila'})+' PHT';
+form.onsubmit=async e=>{
+ e.preventDefault();
+ try{
+  const [salt,iv,bytes]=JSON.parse(localStorage.getItem('fl-offline-v1')).map(a=>Uint8Array.from(a));
+  const raw=await crypto.subtle.importKey('raw',new TextEncoder().encode(form.elements[0].value),'PBKDF2',false,['deriveKey']);
+  const key=await crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',iterations:600000,salt},raw,{name:'AES-GCM',length:256},false,['decrypt']);
+  const data=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv},key,bytes)));
+  form.remove();note.textContent='Offline · Saved '+stamp(data.at)+' · Pregame only. No live updates.';
+  for(const [a,b,t,observed,p] of data.rows){
+   const row=document.createElement('p');row.textContent=a+' vs '+b+' · '+stamp(t)+' · No goal before 05:00 '+(p*100).toFixed(1)+'% · Forecast '+stamp(observed);document.querySelector('main').append(row);
+  }
+ }catch{note.textContent='No saved copy or incorrect passphrase.'}
+};
+</script></html>
