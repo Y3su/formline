@@ -49,6 +49,13 @@ jobs:
           SITE_ACCESS: ${{ secrets.FORMLINE_WORKER_KEY }}
           FORMLINE_WORKER_ORIGIN: ${{ secrets.FORMLINE_WORKER_ORIGIN }}
         run: node .github/jobs/pregame.mjs lineups
+      - name: Capture the separate Top 10 comparison before kickoff
+        if: ${{ !cancelled() }}
+        timeout-minutes: 2
+        env:
+          SITE_ACCESS: ${{ secrets.FORMLINE_WORKER_KEY }}
+          FORMLINE_WORKER_ORIGIN: ${{ secrets.FORMLINE_WORKER_ORIGIN }}
+        run: node --input-type=module -e "import {capture} from './.github/jobs/capture-history.mjs'; await capture()"
       - name: Archive and compare women's pregame forecasts separately
         if: ${{ !cancelled() }}
         env:

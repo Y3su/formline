@@ -235,7 +235,7 @@ The main-only workflow uses the existing service key in the planning and write s
 
 ### Additional team history trial
 
-Open **Results → Top 10 · Additional team history**. GitHub Actions checks the PHT daily board twice an hour. The isolated trial locks only before the first candidate kicks off. It never rewrites picks or feeds model training. Earlier days cannot be reconstructed using later imports.
+Open **Results → Top 10 · Additional team history**. GitHub Actions checks for a new PHT daily board after each pregame refresh. A separate grading workflow is scheduled twice an hour. GitHub can delay scheduled jobs, so the panel shows the actual check time. A first kickoff missed by both jobs excludes that day. The isolated trial locks only before the first candidate kicks off. It never rewrites picks or feeds model training. Earlier days cannot be reconstructed using later imports.
 
 The candidate starts with each frozen no-goal probability. It uses only new exact match clocks for either team in the same competition, first observed by the original lock. It excludes duplicate fixtures, separate minute-archive IDs and matches outside 6 hours to 540 days before lock. A shared match counts once. Weights halve every 180 days and use 65% weight for a different venue role. The weighted no-goal rate is shrunk toward the original probability with 36 prior games and capped at a three percentage point shift.
 
