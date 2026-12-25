@@ -1,0 +1,44 @@
+name: Monitor lineup trial
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/lineup-trial.yml']
+  workflow_dispatch:
+  workflow_run:
+    workflows: ['Publish pregame updates']
+    types: [completed]
+    branches: [main]
+  schedule:
+    - cron: '6-56/10 * * * *'
+permissions:
+  contents: read
+concurrency:
+  group: formline-lineup-trial
+  cancel-in-progress: false
+jobs:
+  monitor:
+    if: github.repository == 'Y3su/formline' && github.ref == 'refs/heads/main' && (github.event_name != 'workflow_run' || github.event.workflow_run.head_repository.full_name == github.repository)
+    environment: formline-results
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24
+      - name: Verify pregame and isolation safeguards
+        run: node --test tests/xi-trial.test.mjs
+      - name: Request due match identities
+        env:
+          SITE_ACCESS: ${{ secrets.FORMLINE_WORKER_KEY }}
+          FORMLINE_WORKER_ORIGIN: ${{ secrets.FORMLINE_WORKER_ORIGIN }}
+        run: node scripts/xi-sync.mjs plan "$RUNNER_TEMP/plan.json"
+      - name: Check FotMob without credentials
+        run: node scripts/xi-collect.mjs "$RUNNER_TEMP/plan.json" "$RUNNER_TEMP/xi.json"
+      - name: Cross-check saved confirmations and verify isolated results
+        env:
+          SITE_ACCESS: ${{ secrets.FORMLINE_WORKER_KEY }}
+          FORMLINE_WORKER_ORIGIN: ${{ secrets.FORMLINE_WORKER_ORIGIN }}
+        run: node scripts/xi-sync.mjs save "$RUNNER_TEMP/xi.json"
