@@ -1,5 +1,5 @@
 import {scouting,previewReader} from './xi-scout.mjs';
-import {historyPlan,saveHistory,applyHistory} from './xi-history.mjs';
+import {historyPlan,saveHistory,retryRoster,applyHistory} from './xi-history.mjs';
 import labels from '../data/style-names.json' with {type:'json'};
 import {lineupName} from '../core/opening-goal.mjs';
 import {compareXI,estimateXI,identity,reliability,validXI,provider} from '../core/xi-trial.mjs';
@@ -117,6 +117,10 @@ export async function xiResponse(request,bucket,ledger,labKey){
   }
   observe(r,g,v,x,history,at);
   if(r[x.kind])state.records[id]=r;
+ }
+ for(const r of Object.values(state.records)){
+  const game=index.get(r.id);
+  if(game?.code==='aus.w.1')retryRoster(game,r,women.styles[game.code]??[],Date.now());
  }
  await applyHistory(bucket,state,index);
  const end=Date.now();

@@ -103,3 +103,25 @@ export async function applyHistory(bucket,state,index){
   if(doc)supplement(g,r,doc,Date.now());
  }
 }
+
+// Match the club's short spelling to its verified ESPN player record.
+// https://wswanderersfc.com.au/player/talia-younis/
+// https://www.espn.com/soccer/player/_/id/3144820/talia-marie-younis
+export function retryRoster(g,r,history,now){
+ const x=r.confirmed??r.predicted??r.reported,v=g.history.at(-1);
+ if(!x||x.estimate||r.conflict||!v?.early||g.code!=='aus.w.1'||!g.teams.includes('20283')||
+   !(ms(x.saved)<=now&&now+2000<ms(g.start))||g.missing||g.result)return;
+ const side=g.teams.indexOf('20283'),team=x.names[side];
+ if(!team.some(n=>lineupName(n)==='taliayounis'))return;
+ const names=x.names.map((list,i)=>i===side?list.map(n=>lineupName(n)==='taliayounis'?'Talia Marie Younis':n):list);
+ if(new Set(names[side].map(lineupName)).size!==11)return;
+ const rows=history.filter(t=>ms(t.seen)<=now&&(!t.available||ms(t.available)<=now)&&ms(t.start)+21600000<=now&&ms(g.start)-ms(t.start)<=365*day);
+ const example=rows.find(t=>(t.h==='20283'||t.a==='20283')&&t.stats[Number(t.a==='20283')].xi.includes('taliamarieyounis'));
+ if(!example)return;
+ const estimate=estimateXI(g,v,{...x,names},rows,now);
+ if(!estimate)return;
+ const at=new Date(now).toISOString();
+ x.estimate={...estimate,historyAt:at,baselineAt:v.at,historySource:'ESPN',historyCount:rows.length,example:example.id};
+ x.historyEvidence={names,teams:g.teams,playerId:'3144820',matchIds:rows.filter(t=>g.teams.includes(t.h)||g.teams.includes(t.a)).map(t=>t.id)};
+ (r.revisions??=[]).push({kind:x.kind,saved:at,source:'ESPN roster reconciliation',p:estimate.q});
+}

@@ -95,3 +95,18 @@ test('ESPN history requires matched event, team order and complete starting elev
  const match={...g,code,provider:'123'};
  assert.throws(()=>addHistory({},{code,links:[{id:g.id,start,teams,fixture:'124'}],rows:[],tried:[]},new Map([[g.id,match]]),now),/Incorrect ESPN/);
 });
+import {retryRoster} from '../dist/live/xi-history.mjs';
+test('club short names require the correct team and an actual historical XI, with no duplicate credit',()=>{
+ const match={...g,code:'aus.w.1',teams:['20283','22']};
+ const record={predicted:{kind:'predicted',saved:at,names:[['Talia Younis',...names[0].slice(1)],names[1]]}};
+ const rows=Array.from({length:32},(_,i)=>({id:String(i),h:'20283',a:'22',seen:at,start:past,
+  stats:[['taliamarieyounis',...names[0].slice(1).map(n=>n.toLowerCase().replace(' ',''))],names[1].map(n=>n.toLowerCase().replace(' ',''))].map(xi=>({xi,shots:1,box:1,corners:0,shooters:[xi[0]]}))}));
+ retryRoster({...match,teams:['99','22']},record,rows,now);
+ retryRoster(match,record,rows.slice(0,4),now);
+ assert.ok(!record.predicted.estimate);
+ retryRoster(match,record,rows,now);
+ retryRoster(match,record,rows,now);
+ assert.equal(record.predicted.estimate.matched[0],11);
+ assert.equal(record.predicted.names[0][0],'Talia Younis');
+ assert.equal(record.revisions.length,1);
+});
