@@ -1,3 +1,4 @@
+import {captureImpact} from '../core/impact-audit.mjs';
 import {scouting,previewReader} from './xi-scout.mjs';
 import {historyPlan,saveHistory,retryRoster,applyHistory} from './xi-history.mjs';
 import labels from '../data/style-names.json' with {type:'json'};
@@ -76,6 +77,10 @@ export async function xiResponse(request,bucket,ledger,labKey){
  if(request.headers.get('X-Formline-Job')!=='shot-relay'||request.headers.has('Origin'))return reply({},403);
  const action=new URL(request.url).searchParams.get('xiTrial');
  const entry=await bucket.get(xiKey),state=await entry?.json()??{records:{},checks:{}};
+ if(action==='verify'&&request.method==='GET'){
+  return reply({at:state.report?.at,records:Object.values(state.records).filter(r=>r.confirmed&&!r.conflict&&r.audits?.length)
+   .sort((a,b)=>ms(b.start)-ms(a.start)).slice(0,100).map(r=>({id:r.id,start:r.start,confirmed:r.confirmed,standing:r.standing,audits:[r.audits.at(-1)]}))});
+ }
  if(action==='report')return reply(state.report??{});
  const {groups,ranking}=await ledger(),now=Date.now();
  const index=new Map(groups.flatMap(d=>[...(d.outlook??[]),...d.games]).map(g=>[g.id,g]));
@@ -156,7 +161,11 @@ export async function xiResponse(request,bucket,ledger,labKey){
    locked:daily?.some(t=>t.id===id&&!t.reconstructed&&ms(t.at)<ms(r.start)),checked:new Date(end).toISOString()};
  }
  for(const [id,x] of Object.entries(state.checks))if(ms(x.start)<=end)delete state.checks[id];
+ captureImpact(state,index,groups.flatMap(d=>d.games),ranking,end);
  state.report=reportFor(state,end);
+ state.report.audits=Object.values(state.records).filter(r=>r.audits?.length&&!r.conflict)
+  .sort((a,b)=>ms(b.start)-ms(a.start)).slice(0,100).map(r=>({name:r.name,start:r.start,audit:r.audits.at(-1)}));
+ state.report.tracked=Object.keys(state.impactCache).length;
  const ok=await bucket.put(xiKey,JSON.stringify(state),{onlyIf:entry?{etagMatches:entry.etag}:{etagDoesNotMatch:'*'}});
  return ok?reply({at:state.report.at}):reply({},409);
 }

@@ -1,3 +1,4 @@
+import {impactReview} from '../impact-review.mjs';
 import {lineupName} from '../core/opening-goal.mjs';
 import {e,ph,pct,sourceLink} from '../views.mjs';
 const sides=['home','away'];
@@ -42,6 +43,7 @@ export function impact(event,data,revisions,compare){
  const change=k=>[before,after].map(x=>x.forecast.expected[k].toFixed(2)).join(' → ');
  return '<p>'+e(event[s].name)+' &middot; Goals projected '+change(s)+' &middot; Goals allowed '+change(sides[1-i])+'</p>';
  }).join(''):c?'<p>No comparable saved forecasts yet. Confirmation alone does not imply an odds change.</p>':'')+
+ (c?impactReview(data?.lineupEvidence?.audit):'')+
  (trial?'<p><strong>No goal before 05:00 · trial only</strong><br>Probability / fair odds<br>Baseline '+price(trial.p)+' → Confirmed XI '+price(trial.q)+'</p>':'')+
  '<p><strong>No goal before 05:00 · daily ranking</strong><br>'+
  (r?.rank?(r.prior?rank(r.prior)+' → ':'')+rank(r.rank)+' · Rank recorded '+stamp(r.changed):'No saved rank')+

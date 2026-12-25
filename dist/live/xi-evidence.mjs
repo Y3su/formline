@@ -22,7 +22,7 @@ export function matchEvidence(event,state){
  }
  const sheet=x=>x&&Date.parse(x.at)<Date.parse(event.start)?{names:x.names,at:x.at,source:{name:x.source,url:x.url},estimate:x.estimate}:undefined;
  const preview=[r?.latest,r?.predicted].find(x=>x?.kind==='predicted'&&(!r.confirmed||Date.parse(x.at)<=Date.parse(r.confirmed.at)));
- return {standing:r?.standing,preview:sheet(preview),confirmed:r?.conflict?undefined:sheet(r?.confirmed),original:r?.predicted?.url,checked:check?.at,failed:check?.failed,conflict:r?.conflict,rows:[...rows.values()]};
+ return {audit:r?.audits?.at(-1),standing:r?.standing,preview:sheet(preview),confirmed:r?.conflict?undefined:sheet(r?.confirmed),original:r?.predicted?.url,checked:check?.at,failed:check?.failed,conflict:r?.conflict,rows:[...rows.values()]};
 }
 export async function lineupEvidence(event,bucket){
  if(!bucket||event.sport!=='soccer')return;

@@ -1,3 +1,4 @@
+import {impactReview} from './impact-review.mjs';
 import {e,ph} from './views.mjs';
 const when=t=>e(ph(t))+' PHT',pct=p=>(100*p).toFixed(2)+'%';
 const names={predicted:'Predicted XI',reported:'Reported · unconfirmed',confirmed:'Confirmed XI',conflict:'Conflicting reports'};
@@ -23,6 +24,8 @@ export function xiPanel(t){
  '<p>'+e(t.upcoming)+' upcoming checked · '+e(t.failed)+' unavailable · '+e(t.conflicts)+' conflicts in trial</p>'+
  '<p>Saved matches · '+e(t.counts.predicted)+' predicted · '+e(t.counts.reported)+' reported · '+e(t.counts.confirmed)+' confirmed. A match can appear in several stages.</p>'+
  (t.sources?.length?'<p>'+t.sources.map(x=>e(x.name)+' '+e(x.n)).join(' · ')+'<br>'+e(t.scored)+' with enough player history for a probability comparison</p>':'')+
+ '<h3>Automatic lineup checks</h3><p>'+e(t.tracked??0)+' fixtures monitored · Up to 100 recent confirmations</p>'+
+ ((t.audits??[]).map(x=>'<details><summary>'+e(x.name)+' · '+when(x.start)+'</summary>'+impactReview(x.audit)+'</details>').join('')||'<p>Waiting for confirmed starting elevens.</p>')+
  t.fixtures.map(item).join('')+'<h3>Starting lineup accuracy</h3>'+
  (t.reliability.map(s=>'<p>'+e(s.source)+' · '+e(s.matched)+' of '+e(22*s.n)+' names matched ('+pct(s.matched/(s.n*22))+') · '+e(s.independent)+' of '+e(s.n)+' matches checked against another source</p>').join('')||'<p>Waiting for paired predicted and confirmed lineups.</p>')+
  '<h3>Probability accuracy</h3><p>Lower Brier scores are better. Each comparison uses the live probability at the same check. The Top 10 subset tracks actual picks only.</p>'+

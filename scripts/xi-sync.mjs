@@ -9,7 +9,16 @@ async function request(task,body){
  return response.json();
 }
 const [task,path]=process.argv.slice(2);
-if(task==='history-plan'){
+if(task==='verify-impact'){
+ const {verifyImpact}=await import('./verify-impact.mjs');
+ const data=await request('verify');
+ if(!data.at||!Array.isArray(data.records))throw Error('No audit response');
+ const t=verifyImpact(data.records);
+ const summary=['Lineup impact checks at '+data.at,'Confirmed panels checked '+t.verified,'Matching submitted XIs in published forecasts '+t.applied,'Incomplete comparisons '+t.missing,'Changed probability '+t.probability,'Changed fair odds '+t.odds,'Changed rank '+t.rank,'Changed Top 10 membership '+t.membership];
+ if(!t.verified)summary.push('Waiting for the first confirmed lineup pair.');
+ console.log(summary.join('\n'));
+ if(process.env.GITHUB_STEP_SUMMARY)fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY,summary.join('  \n')+'\n');
+}else if(task==='history-plan'){
  const plan=await request('history');
  if(!Array.isArray(plan.groups))throw Error('Invalid league plan');
  fs.writeFileSync(path,JSON.stringify(plan));
