@@ -68,3 +68,16 @@ test('Portugal fallback checks kickoff, status and freshness',()=>{
  assert.ok(!portugueseXI(game,html.replace('Santa Clara','Other'),url,at));
  assert.ok(!portugueseXI(game,html.replace(String(now/1000),'123'),url,at));
 });
+import {scoutXI} from '../scripts/xi-scout.mjs';
+test('ScoutingStats links by team field even when away comes first and never infers confirmation',()=>{
+ const game={...g,code:'aus.w.1',home:'Melbourne City',away:'Sydney FC'};
+ const url='https://scoutingstats.ai/a-league-women/melbourne-city-w-v-sydney-fc-w/123';
+ const club=(name,i)=>({'@type':'SportsTeam',name,athlete:names[i].map((n,j)=>({'@type':'Person',name:n,url:'https://scoutingstats.ai/player/player-'+(i*11+j+1)+'/'}))});
+ const event={'@type':'SportsEvent',url,sport:'Soccer',eventStatus:'https://schema.org/EventScheduled',startDate:start,
+  organizer:{name:'A-League Women',url:'https://scoutingstats.ai/league/1583/a-league-women'},awayTeam:club('Sydney FC W',1),homeTeam:club('Melbourne City W',0)};
+ const html='<p id="p11-board-h">Projected line-ups</p><script type="application/ld+json">'+JSON.stringify(event)+'</script>';
+ const read=h=>scoutXI(game,h,url,at);
+ assert.deepEqual(read(html).names,names);
+ assert.equal(read(html.replace('Projected','Predicted')).kind,'predicted');
+ for(const bad of [html.replace('Projected','Confirmed'),html.replace('1583','1234'),html.replace('Sydney FC W','Sydney FC'),html.replace('player-12/','player-1/'),html.replace(start,past)])assert.ok(!read(bad));
+});

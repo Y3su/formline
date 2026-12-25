@@ -9,6 +9,8 @@ export const identity=names=>JSON.stringify(names.map(team=>team.map(lineupName)
 export function provider(x,code){
  if(/^https:\/\/www\.fotmob\.com\/match\/\d+$/.test(x.url))return 'FotMob';
  if(x.kind!=='predicted')return;
+ const scout={'aus.w.1':'a-league-women','afc.champions':'afc-champions-league-elite'}[code];
+ if(scout&&/^https:\/\/scoutingstats\.ai\/[a-z0-9-]+\/[a-z0-9-]+\/\d+$/.test(x.url)&&x.url.split('/')[3]===scout)return 'ScoutingStats';
  const slug={'bel.1':'belgium-first-division-a','por.1':'portugal-primeira-liga','afc.champions':'afc-champions-league'}[code];
  if(slug&&x.url?.startsWith('https://www.sportsgambler.com/lineups/football/'+slug+'/#lineup')&&/#lineup\d+$/.test(x.url))return 'SportsGambler';
  if(code==='ita.2'&&x.url==='https://www.fiuh.it/probabili-formazioni/serie-b/')return 'FIUH!';

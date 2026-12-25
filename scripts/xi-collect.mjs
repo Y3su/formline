@@ -1,3 +1,4 @@
+import {scouting} from './xi-scout.mjs';
 import {moreXI} from './xi-more.mjs';
 import fs from 'node:fs';
 import {readSupplement,sheetSource} from '../dist/live/soccer-sheets.mjs';
@@ -5,7 +6,7 @@ import {alternatives,secondary} from './xi-sources.mjs';
 import {validXI} from '../dist/core/xi-trial.mjs';
 const [input,output]=process.argv.slice(2);
 const {games}=JSON.parse(fs.readFileSync(input)),rows=[],cache=new Map();
-const limited=new Set(),hosts=['www.sportsgambler.com','nerdytips.com','mediapronos.com','www.fotmob.com','www.thestatszone.com','www.sportsmole.co.uk','www.fiuh.it'];
+const limited=new Set(),hosts=['scoutingstats.ai','www.sportsgambler.com','nerdytips.com','mediapronos.com','www.fotmob.com','www.thestatszone.com','www.sportsmole.co.uk','www.fiuh.it'];
 const start=Date.now();
 async function get(url){
  if(!cache.has(url))cache.set(url,(async()=>{
@@ -30,6 +31,7 @@ for(const g of games){
   report=await readSupplement(event,g.code,url=>{if(url.startsWith('https://www.fotmob.com/match/'))fixture=url.split('/').at(-1);return get(url)},true);
  }catch{primaryFailed=true}
  if(!report)try{report=await secondary(g,get)}catch{fallbackFailed=true}
+ if(!report)try{report=await scouting(g,get)}catch{fallbackFailed=true}
  if(!report&&!primaryFailed)try{report=await moreXI(g,fixture,get)}catch{fallbackFailed=true}
  if(report&&!validXI(report,g.start,Date.now(),g.code)){report=null;fallbackFailed=true}
  rows.push({id:g.id,report,failed:!report&&(primaryFailed||fallbackFailed),primaryFailed});
