@@ -1,0 +1,26 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {australianReport,leagueURL} from '../scripts/xi-official.mjs';
+import {matchEvidence} from '../dist/live/xi-evidence.mjs';
+import {pregamePanel} from '../dist/live/pregame-panel.mjs';
+const at='2026-12-28T05:00:00Z',start='2026-12-28T06:00:00Z';
+const g={home:'Western Sydney ',away:'Canberra United',start,code:'aus.w.1'};
+const m={competition:{code:'ALW',id:'9p3nnxhdjahfn8qswpzy8oyc3'},home:{id:'a',name:'Western Sydney Wanderers'},away:{id:'b',name:g.away},kickoff:start,status:'scheduled',id:'game'};
+const p={meta:{authority:'confirmed',matchId:'game',lastUpdated:at},data:['b','a'].map(teamId=>({teamId,players:Array.from({length:11},(_,i)=>({name:teamId+i,isStarter:true,id:teamId+i}))}))};
+test('official ALW sheet verifies match, team order and time, rejects duplicate players and the men’s doubleheader',()=>{
+ const parse=(match,sheet)=>australianReport(g,leagueURL(g),'game',match,sheet,at);
+ assert.equal(parse(m,p).names[0][0],'a0');
+ assert.throws(()=>parse({...m,competition:{...m.competition,code:'ALM'}},p));
+ assert.throws(()=>parse({...m,kickoff:at},p));
+ assert.equal(parse(m,{...p,meta:{...p.meta,authority:null}}),undefined);
+ const q=structuredClone(p);q.data[0].players[1].id='a0';assert.ok(!parse(m,q));
+});
+test('matchup shows saved trial preview separately from scheduled checks and excludes other fixtures',()=>{
+ const event={sport:'soccer',providerFeed:'soccer/aus.w.1',providerId:'1',home:{id:'2'},away:{id:'3'},start};
+ const id='aus.w.1:1:2:3:'+Date.parse(start);
+ const state={records:{[id]:{predicted:{source:'ScoutingStats',kind:'predicted',at,url:'https://scoutingstats.ai/test'}}},checks:{[id]:{at,evidence:[{name:'ESPN',status:'pending',at}]}}};
+ const lineupEvidence=matchEvidence(event,state);
+ for(const patch of [{providerId:'2'},{start:at},{providerFeed:'soccer/aus.1'},{home:event.away,away:event.home}])assert.equal(matchEvidence({...event,...patch},state),undefined);
+ const html=pregamePanel(event,[],{checkedAt:at,lineupEvidence,lineupWatch:{source:{name:'FotMob'},status:'scheduled'}});
+ for(const term of ['ScoutingStats','ESPN','FotMob','Lineup trial','Projected XI','Lineup unconfirmed','PHT'])assert.ok(html.includes(term),term);
+});

@@ -32,6 +32,11 @@ export function scoutXI(g,h,url,at){
 }
 export async function scouting(g,get){
  const spec=specs[g.code];if(!spec)return;
+ if(g.savedPreview?.startsWith(root+'/'+spec[0]+'/')&&/^https:\/\/scoutingstats\.ai\/[a-z0-9-]+\/[a-z0-9-]+\/\d+$/.test(g.savedPreview)){
+  const d=await get(g.savedPreview);
+  const x=scoutXI(g,d.value,g.savedPreview,d.at);
+  if(x)return x;
+ }
  const day=new Date(g.start).toISOString().slice(0,10);
  const {value}=await get(root+'/fixtures/'+day);
  const fixture=lineupName(team(g,'home')+' v '+team(g,'away'));

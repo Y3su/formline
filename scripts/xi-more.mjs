@@ -3,7 +3,7 @@ import {formation} from '../dist/core/opening-style.mjs';
 import {validXI} from '../dist/core/xi-trial.mjs';
 const ms=Date.parse;
 const leagues={'bel.1':'belgium-first-division-a','afc.champions':'afc-champions-league','por.1':'portugal-primeira-liga'};
-const alias={'bel.1':{'RAAL La Louvière':'La Louvière','Waasland-Beveren':'SK Beveren','Sint-Truidense':'Sint-Truiden'},'por.1':{Estrela:'Estrela da Amadora'}};
+const alias={'bel.1':{'RAAL La Louvière':'La Louvière','Waasland-Beveren':'SK Beveren','Sint-Truidense':'Sint-Truiden'},'por.1':{Estrela:'Estrela da Amadora',Braga:'SC Braga'}};
 const same=(g,side,name)=>[g[side],alias[g.code]?.[g[side]]].some(v=>v&&lineupName(v)===lineupName(name));
 const site='https://www.sportsgambler.com/lineups/football/';
 const portugal='https://nerdytips.com/football-predictions-for-primeira-liga-portugal';

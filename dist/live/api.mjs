@@ -1,3 +1,4 @@
+import {lineupEvidence} from './xi-evidence.mjs';
 import {historyResponse} from './history-backfill.mjs';
 import {extraClock} from './extra-clocks.mjs';
 import {womenResponse} from './women-study.mjs';
@@ -204,6 +205,7 @@ export async function apiResponse(request,env={}) {
       else result=await cached('context/'+league+'/'+id+'/'+event.start,contextInterval(event.start),
         ()=>observe(event,listing?.history,env.BUCKET),url.searchParams.get('recheck')==='1');
     }
+    if(route==='context'&&result?.event?.sport==='soccer')result={...result,lineupEvidence:await lineupEvidence(result.event,env.BUCKET)};
     const response=Response.json(result,{headers:{'Cache-Control':route==='context'?'no-store':'public, max-age='+ttl,'X-Content-Type-Options':'nosniff'}});
     try { await cache?.put(key,response.clone()); } catch {}
     return response;

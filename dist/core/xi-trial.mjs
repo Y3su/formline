@@ -8,6 +8,8 @@ const limit=(x,n)=>Math.max(-n,Math.min(n,x));
 export const identity=names=>JSON.stringify(names.map(team=>team.map(lineupName).sort()));
 export function provider(x,code){
  if(/^https:\/\/www\.fotmob\.com\/match\/\d+$/.test(x.url))return 'FotMob';
+ if(code==='aus.w.1'&&x.kind==='confirmed'&&/^https:\/\/aleagues\.com\.au\/match\/a-league-women\/[a-z0-9-]+\/$/.test(x.url)&&ms(x.updated)<=ms(x.at)&&ms(x.at)-ms(x.updated)<=110*60000)return 'A-Leagues';
+ if(x.kind==='reported'&&/^https:\/\/www\.espn\.com\/soccer\/match\/_\/gameId\/\d+$/.test(x.url))return 'ESPN';
  if(x.kind!=='predicted')return;
  const scout={'aus.w.1':'a-league-women','afc.champions':'afc-champions-league-elite'}[code];
  if(scout&&/^https:\/\/scoutingstats\.ai\/[a-z0-9-]+\/[a-z0-9-]+\/\d+$/.test(x.url)&&x.url.split('/')[3]===scout)return 'ScoutingStats';

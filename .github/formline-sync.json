@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "sourceCommit": "f70ead4e622dceb88cd826db858aec840f3b41a4",
+  "sourceCommit": "ad28d6d7ad01013cc618651df031c773f11afd6e",
   "paths": [
     "DIVISIONS.md",
     "TOP-PRICES.md",
@@ -243,6 +243,7 @@
     "dist/live/verified-clocks.mjs",
     "dist/live/women-divisions.mjs",
     "dist/live/women-study.mjs",
+    "dist/live/xi-evidence.mjs",
     "dist/live/xi-history.mjs",
     "dist/live/xi-scout.mjs",
     "dist/live/xi-trial.mjs",
@@ -324,6 +325,7 @@
     "scripts/xi-collect.mjs",
     "scripts/xi-history.mjs",
     "scripts/xi-more.mjs",
+    "scripts/xi-official.mjs",
     "scripts/xi-sources.mjs",
     "scripts/xi-sync.mjs",
     "server.mjs",
@@ -365,6 +367,7 @@
     "tests/upcoming.test.mjs",
     "tests/verified-clocks.test.mjs",
     "tests/women-study.test.mjs",
+    "tests/xi-evidence.test.mjs",
     "tests/xi-history.test.mjs",
     "tests/xi-sources.test.mjs",
     "tests/xi-trial.test.mjs",

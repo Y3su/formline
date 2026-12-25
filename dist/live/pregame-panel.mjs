@@ -73,6 +73,21 @@ function comparison(event,before,after) {
     changes.map(p=>row(p.name,p.old.toFixed(1),p.value.toFixed(1))).join('')+'</tbody></table>';
 }
 
+function lineupSources(event,detail){
+ if(event.sport!=='soccer')return '';
+ const trial=detail?.lineupEvidence,watch=detail?.lineupWatch;
+ const labels={pending:'No current XI published',failed:'Check failed',predicted:'Projected XI',reported:'Reported XI',confirmed:'Confirmed XI'};
+ const feed=watch?.report?.source??watch?.source;
+ const status=watch?.status==='scheduled'?'Checks begin 90 minutes before kickoff':watch?.report?(watch.report.confirmed||watch.report.official?'Confirmed XI':'Reported XI'):watch?.status==='failed'?'Check failed':watch?.status==='summary'?'Match summary':'Awaiting lineup';
+ const main=feed?'<p>Match monitor &middot; '+sourceLink(feed)+' &middot; '+status+(watch.checkedAt?' &middot; '+time(watch.checkedAt):'')+'</p>':'';
+ if(!main&&!trial)return '';
+ const items=(trial?.rows??[]).map(x=>'<li>'+sourceLink(x)+' &middot; '+e(labels[x.status]??'Status unknown')+'<br>'+time(x.at)+'</li>').join('');
+ return '<div class="lineup-references"><strong>Lineup sources</strong>'+main+
+  (trial?'<p>Lineup trial &middot; Separate from the published forecast and Top 10.</p>'+
+  (trial.conflict?'<p>Conflicting reports. Confirmation withheld.</p>':'')+
+  (items?'<ul>'+items+'</ul>':'')+
+  (trial.unavailable?'<p>Trial sources unavailable.</p>':trial.checked?'<p>Last trial check '+time(trial.checked)+(trial.failed?' &middot; Check incomplete. Earlier reports retained.':!items?' &middot; No verified lineup yet.':'')+'</p>':''):'')+'</div>';
+}
 export function pregamePanel(event,revisions,detail,attempt,{replay=false,compact=false}={}) {
   const latest=revisions.at(-1);
   const updates=latest?.liveData?.updates??detail?.updates??[];
@@ -105,6 +120,7 @@ export function pregamePanel(event,revisions,detail,attempt,{replay=false,compac
     '<p><strong>'+e(label)+'</strong><br>'+last+
     (failed?'<br>Latest attempt failed '+time(failed):'')+'</p>'+
     (detail?.summaryAt?'<p class="source-line">Using saved match data from '+time(detail.summaryAt)+'. Lineup checks run separately.</p>':'')+
+    lineupSources(event,detail)+
     officialClubs(detail?.clubChecks??latest?.liveData?.clubChecks)+
     availabilityEvidence(updates,detail?.availabilityChecks)+availabilityScenarios(latest?.liveData,latest)+
     (!historical?'<button type="button" class="button small" '+(compact?'data-cpregame-check':'data-action="pregame-check"')+'>'+
