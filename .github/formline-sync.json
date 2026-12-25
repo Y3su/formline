@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "sourceCommit": "c017c530053aa62d43ea6954cba662f6f5b4ea85",
+  "sourceCommit": "29b6e03dc2f13f9d4752592c65c67116ec1f5bc5",
   "paths": [
     "DIVISIONS.md",
     "TOP-PRICES.md",
@@ -322,6 +322,7 @@
     "scripts/xi-belgium.mjs",
     "scripts/xi-collect.mjs",
     "scripts/xi-history.mjs",
+    "scripts/xi-more.mjs",
     "scripts/xi-sources.mjs",
     "scripts/xi-sync.mjs",
     "server.mjs",

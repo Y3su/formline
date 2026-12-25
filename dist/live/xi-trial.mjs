@@ -17,7 +17,7 @@ const reply=(data,status=200)=>Response.json(data,{status,headers:{'Cache-Contro
 const stageNames=['predicted','reported','confirmed'];
 const eligible=(g,now)=>!g.missing&&!g.result&&ms(g.start)>now&&ms(g.start)<=now+72*60*min&&g.history.at(-1)?.early;
 export function plan(games,state,now){
- const due=g=>(state.checks[g.id]?.previews===undefined||g.code==='bel.1'&&!state.checks[g.id]?.belgian)&&state.records&&!state.records[g.id]?0:ms(state.checks[g.id]?.at)||0;
+ const due=g=>(state.checks[g.id]?.previews===undefined||['bel.1','por.1','afc.champions'].includes(g.code)&&!state.checks[g.id]?.expanded)&&state.records&&!state.records[g.id]?0:ms(state.checks[g.id]?.at)||0;
  return games.filter(g=>eligible(g,now)&&now-due(g)>=min*(ms(g.start)-now<=110*min?8:ms(g.start)-now<=360*min?45:180))
   .sort((a,b)=>Number(ms(b.start)-now<=110*min)-Number(ms(a.start)-now<=110*min)||due(a)-due(b)||ms(a.start)-ms(b.start))
   .slice(0,32).map(({id,code,start,home,away,teams})=>({id,code,start,home,away,teams}));
@@ -92,7 +92,7 @@ export async function xiResponse(request,bucket,ledger,labKey){
   const at=Date.now();
   if(ms(g.start)<=at+2000)continue;
   if(report&&(!validXI(report,g.start,at,g.code)))return reply({},400);
-  state.checks[id]={at:new Date(at).toISOString(),start:g.start,previews:true,belgian:true,primaryFailed:!!primaryFailed,failed:!!failed};
+  state.checks[id]={at:new Date(at).toISOString(),start:g.start,previews:true,expanded:true,primaryFailed:!!primaryFailed,failed:!!failed};
   const r=state.records[id]??{id,name:g.home+' vs '+g.away,start:g.start,code:g.code};
   const verified=report?.kind==='confirmed'?report:null;
   if(conflict||official&&verified&&identity(official.names)!==identity(verified.names)){
@@ -102,7 +102,7 @@ export async function xiResponse(request,bucket,ledger,labKey){
   const history=[...new Map([...(g.code==='aus.1'?australian:[]),...(styles[g.code]??women.styles[g.code]??[]),
    ...extra.filter(s=>s.code===g.code)].map(x=>[x.id,x])).values()];
   const x=official??{...report,source:provider(report,g.code)};
-  if(['The Stats Zone','Sports Mole'].includes(x.source)){
+  if(['The Stats Zone','Sports Mole','NerdyTips'].includes(x.source)){
    x.printed=x.names; x.names=resolvePreview(g,x.names,history,at);
   }
   if(x.kind==='confirmed'){

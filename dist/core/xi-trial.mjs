@@ -9,8 +9,11 @@ export const identity=names=>JSON.stringify(names.map(team=>team.map(lineupName)
 export function provider(x,code){
  if(/^https:\/\/www\.fotmob\.com\/match\/\d+$/.test(x.url))return 'FotMob';
  if(x.kind!=='predicted')return;
+ const slug={'bel.1':'belgium-first-division-a','por.1':'portugal-primeira-liga','afc.champions':'afc-champions-league'}[code];
+ if(slug&&x.url?.startsWith('https://www.sportsgambler.com/lineups/football/'+slug+'/#lineup')&&/#lineup\d+$/.test(x.url))return 'SportsGambler';
  if(code==='ita.2'&&x.url==='https://www.fiuh.it/probabili-formazioni/serie-b/')return 'FIUH!';
  if(!x.updated||!(ms(x.updated)<=ms(x.at)&&ms(x.updated)>ms(x.at)-7*86400000))return;
+ if(code==='por.1'&&/^https:\/\/nerdytips\.com\/match-details\/[a-z0-9-]+-prediction-\d+$/.test(x.url))return 'NerdyTips';
  if(code==='bel.1'&&/^https:\/\/mediapronos\.com\/pronostic-[a-z0-9-]+-compo-probable-\d\d-\d\d\/$/.test(x.url))return 'MédiaPronos';
  if(/^https:\/\/www\.thestatszone\.com\/[a-z0-9-]+-preview-[a-z0-9-]+-\d+$/.test(x.url))return 'The Stats Zone';
  if(/^https:\/\/www\.sportsmole\.co\.uk\/football\/[a-z0-9-]+\/preview\/[a-z0-9-]+_\d+\.html$/.test(x.url))return 'Sports Mole';

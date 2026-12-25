@@ -49,3 +49,22 @@ test('Belgian editorials stay predicted and require both teams, time and 22 uniq
  assert.ok(!read(html.replace(start,past)));
  assert.ok(!read(html.replace('player-home-1"','player-home-0"')));
 });
+import {sportsXI,portugueseXI} from '../scripts/xi-more.mjs';
+test('secondary Belgian lineup is tied to an exact directory ID and two complete formations',()=>{
+ const id='1234',index='rel="#lineup1234" id="lineup1234"';
+ const game={...g,home:'Anderlecht',away:'Sint-Truidense'};
+ const html=['Anderlecht','Sint-Truiden'].map((n,i)=>'<h3><span>'+n+' Predicted Lineup</span> <span class="lineups-toggle-formation">4-4-2</span></h3>class="lineups-'+(i?'away':'home reverse')+'">'+[1,4,4,2].map((count,j)=>'<div class="players-line">'+Array.from({length:count},(_,k)=>'<span class="player-name">Player'+i+j+k+'</span>').join('')).join('')).join('');
+ assert.equal(sportsXI(game,index,html,id,at).kind,'predicted');
+ assert.ok(!sportsXI(game,index,html,'4321',at));
+ assert.ok(!sportsXI(game,index,html.replace('4-4-2','4-3-3'),id,at));
+ assert.ok(!sportsXI(game,index,html.replace('Predicted','Confirmed'),id,at));
+});
+test('Portugal fallback checks kickoff, status and freshness',()=>{
+ const game={...g,code:'por.1',home:'Santa Clara',away:'Estrela'};
+ const url='https://nerdytips.com/match-details/santa-clara-vs-estrela-prediction-123';
+ const html='https://nerdytips.com/football-predictions-for-primeira-liga-portugal data-status="Not Started" data-kick-ts="'+Date.parse(start)/1000+'">Predicted Lineups</h2>class="md-xi-when"><span data-nt-dt="'+now/1000+'"'+[game.home,game.away].map((t,i)=>'<ul class="md-xi-team" aria-label="'+t+'">'+names[i].map((n,j)=>'<li class="md-xi-pl player" title="1 '+n+' · '+(j?'ST':'GK')+' · 90%"></li>').join('')+'</ul>').join('');
+ assert.equal(portugueseXI(game,html,url,at).kind,'predicted');
+ assert.ok(!portugueseXI(game,html.replace('Not Started','Live'),url,at));
+ assert.ok(!portugueseXI(game,html.replace('Santa Clara','Other'),url,at));
+ assert.ok(!portugueseXI(game,html.replace(String(now/1000),'123'),url,at));
+});
