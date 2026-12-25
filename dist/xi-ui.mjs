@@ -10,7 +10,7 @@ function item(x){
   g.defendersChanged==null?'':g.defendersChanged+' new defenders',g.front?'Attacking pairs started together '+pct(g.front.shared):''].filter(Boolean).join(' · '));
  return '<details><summary>'+e(x.name)+' · '+e(names[x.kind])+'</summary><p>'+when(x.start)+' · '+e(x.code)+'</p><p>'+
  (a?'No goal before 05:00<br>Live at check '+pct(a.p)+' → Trial '+pct(a.q)+'<br>Known starters '+e(a.matched.join(' / '))+
-  (a.historyAt?'<br><a href="https://www.fotmob.com/match/'+e(a.example)+'" target="_blank" rel="noopener noreferrer">FotMob match history</a> · '+e(a.historyCount)+' league games · Compared '+when(a.historyAt)+'<br>Shots from minutes 1–5 are a proxy for early pressure.':'')+
+  (a.historyAt&&a.historySource==='ESPN'?'<br><a href="https://www.espn.com/soccer/match/_/gameId/'+e(a.example)+'" target="_blank" rel="noopener noreferrer">ESPN match history</a> &middot; '+e(a.historyCount)+' league games &middot; Compared '+when(a.historyAt)+'<br>Commentary before 05:00.':a.historyAt?'<br><a href="https://www.fotmob.com/match/'+e(a.example)+'" target="_blank" rel="noopener noreferrer">FotMob match history</a> · '+e(a.historyCount)+' league games · Compared '+when(a.historyAt)+'<br>Shots from minutes 1–5 are a proxy for early pressure.':'')+
   (units.some(Boolean)?'<br>'+units.map((s,i)=>s?(i?'Away · ':'Home · ')+e(s):'').filter(Boolean).join('<br>'):''):
  x.kind==='conflict'?'Forecast withheld due to conflicting confirmations.':'Lineup saved. Insufficient verified player history.')+'</p>'+
  '<p><a href="'+e(x.url)+'" target="_blank" rel="noopener noreferrer">'+e(x.source)+'</a> · Observed '+when(x.at)+

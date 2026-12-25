@@ -1,5 +1,5 @@
-import {lineupName} from '../dist/core/opening-goal.mjs';
-import {validXI} from '../dist/core/xi-trial.mjs';
+import {lineupName} from '../core/opening-goal.mjs';
+import {validXI} from '../core/xi-trial.mjs';
 const root='https://scoutingstats.ai';
 const specs={'aus.w.1':['a-league-women',1583,'A-League Women'],'afc.champions':['afc-champions-league-elite',1085,'AFC Champions League Elite']};
 const team=(g,side)=>{
@@ -40,4 +40,19 @@ export async function scouting(g,get){
  if(matches.size!==1)return;
  const url=root+[...matches][0],d=await get(url);
  return scoutXI(g,d.value,url,d.at);
+}
+
+// One directory request per UTC day per save. Never send job credentials upstream.
+export function previewReader(){
+ const cache=new Map();
+ return url=>{
+  if(!cache.has(url))cache.set(url,(async()=>{
+   if(new URL(url).origin!==root||cache.size>=8)throw Error('Invalid preview request');
+   const res=await fetch(url,{redirect:'error',signal:AbortSignal.timeout(6000)});
+   if(!res.ok)throw Error('Preview unavailable');
+   const value=await res.text();
+   return {value,at:new Date().toISOString()};
+  })());
+  return cache.get(url);
+ };
 }

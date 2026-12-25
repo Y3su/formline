@@ -3,9 +3,9 @@ import {lineupName} from '../core/opening-goal.mjs';
 import {sheetSource} from './soccer-sheets.mjs';
 
 const ms=Date.parse,day=86400000;
-const key=code=>'xi-shadow/v1/history/'+code;
+const key=code=>'xi-shadow/v1/history/'+(code==='afc.champions'?'espn/':'')+code;
 const numeric=n=>typeof n==='string'&&/^\d{1,14}$/.test(n);
-const validTeam=s=>Array.isArray(s?.names)&&s.names.length===11&&s.names.every(n=>typeof n==='string'&&n.length<100&&lineupName(n))&&
+export const validTeam=s=>Array.isArray(s?.names)&&s.names.length===11&&s.names.every(n=>typeof n==='string'&&n.length<100&&lineupName(n))&&
  new Set(s.names.map(lineupName)).size===11&&Number.isInteger(s.shots)&&s.shots>=0&&s.shots<=30&&Number.isInteger(s.box)&&s.box>=0&&s.box<=s.shots&&
  Array.isArray(s.shooters)&&s.shooters.length===s.shots&&s.shooters.every(n=>s.names.map(lineupName).includes(n));
 export function addHistory(doc,batch,index,now){
@@ -20,13 +20,14 @@ export function addHistory(doc,batch,index,now){
   const g=index.get(l.id);
   if(!g||g.code!==batch.code||ms(g.start)!==ms(l.start)||ms(g.start)<=now)continue;
   if(!numeric(l.fixture)||l.teams?.length!==2||!l.teams.every(numeric)||l.teams[0]===l.teams[1])throw Error('Invalid link');
+  if(g.code==='afc.champions'&&(String(g.provider)!==l.fixture||g.teams.join()!==l.teams.join()))throw Error('Incorrect ESPN fixture');
   if(links[g.id]&&links[g.id].teams.join()!==l.teams.join())throw Error('Conflicting link');
   links[g.id]={teams:l.teams,start:g.start,fixture:l.fixture};
  }
  const unique=new Set([...rows.values()].map(r=>[ms(r.start),r.h,r.a].join()));
  for(const r of batch.rows){
   if(![r.id,r.h,r.a].every(numeric)||r.h===r.a||!(ms(r.start)+21600000<=now&&ms(r.start)>now-365*day)||
-    r.stats?.length!==2||!r.stats.every(validTeam))throw Error('Invalid match');
+    r.stats?.length!==2||!r.stats.every(validTeam)||batch.code==='afc.champions'&&!r.stats.every(s=>Number.isInteger(s.corners)&&s.corners>=0&&s.corners<=30))throw Error('Invalid match');
   const k=[ms(r.start),r.h,r.a].join();
   if(rows.has(r.id)||unique.has(k))continue;
   unique.add(k);
@@ -41,7 +42,7 @@ export async function historyPlan(bucket,index,records,now){
   const r=records[g.id],x=r?.confirmed??r?.predicted??r?.reported;
   if(!x||x.estimate||r.conflict)continue;
   if(!leagues.has(g.code))leagues.set(g.code,[]);
-  leagues.get(g.code).push({id:g.id,code:g.code,start:g.start,home:g.home,away:g.away});
+  leagues.get(g.code).push({id:g.id,code:g.code,start:g.start,home:g.home,away:g.away,...(g.code==='afc.champions'?{teams:g.teams,fixture:String(g.provider)}:{})});
  }
  const groups=[];
  for(const [code,games] of [...leagues].slice(0,12)){
@@ -79,14 +80,15 @@ export function supplement(g,r,doc,now){
  if(!link||!x||x.estimate||r.conflict||g.result||g.missing||!v?.early||!(ms(x.saved)<=now&&now+2000<ms(g.start)&&ms(g.start)===ms(link.start)))return;
  const rows=doc.rows.filter(t=>ms(t.seen)<=now&&ms(t.start)+21600000<=now&&ms(g.start)-ms(t.start)<=365*day);
  const names=(x.printed??x.names).map((list,i)=>resolveNames(list,link.teams[i],rows));
- const estimate=estimateXI({...g,teams:link.teams},v,{...x,names},rows,now,true);
+ const espn=g.code==='afc.champions';
+ const estimate=estimateXI({...g,teams:link.teams},v,{...x,names},rows,now,!espn);
  if(!estimate)return;
  const at=new Date(now).toISOString();
  const ids=rows.filter(t=>link.teams.some(id=>t.h===id||t.a===id)).map(t=>t.id);
  // Store a separate first usable comparison. Never backdate it to the original article.
- x.estimate={...estimate,historyAt:at,baselineAt:v.at,historyCount:rows.length,example:ids[0]};
+ x.estimate={...estimate,historySource:espn?'ESPN':'FotMob',historyAt:at,baselineAt:v.at,historyCount:rows.length,example:ids[0]};
  x.historyEvidence={names,teams:link.teams,matchIds:ids};
- (r.revisions??=[]).push({kind:x.kind,saved:at,source:'FotMob match history',p:estimate.q});
+ (r.revisions??=[]).push({kind:x.kind,saved:at,source:x.estimate.historySource+' match history',p:estimate.q});
 }
 export async function applyHistory(bucket,state,index){
  const cache=new Map();

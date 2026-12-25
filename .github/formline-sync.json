@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "sourceCommit": "3d3c0fd1dadb58bd472b21741dfe0da883b307fb",
+  "sourceCommit": "19c18960770d944b466ed3c3897cbaba7fc96177",
   "paths": [
     "DIVISIONS.md",
     "TOP-PRICES.md",
@@ -244,6 +244,7 @@
     "dist/live/women-divisions.mjs",
     "dist/live/women-study.mjs",
     "dist/live/xi-history.mjs",
+    "dist/live/xi-scout.mjs",
     "dist/live/xi-trial.mjs",
     "dist/loss-ui.mjs",
     "dist/picks-ui.mjs",
@@ -323,7 +324,6 @@
     "scripts/xi-collect.mjs",
     "scripts/xi-history.mjs",
     "scripts/xi-more.mjs",
-    "scripts/xi-scout.mjs",
     "scripts/xi-sources.mjs",
     "scripts/xi-sync.mjs",
     "server.mjs",

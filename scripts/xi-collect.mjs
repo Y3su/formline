@@ -1,4 +1,4 @@
-import {scouting} from './xi-scout.mjs';
+import {scouting} from '../dist/live/xi-scout.mjs';
 import {moreXI} from './xi-more.mjs';
 import fs from 'node:fs';
 import {readSupplement,sheetSource} from '../dist/live/soccer-sheets.mjs';
@@ -31,7 +31,7 @@ for(const g of games){
   report=await readSupplement(event,g.code,url=>{if(url.startsWith('https://www.fotmob.com/match/'))fixture=url.split('/').at(-1);return get(url)},true);
  }catch{primaryFailed=true}
  if(!report)try{report=await secondary(g,get)}catch{fallbackFailed=true}
- if(!report)try{report=await scouting(g,get)}catch{fallbackFailed=true}
+ if(!report)try{report=await scouting(g,get)}catch{fallbackFailed=true;console.log('Preview unavailable',g.code)}
  if(!report&&!primaryFailed)try{report=await moreXI(g,fixture,get)}catch{fallbackFailed=true}
  if(report&&!validXI(report,g.start,Date.now(),g.code)){report=null;fallbackFailed=true}
  rows.push({id:g.id,report,failed:!report&&(primaryFailed||fallbackFailed),primaryFailed});

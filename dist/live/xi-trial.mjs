@@ -1,3 +1,4 @@
+import {scouting,previewReader} from './xi-scout.mjs';
 import {historyPlan,saveHistory,applyHistory} from './xi-history.mjs';
 import labels from '../data/style-names.json' with {type:'json'};
 import {lineupName} from '../core/opening-goal.mjs';
@@ -17,7 +18,7 @@ const reply=(data,status=200)=>Response.json(data,{status,headers:{'Cache-Contro
 const stageNames=['predicted','reported','confirmed'];
 const eligible=(g,now)=>!g.missing&&!g.result&&ms(g.start)>now&&ms(g.start)<=now+72*60*min&&g.history.at(-1)?.early;
 export function plan(games,state,now){
- const due=g=>(['aus.w.1','afc.champions'].includes(g.code)&&!state.checks[g.id]?.scouting||state.checks[g.id]?.previews===undefined||['bel.1','por.1','afc.champions'].includes(g.code)&&!state.checks[g.id]?.expanded)&&state.records&&!state.records[g.id]?0:ms(state.checks[g.id]?.at)||0;
+ const due=g=>(['aus.w.1','afc.champions'].includes(g.code)&&!state.checks[g.id]?.previewFallback||state.checks[g.id]?.previews===undefined||['bel.1','por.1','afc.champions'].includes(g.code)&&!state.checks[g.id]?.expanded)&&state.records&&!state.records[g.id]?0:ms(state.checks[g.id]?.at)||0;
  return games.filter(g=>eligible(g,now)&&now-due(g)>=min*(ms(g.start)-now<=110*min?8:ms(g.start)-now<=360*min?45:180))
   .sort((a,b)=>Number(ms(b.start)-now<=110*min)-Number(ms(a.start)-now<=110*min)||due(a)-due(b)||ms(a.start)-ms(b.start))
   .slice(0,32).map(({id,code,start,home,away,teams})=>({id,code,start,home,away,teams}));
@@ -84,15 +85,19 @@ export async function xiResponse(request,bucket,ledger,labKey){
  const data=JSON.parse(text);
  if(!Array.isArray(data)||data.length>32||new Set(data.map(x=>x.id)).size!==data.length)return reply({},400);
  const extra=data.length?Object.values((await (await bucket.get(labKey))?.json())?.style??{}):[];
- for(const {id,report,failed,primaryFailed} of data){
+ const getPreview=previewReader();
+ for(let {id,report,failed,primaryFailed} of data){
   const g=index.get(id);
   if(!g||!eligible(g,Date.now()))continue;
+  if(!report&&['aus.w.1','afc.champions'].includes(g.code)){
+   try{report=await scouting(g,getPreview);if(report)failed=false}catch{failed=true}
+  }
   const v=g.history.at(-1);
   const {official,conflict}=await corroborate(g,v,bucket,Date.now());
   const at=Date.now();
   if(ms(g.start)<=at+2000)continue;
   if(report&&(!validXI(report,g.start,at,g.code)))return reply({},400);
-  state.checks[id]={at:new Date(at).toISOString(),start:g.start,previews:true,scouting:true,expanded:true,primaryFailed:!!primaryFailed,failed:!!failed};
+  state.checks[id]={at:new Date(at).toISOString(),start:g.start,previews:true,scouting:true,previewFallback:true,expanded:true,primaryFailed:!!primaryFailed,failed:!!failed};
   const r=state.records[id]??{id,name:g.home+' vs '+g.away,start:g.start,code:g.code};
   const verified=report?.kind==='confirmed'?report:null;
   if(conflict||official&&verified&&identity(official.names)!==identity(verified.names)){

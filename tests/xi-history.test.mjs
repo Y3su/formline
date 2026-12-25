@@ -68,7 +68,7 @@ test('Portugal fallback checks kickoff, status and freshness',()=>{
  assert.ok(!portugueseXI(game,html.replace('Santa Clara','Other'),url,at));
  assert.ok(!portugueseXI(game,html.replace(String(now/1000),'123'),url,at));
 });
-import {scoutXI} from '../scripts/xi-scout.mjs';
+import {scoutXI} from '../dist/live/xi-scout.mjs';
 test('ScoutingStats links by team field even when away comes first and never infers confirmation',()=>{
  const game={...g,code:'aus.w.1',home:'Melbourne City',away:'Sydney FC'};
  const url='https://scoutingstats.ai/a-league-women/melbourne-city-w-v-sydney-fc-w/123';
@@ -80,4 +80,18 @@ test('ScoutingStats links by team field even when away comes first and never inf
  assert.deepEqual(read(html).names,names);
  assert.equal(read(html.replace('Projected','Predicted')).kind,'predicted');
  for(const bad of [html.replace('Projected','Confirmed'),html.replace('1583','1234'),html.replace('Sydney FC W','Sydney FC'),html.replace('player-12/','player-1/'),html.replace(start,past)])assert.ok(!read(bad));
+});
+import {espnRow} from '../scripts/xi-history.mjs';
+test('ESPN history requires matched event, team order and complete starting elevens',()=>{
+ const code='afc.champions',fixture=['123',2026,past,...teams,[]];
+ const payload={header:{league:{slug:code},competitions:[{id:'123',date:past,status:{type:{completed:true}},
+  competitors:teams.map((id,i)=>({id,homeAway:i?'away':'home'}))}]},
+  rosters:teams.map((id,i)=>({team:{id},roster:names[i].map(displayName=>({starter:true,athlete:{displayName}}))})),
+  commentary:[{text:'First Half begins.',time:{value:0}},{play:{period:{number:1},clock:{value:320}}}]};
+ assert.deepEqual(espnRow(payload,fixture,now).stats[1].names,names[1]);
+ assert.ok(!espnRow(payload,[...fixture.slice(0,3),'22','11',[]],now));
+ payload.rosters[0].roster.pop();
+ assert.ok(!espnRow(payload,fixture,now));
+ const match={...g,code,provider:'123'};
+ assert.throws(()=>addHistory({},{code,links:[{id:g.id,start,teams,fixture:'124'}],rows:[],tried:[]},new Map([[g.id,match]]),now),/Incorrect ESPN/);
 });

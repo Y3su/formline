@@ -6,7 +6,8 @@ import {directory,shotRow} from '../dist/live/shot-recovery.mjs';
 import {sheetSource} from '../dist/live/soccer-sheets.mjs';
 import {sameClub} from '../dist/live/player-sources.mjs';
 import {lineupName} from '../dist/core/opening-goal.mjs';
-import {formation} from '../dist/core/opening-style.mjs';
+import {validTeam} from '../dist/live/xi-history.mjs';
+import {formation,readStyle,styleURL} from '../dist/core/opening-style.mjs';
 import {alternatives} from './xi-sources.mjs';
 const ms=Date.parse,day=86400000;
 export function historyRow(p,m,code,now){
@@ -48,7 +49,44 @@ async function read(url){
  if(!res.ok||new URL(res.url).origin!=='https://www.fotmob.com')throw Error('Source unavailable');
  return page(await res.text());
 }
+export function espnRow(p,fixture,now){
+ const row=readStyle(p,'afc.champions',fixture,new Date(now).toISOString());
+ if(!row||!(ms(row.start)+21600000<=now))return;
+ for(const [i,id] of [row.h,row.a].entries()){
+  const side=row.stats[i];
+  side.names=p.rosters?.find(t=>String(t.team.id)===id)?.roster?.filter(t=>t.starter===true).map(t=>t.athlete?.displayName);
+  if(!validTeam(side))return;
+ }
+ return row;
+}
+async function espnHistory({code,games,known,tried},stop){
+ const archive=JSON.parse(fs.readFileSync(new URL('../dist/data/verified-clocks.json',import.meta.url)));
+ const links=games.map(({id,start,fixture,teams})=>({id,start,fixture,teams}));
+ const teams=new Set(links.flatMap(l=>l.teams));
+ const relevant=r=>teams.has(r[3])||teams.has(r[4]);
+ const skip=new Set([...tried,...known.map(r=>r[0])]);
+ const rows=[],batch={code,links,rows,tried:[]};
+ const pool=Object.values(archive[code].months).flatMap(m=>m.rows)
+  .filter(r=>ms(r[2])+21600000<=Date.now()&&ms(r[2])>Date.now()-300*day)
+  .sort((a,b)=>Number(relevant(b))-Number(relevant(a))||ms(b[2])-ms(a[2]));
+ let attempts=0;
+ for(const r of pool){
+  if(limited||Date.now()>stop||attempts>=110)break;
+  if(skip.has(r[0])||known.length+rows.length>=36&&!relevant(r))continue;
+  skip.add(r[0]);attempts++;
+  await new Promise(done=>setTimeout(done,650));
+  try{
+   const res=await fetch(styleURL(code,r[0]),{redirect:'error',signal:AbortSignal.timeout(9500)});
+   if(res.status===429||res.status===403)limited=true;
+   if(!res.ok)throw Error('Source unavailable');
+   const row=espnRow(await res.json(),r,Date.now());
+   if(row)rows.push(row);else batch.tried.push(r[0]);
+  }catch{batch.errors=(batch.errors??0)+1}
+ }
+ return batch;
+}
 async function collect({code,games,known,tried},stop){
+ if(code==='afc.champions')return espnHistory({code,games,known,tried},stop);
  const batch={code,links:[],rows:[],tried:[]};
  const matches=directory(await read(sheetSource(code).url),code);
  const links=batch.links=linksFor(games,matches);
