@@ -29,7 +29,7 @@ jobs:
         with:
           node-version: 24
       - name: Verify pregame and isolation safeguards
-        run: node --test tests/xi-trial.test.mjs tests/xi-sources.test.mjs tests/xi-evidence.test.mjs
+        run: node --test tests/xi-trial.test.mjs tests/xi-sources.test.mjs tests/xi-evidence.test.mjs tests/impact-audit.test.mjs tests/lineup-impact.test.mjs
       - name: Request due match identities
         env:
           SITE_ACCESS: ${{ secrets.FORMLINE_WORKER_KEY }}
@@ -42,3 +42,8 @@ jobs:
           SITE_ACCESS: ${{ secrets.FORMLINE_WORKER_KEY }}
           FORMLINE_WORKER_ORIGIN: ${{ secrets.FORMLINE_WORKER_ORIGIN }}
         run: node scripts/xi-sync.mjs save "$RUNNER_TEMP/xi.json"
+      - name: Verify Lineup Impact from saved pregame snapshots
+        env:
+          SITE_ACCESS: ${{ secrets.FORMLINE_WORKER_KEY }}
+          FORMLINE_WORKER_ORIGIN: ${{ secrets.FORMLINE_WORKER_ORIGIN }}
+        run: node scripts/xi-sync.mjs verify-impact
