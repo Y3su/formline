@@ -81,7 +81,7 @@ function lineupSources(event,detail){
  const status=watch?.status==='scheduled'?'Checks begin 90 minutes before kickoff':watch?.report?(watch.report.confirmed||watch.report.official?'Confirmed XI':'Reported XI'):watch?.status==='failed'?'Check failed':watch?.status==='summary'?'Match summary':'Awaiting lineup';
  const main=feed?'<p>Match monitor &middot; '+sourceLink(feed)+' &middot; '+status+(watch.checkedAt?' &middot; '+time(watch.checkedAt):'')+'</p>':'';
  if(!main&&!trial)return '';
- const items=(trial?.rows??[]).map(x=>'<li>'+sourceLink(x)+' &middot; '+e(labels[x.status]??'Status unknown')+'<br>'+time(x.at)+'</li>').join('');
+ const items=(trial?.rows??[]).map(x=>'<li>'+sourceLink(x)+' &middot; '+e(labels[x.status]??'Status unknown')+(x.status==='predicted'&&x.url===trial.original?' (first saved preview)':'')+'<br>'+time(x.at)+'</li>').join('');
  return '<div class="lineup-references"><strong>Lineup sources</strong>'+main+
   (trial?'<p>Lineup trial &middot; Separate from the published forecast and Top 10.</p>'+
   (trial.conflict?'<p>Conflicting reports. Confirmation withheld.</p>':'')+

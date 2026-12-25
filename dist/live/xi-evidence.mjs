@@ -20,7 +20,7 @@ export function matchEvidence(event,state){
   if(previous&&e.status==='pending')continue;
   rows.set(e.url??e.name,e);
  }
- return {checked:check?.at,failed:check?.failed,conflict:r?.conflict,rows:[...rows.values()]};
+ return {original:r?.predicted?.url,checked:check?.at,failed:check?.failed,conflict:r?.conflict,rows:[...rows.values()]};
 }
 export async function lineupEvidence(event,bucket){
  if(!bucket||event.sport!=='soccer')return;

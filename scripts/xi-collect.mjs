@@ -1,3 +1,4 @@
+import {totalOver} from './xi-totalover.mjs';
 import {australian,espn} from './xi-official.mjs';
 import {scouting} from '../dist/live/xi-scout.mjs';
 import {moreXI} from './xi-more.mjs';
@@ -7,7 +8,7 @@ import {alternatives,secondary} from './xi-sources.mjs';
 import {validXI,identity} from '../dist/core/xi-trial.mjs';
 const [input,output]=process.argv.slice(2);
 const {games}=JSON.parse(fs.readFileSync(input)),rows=[],cache=new Map();
-const limited=new Set(),hosts=['site.api.espn.com','aleagues.com.au','match.api.aleagues.football','scoutingstats.ai','www.sportsgambler.com','nerdytips.com','mediapronos.com','www.fotmob.com','www.thestatszone.com','www.sportsmole.co.uk','www.fiuh.it'];
+const limited=new Set(),hosts=['totalover.com','site.api.espn.com','aleagues.com.au','match.api.aleagues.football','scoutingstats.ai','www.sportsgambler.com','nerdytips.com','mediapronos.com','www.fotmob.com','www.thestatszone.com','www.sportsmole.co.uk','www.fiuh.it'];
 const start=Date.now();
 async function get(url){
  if(!cache.has(url))cache.set(url,(async()=>{
@@ -45,12 +46,19 @@ for(const g of games){
   }
  }
  if(!report)try{report=await secondary(g,get)}catch{fallbackFailed=true}
+ if(!report)try{
+  const d=await totalOver(g,get);
+  if(d){
+   evidence.push({name:'TotalOver',url:d.url,at:d.at,status:d.report?.kind??'pending'});
+   report=d.report;
+  }
+ }catch{fallbackFailed=true}
  if(!report)try{report=await scouting(g,get)}catch(error){fallbackFailed=true;console.log('Preview unavailable',g.code,error.name,error.cause?.code??'')}
  if(!report&&!primaryFailed)try{report=await moreXI(g,fixture,get)}catch{fallbackFailed=true}
  if(report&&!validXI(report,g.start,Date.now(),g.code)){report=null;fallbackFailed=true}
  rows.push({id:g.id,report,disputed,evidence,failed:!report&&(primaryFailed||fallbackFailed),primaryFailed});
 }
-for(const name of ['ESPN','A-Leagues','FotMob']){
+for(const name of ['ESPN','A-Leagues','FotMob','TotalOver']){
  const checked=rows.flatMap(r=>r.evidence).filter(e=>e.name===name);
  if(checked.length)console.log(name,'verified fixtures',checked.filter(e=>e.status!=='failed').length,'of',checked.length);
 }

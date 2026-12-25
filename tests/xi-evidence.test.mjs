@@ -24,3 +24,15 @@ test('matchup shows saved trial preview separately from scheduled checks and exc
  const html=pregamePanel(event,[],{checkedAt:at,lineupEvidence,lineupWatch:{source:{name:'FotMob'},status:'scheduled'}});
  for(const term of ['ScoutingStats','ESPN','FotMob','Lineup trial','Projected XI','Lineup unconfirmed','PHT'])assert.ok(html.includes(term),term);
 });
+import {totalOver} from '../scripts/xi-totalover.mjs';
+test('TotalOver requires the same fixture identifier, correct sides and 22 different players',async()=>{
+ const g={code:'afc.champions',home:'One',away:'Two',start,savedPreview:'https://scoutingstats.ai/afc-champions-league-elite/one-v-two/55'};
+ const team=(name,id)=>({name,id,predictedLineup:[{type:{developer_name:'PREDICTED_LINEUP'},players:Array.from({length:11},(_,j)=>({player_name:name+j,player:{id:20*id+j}}))}]});
+ const match={id:123,externalId:55,league:{id:88,name:'AFC Champions League Elite'},is_deleted:0,starting_at:start,state:{state:'NS'},teamHome:team('One',1),teamAway:team('Two',2)};
+ const get=async url=>({at,value:url.includes('/matches/')?'<a href="/football/match/one-vs-two-2026-12-28-123">':'<script>self.__next_f.push('+JSON.stringify([1,JSON.stringify({match})])+')</script>'});
+ assert.equal((await totalOver(g,get)).report.kind,'predicted');
+ match.externalId=56;
+ await assert.rejects(totalOver(g,get));
+ match.externalId=55;match.teamAway.predictedLineup[0].players[1].player.id=20;
+ assert.ok(!(await totalOver(g,get)).report);
+});

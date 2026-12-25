@@ -18,7 +18,15 @@ const reply=(data,status=200)=>Response.json(data,{status,headers:{'Cache-Contro
 const stageNames=['predicted','reported','confirmed'];
 const eligible=(g,now)=>!g.missing&&!g.result&&ms(g.start)>now&&ms(g.start)<=now+72*60*min&&g.history.at(-1)?.early;
 export function plan(games,state,now){
- const due=g=>state.records&&['aus.w.1','afc.champions','por.1'].includes(g.code)&&!state.checks[g.id]?.evidence?0:(['aus.w.1','afc.champions'].includes(g.code)&&!state.checks[g.id]?.previewFallback||state.checks[g.id]?.previews===undefined||['bel.1','por.1','afc.champions'].includes(g.code)&&!state.checks[g.id]?.expanded)&&state.records&&!state.records[g.id]?0:ms(state.checks[g.id]?.at)||0;
+ const due=g=>{
+  const check=state.checks[g.id];
+  if(state.records){
+   if(['aus.w.1','afc.champions'].includes(g.code)&&!check?.directoryV2)return 0;
+   if(g.code==='por.1'&&!check?.evidence)return 0;
+   if(!state.records[g.id]&&(check?.previews===undefined||g.code==='bel.1'&&!check.expanded))return 0;
+  }
+  return ms(check?.at)||0;
+ };
  return games.filter(g=>eligible(g,now)&&now-due(g)>=min*(ms(g.start)-now<=110*min?8:ms(g.start)-now<=360*min?45:180))
   .sort((a,b)=>Number(ms(b.start)-now<=110*min)-Number(ms(a.start)-now<=110*min)||due(a)-due(b)||ms(a.start)-ms(b.start))
   .slice(0,32).map(({id,code,start,home,away,teams})=>({id,code,start,home,away,teams,
@@ -99,13 +107,14 @@ export async function xiResponse(request,bucket,ledger,labKey){
   if(ms(g.start)<=at+2000)continue;
   if(report&&(!validXI(report,g.start,at,g.code)))return reply({},400);
   const checked=Array.isArray(evidence)?evidence.filter(e=>e&&['pending','reported','predicted','confirmed','failed'].includes(e.status)&&ms(e.at)<=at&&ms(e.at)>=at-15*min&&
-   ['ESPN','FotMob','A-Leagues'].includes(e.name)&&(e.status==='failed'&&!e.url||
+   ['ESPN','FotMob','A-Leagues','TotalOver'].includes(e.name)&&(e.status==='failed'&&!e.url||
+    e.name==='TotalOver'&&provider({kind:'predicted',url:e.url},g.code)==='TotalOver'||
     e.name==='ESPN'&&e.url==='https://www.espn.com/soccer/match/_/gameId/'+g.provider||
     e.name==='FotMob'&&/^https:\/\/www\.fotmob\.com\/match\/\d+$/.test(e.url)||
-    g.code==='aus.w.1'&&e.name==='A-Leagues'&&/^https:\/\/aleagues\.com\.au\/match\/a-league-women\/[a-z0-9-]+\/$/.test(e.url))).slice(0,3):[];
+    g.code==='aus.w.1'&&e.name==='A-Leagues'&&/^https:\/\/aleagues\.com\.au\/match\/a-league-women\/[a-z0-9-]+\/$/.test(e.url))).slice(0,4):[];
   if(report?.kind==='reported'&&provider(report,g.code)==='ESPN'&&report.url!=='https://www.espn.com/soccer/match/_/gameId/'+g.provider)return reply({},400);
   if(report)checked.push({name:provider(report,g.code),url:report.url,at:report.at,status:report.kind});
-  state.checks[id]={evidence:checked,at:new Date(at).toISOString(),start:g.start,previews:true,scouting:true,previewFallback:true,expanded:true,primaryFailed:!!primaryFailed,failed:!!failed};
+  state.checks[id]={directoryV2:true,evidence:checked,at:new Date(at).toISOString(),start:g.start,previews:true,scouting:true,previewFallback:true,expanded:true,primaryFailed:!!primaryFailed,failed:!!failed};
   const r=state.records[id]??{id,name:g.home+' vs '+g.away,start:g.start,code:g.code};
   const verified=report?.kind==='confirmed'?report:null;
   if(disputed||conflict||official&&verified&&identity(official.names)!==identity(verified.names)){
