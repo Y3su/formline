@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "sourceCommit": "f4cf43c812be8fb736ac5374887e8c72dd00bd06",
+  "sourceCommit": "844672bc86b2c3e281feeaae00c6b5aae3a816e5",
   "paths": [
     "DIVISIONS.md",
     "TOP-PRICES.md",
@@ -54,6 +54,7 @@
     "dist/core/tennis.mjs",
     "dist/core/women-trial.mjs",
     "dist/core/womens-soccer.mjs",
+    "dist/core/xi-trial.mjs",
     "dist/coverage.mjs",
     "dist/daily-review.mjs",
     "dist/data/additional-clocks.json",
@@ -242,6 +243,7 @@
     "dist/live/verified-clocks.mjs",
     "dist/live/women-divisions.mjs",
     "dist/live/women-study.mjs",
+    "dist/live/xi-trial.mjs",
     "dist/loss-ui.mjs",
     "dist/picks-ui.mjs",
     "dist/picks.css",
@@ -254,6 +256,7 @@
     "dist/women-ui.mjs",
     "dist/workspace.css",
     "dist/workspace.mjs",
+    "dist/xi-ui.mjs",
     "docs/REFERENCE.md",
     "package.json",
     "pnpm-lock.yaml",
@@ -315,6 +318,8 @@
     "scripts/validate-team-opening-goals.mjs",
     "scripts/verify-lineup-watch.mjs",
     "scripts/women-study.mjs",
+    "scripts/xi-collect.mjs",
+    "scripts/xi-sync.mjs",
     "server.mjs",
     "tests/additional-clocks.test.mjs",
     "tests/availability.test.mjs",
@@ -354,6 +359,7 @@
     "tests/upcoming.test.mjs",
     "tests/verified-clocks.test.mjs",
     "tests/women-study.test.mjs",
+    "tests/xi-trial.test.mjs",
     "worker.mjs"
   ]
 }

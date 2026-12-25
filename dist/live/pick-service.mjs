@@ -1,3 +1,4 @@
+import {xiKey,xiResponse} from './xi-trial.mjs';
 import {historyTrialKey,trialResponse} from './history-trial.mjs';
 import {auditStatus,covered,mergeClock,sampleFor} from './verified-clocks.mjs';
 import {relay} from './shot-relay.mjs';
@@ -396,6 +397,7 @@ async function scoreUpcoming(bucket){
 export async function ledgerResponse(request,env,refresh,renderPage){
  const bucket=env.BUCKET??localLedger;
  const url=new URL(request.url);
+ if(url.pathname==='/api/picks'&&url.searchParams.has('xiTrial'))return xiResponse(request,bucket,async()=>({groups:contents(await all(bucket)),ranking:await get(bucket,prefix+'ranking')??{}}),labKey);
  if(url.pathname==='/api/picks'&&url.searchParams.has('historyTrial'))return trialResponse(request,bucket,async()=>({games:contents(await all(bucket)).flatMap(d=>d.games),ranking:await get(bucket,prefix+'ranking')??{}}));
  if(request.headers.get('X-Formline-Job')==='shot-relay')return relay(request,bucket,contents(await all(bucket)).flatMap(x=>x.games),labKey);
  if(request.headers.get('X-Formline-Job')==='results')return checkResults(request,bucket,url);
@@ -418,5 +420,5 @@ export async function ledgerResponse(request,env,refresh,renderPage){
  const log=due.length?await get(bucket,prefix+'ranking')??{}:await publish(bucket,docs);
  const games=groups.flatMap(d=>d.games).map(g=>({...observationHistory(g),ranks:(log[g.id]??[]).map(r=>({...r.positions,at:r.at}))}));
  attachDaily(games,log);
- return json({historyTrial:(await get(bucket,historyTrialKey).catch(()=>null))?.report,lab:(await get(bucket,labKey).catch(()=>null))?.report,clockCoverage:leagues.map(s=>groups.find(g=>g.code===s.id)?.clockInfo??clockInfo(s)).filter(Boolean),sourceTrial:await get(bucket,trialKey),lossReview:await get(bucket,lossKey),outlook:groups.flatMap(d=>d.outlook??[]),study:await get(bucket,studyKey),training:status(await get(bucket,modelKey)),lastResultSweep:await get(bucket,heartbeat),games:await enrichChecks(games,bucket),due,preview:bucket===localLedger,checks:groups.map(({games,outlook,...meta})=>meta),total:leagues.length});
+ return json({xiTrial:(await get(bucket,xiKey).catch(()=>null))?.report,historyTrial:(await get(bucket,historyTrialKey).catch(()=>null))?.report,lab:(await get(bucket,labKey).catch(()=>null))?.report,clockCoverage:leagues.map(s=>groups.find(g=>g.code===s.id)?.clockInfo??clockInfo(s)).filter(Boolean),sourceTrial:await get(bucket,trialKey),lossReview:await get(bucket,lossKey),outlook:groups.flatMap(d=>d.outlook??[]),study:await get(bucket,studyKey),training:status(await get(bucket,modelKey)),lastResultSweep:await get(bucket,heartbeat),games:await enrichChecks(games,bucket),due,preview:bucket===localLedger,checks:groups.map(({games,outlook,...meta})=>meta),total:leagues.length});
 }

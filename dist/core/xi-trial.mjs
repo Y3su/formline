@@ -1,0 +1,79 @@
+import {signals} from './match-lab.mjs';
+import {lineupName} from './opening-goal.mjs';
+import {dayKey} from './picks.mjs';
+import {gate} from './five-ml.mjs';
+
+const ms=Date.parse,sum=a=>a.reduce((s,x)=>s+x,0);
+const limit=(x,n)=>Math.max(-n,Math.min(n,x));
+export const identity=names=>JSON.stringify(names.map(team=>team.map(lineupName).sort()));
+export function validXI(x,start,now){
+ return ['confirmed','predicted','reported'].includes(x?.kind)&&ms(x.at)<=now&&now<ms(start)&&
+  ms(x.at)>=now-15*60000&&/^https:\/\/www\.fotmob\.com\/match\/\d+$/.test(x.url)&&
+  Array.isArray(x.names)&&x.names.length===2&&x.names.every(t=>Array.isArray(t)&&t.length===11&&new Set(t.map(lineupName)).size===11&&
+    t.every(n=>typeof n==='string'&&n.length<=100&&lineupName(n)));
+}
+// Measure joint starts and early pressure with the actual personnel in each unit.
+// A missing position or an unseen player contributes no adjustment.
+function units(rows,id,names,roles){
+ const games=rows.filter(r=>r.h===id||r.a===id).slice(0,12).map(r=>{
+  const side=Number(r.a===id),own=r.stats[side],other=r.stats[1-side];
+  return {xi:own.xi,shots:own.shots,allowed:other.shots};
+ }).filter(r=>r.xi.length===11);
+ if(games.length<4||roles?.length!==11)return {};
+ const known=new Set(games.flatMap(r=>r.xi));
+ const group=key=>names.map(lineupName).filter((n,i)=>roles[i]===key&&known.has(n));
+ const attack=group('attack'),defence=group('defence'),keeper=group('keeper');
+ const unit=(members,key)=>{
+  if(members.length<2)return null;
+  const pairs=members.flatMap((a,i)=>members.slice(i+1).map(b=>[a,b]));
+  const counts=games.map(r=>pairs.filter(p=>p.every(n=>r.xi.includes(n))).length/pairs.length);
+  const shared=sum(counts)/games.length;
+  return {shared,effect:sum(games.map((r,i)=>(counts[i]-shared)*r[key]))/(games.length+12)};
+ };
+ const back=unit([...keeper,...defence],'allowed'),front=unit(attack,'shots');
+ const keeperChanged=keeper.length===1?!games[0].xi.includes(keeper[0]):null;
+ return {back,front,keeperChanged,defendersChanged:defence.length?defence.filter(n=>!games[0].xi.includes(n)).length:null};
+}
+export function estimateXI(g,v,x,history,now){
+ const p=1-v.early.yes;
+ if(!(p>0&&p<1&&ms(v.at)<=now&&now<ms(g.start)))return null;
+ const prior=history.filter(r=>ms(r.seen)<=now&&(!r.available||ms(r.available)<=now)&&ms(r.start)+21600000<=now&&
+  ms(g.start)-ms(r.start)<=365*86400000).sort((a,b)=>ms(b.start)-ms(a.start));
+ const xi=x.names.map((players,i)=>({players,formation:x.formations?.[i]}));
+ const model=signals(prior,g,xi,now);
+ if(model?.player==null)return null;
+ const groups=g.teams.map((id,i)=>units(prior,id,x.names[i],x.roles?.[i]));
+ const joint=sum(groups.map(t=>(t.back?.effect??0)+(t.front?.effect??0)));
+ const weight=x.kind==='confirmed'?1:.5;
+ const shift=weight*limit(model.player-.01*joint+model.tactics-signals(prior,g,null,now).tactics,.02);
+ return {p,q:Math.max(.001,Math.min(.999,p+shift)),groups,matched:model.teams.map(t=>t.matched),player:model.player,joint};
+}
+export function compareXI(records,stage,topOnly=false){
+ const rows=records.flatMap(r=>{
+  const x=r[stage],a=x?.estimate;
+  if(!a||![0,1].includes(r.y)||topOnly&&!r.top||stage==='confirmed'&&r.conflict||!(ms(x.saved)<ms(r.start)))return [];
+  return [{day:dayKey(r.start),current:a.p,original:a.p,league:a.p,test:a.q,y:r.y}];
+ });
+ const score=k=>rows.length?sum(rows.map(r=>(r[k]-r.y)**2))/rows.length:null;
+ return {n:rows.length,days:new Set(rows.map(r=>r.day)).size,changed:rows.filter(r=>r.current!==r.test).length,
+  live:score('current'),test:score('test'),review:gate(rows,'test')};
+}
+export function reliability(records){
+ const sources=new Map();
+ for(const r of records){
+  const c=r.confirmed;
+  if(!c||r.conflict)continue;
+  for(const x of [r.predicted,r.reported]){
+   if(!x||ms(x.saved)>=ms(c.saved))continue;
+   const key=x.source+' · '+x.kind;
+   const s=sources.get(key)??{source:key,n:0,matched:0,independent:0};
+   s.n++;if(c.source!==x.source)s.independent++;
+   x.names.forEach((team,i)=>{
+    const actual=new Set(c.names[i].map(lineupName));
+    s.matched+=team.filter(n=>actual.has(lineupName(n))).length;
+   });
+   sources.set(key,s);
+  }
+ }
+ return [...sources.values()];
+}

@@ -45,13 +45,15 @@ export function sheetSource(id){
  const league=competition(id);
  return league?{name:'FotMob',url:root+'/leagues/'+league[0]+'/fixtures/'+league[2]}:null;
 }
-export function matchReport(p,m,id,url,at){
+export function matchReport(p,m,id,url,at,trial=false){
  const g=p.general,status=p.header?.status,l=p.content?.lineup;
  if(!g||!status||String(g.matchId)!==String(m.id)||![g.leagueId,g.parentLeagueId].includes(competition(id)[0])||
     Date.parse(status.utcTime)!==Date.parse(m.status.utcTime)||status.started!==false||status.cancelled||status.awarded||status.finished||
     !(Date.parse(at)<Date.parse(status.utcTime))||!sides.every(s=>String(g[s+'Team']?.id)===String(m[s].id)))throw Error('Match mismatch');
- if(!l||['predicted','lastStarting11','possible','expected'].includes(l.lineupType)||l.source==='lastStartingLineups')return null;
- if(!['standard','confirmed'].includes(l.lineupType)||String(l.matchId)!==String(m.id))throw Error('Lineup status unavailable');
+ if(!l||l.source==='lastStartingLineups'||l.lineupType==='lastStarting11')return null;
+ const predicted=['predicted','possible','expected'].includes(l.lineupType);
+ if(predicted&&!trial)return null;
+ if(!predicted&&!['standard','confirmed'].includes(l.lineupType)||String(l.matchId)!==String(m.id))throw Error('Lineup status unavailable');
  const ids=new Set();
  const names=sides.map(side=>{
   const t=l[side+'Team'];
@@ -64,10 +66,13 @@ export function matchReport(p,m,id,url,at){
   if(new Set(players.map(lineupName)).size!==11)throw Error('Duplicate player');
   return players;
  });
+ if(trial)return {url,at,kind:predicted?'predicted':l.lineupType==='confirmed'?'confirmed':'reported',names,
+  roles:sides.map(s=>l[s+'Team'].starters.map(x=>{const n=x.positionId;return n===11?'keeper':n>=20&&n<40?'defence':n>=80&&n<120?'attack':'other'})),
+  formations:sides.map(s=>l[s+'Team'].formation)};
  return {source:{name:'FotMob · '+(l.lineupType==='confirmed'?'confirmed':'reported')+' starters',url},
   observedAt:at,names,official:false,confirmed:l.lineupType==='confirmed',untimed:true};
 }
-export async function readSupplement(event,id,get){
+export async function readSupplement(event,id,get,trial=false){
  const spec=competition(id);
  let rows;
  if(lower(id)){
@@ -84,5 +89,5 @@ export async function readSupplement(event,id,get){
  if(games.length!==1)throw Error('Fixture not verified');
  const url=root+'/match/'+games[0].id;
  const data=await get(url,45000,'text');
- return matchReport(page(data.value),games[0],id,url,data.at);
+ return matchReport(page(data.value),games[0],id,url,data.at,trial);
 }
