@@ -282,3 +282,9 @@ For A-League Women, the runner can also read explicitly labeled projections from
 ### Lineup impact
 
 Soccer matchups compare the saved projection with complete starting elevens, identify changes by published name, and show the first comparable pregame revision after confirmation. Projected goals scored and allowed summarize attack and defence. Other news can affect the same revision. Trial estimates remain separate. The most recent recorded daily rank and the locked Top 10 are shown independently. The existing GitHub lineup monitor supplies the evidence even when the app is closed. Missing snapshots are never filled with invented odds.
+
+### Automatic verification after lineup confirmation
+
+The GitHub lineup monitor records private pregame snapshots for the rolling 72-hour window. Results → Lineup trial → Automatic lineup checks shows up to 100 recent comparisons. Each uses the last available pre-confirmation snapshot and the latest observed pregame values. Formline compares published no-goal probability, fair decimal odds, live daily rank and Top 10 membership separately. The locked daily selection is checked independently. Displayed odds can remain unchanged after rounding.
+
+The verification job renders the panel from saved records and checks its confirmation state and displayed values. It flags changes to an existing lock and distinguishes missing snapshots from unchanged prices. A separate indicator tracks whether the published model recorded both matching XIs. Changes during the interval can also reflect other news or a changing fixture field. The job logs aggregate counts only. A delayed or skipped run can leave a comparison incomplete.
