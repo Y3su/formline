@@ -254,3 +254,11 @@ Results cover up to 180 days and separate all games from frozen Top 10 members. 
 When FotMob has no usable XI, the same job checks The Stats Zone, Sports Mole and FIUH! Serie B where supported. Club aliases are competition-specific. Previews require both teams in order, the scheduled kickoff, the correct competition and eleven distinct names per side. Editorial previews must be dated within seven days of kickoff. The Italian round page uses local kickoff times within the 72-hour trial window. All three sources supply predictions only. Abbreviated player names resolve against unique prior team records where possible. Sparse player histories remain visible without an adjusted probability.
 
 The Data & Feeds panel lists supported sources. Use **Other** for a manually sourced bookmaker quote. Existing saved quotes retain their original bookmaker.
+
+### Player history for the lineup trial
+
+The **Backfill lineup player history** workflow runs independently on GitHub Actions. It requests upcoming trial matches that still need player history. The collector runs without service credentials. For each exact fixture it links both clubs to their FotMob schedule, checks completed match scores, requires two distinct starting elevens and reconciles shot maps with full-match shot totals. It rejects unresolved early shooters. Minutes 1–5 are an opening-pressure proxy only. This model uses shots and box shots and omits corners when unavailable. Goal settlement still requires verified timing.
+
+League history is stored separately. A new comparison uses the probability available when enough records first arrived, preserving the original lineup timestamp and any previous forecast. Names resolve only by exact normalized name or a unique surname in recent team history. The trial displays the number of prior reports, comparison time and an example match. Results remain outside the live ranking and training.
+
+For Belgian Pro League fixtures, dated MédiaPronos projected XIs can supplement FotMob when both clubs, scheduled kickoff and the full player lists are verified. Editorial forecasts are always unconfirmed. Extended squads and old previews cannot qualify as a starting XI.
