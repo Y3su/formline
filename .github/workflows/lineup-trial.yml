@@ -29,13 +29,13 @@ jobs:
         with:
           node-version: 24
       - name: Verify pregame and isolation safeguards
-        run: node --test tests/xi-trial.test.mjs
+        run: node --test tests/xi-trial.test.mjs tests/xi-sources.test.mjs
       - name: Request due match identities
         env:
           SITE_ACCESS: ${{ secrets.FORMLINE_WORKER_KEY }}
           FORMLINE_WORKER_ORIGIN: ${{ secrets.FORMLINE_WORKER_ORIGIN }}
         run: node scripts/xi-sync.mjs plan "$RUNNER_TEMP/plan.json"
-      - name: Check FotMob without credentials
+      - name: Check FotMob and preview sources without credentials
         run: node scripts/xi-collect.mjs "$RUNNER_TEMP/plan.json" "$RUNNER_TEMP/xi.json"
       - name: Cross-check saved confirmations and verify isolated results
         env:
