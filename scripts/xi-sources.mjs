@@ -1,3 +1,4 @@
+import {belgium} from './xi-belgium.mjs';
 import {lineupName} from '../dist/core/opening-goal.mjs';
 import {formation} from '../dist/core/opening-style.mjs';
 const ms=Date.parse;
@@ -68,9 +69,11 @@ export function serieB(g,h,at){
  if(matches.length===1)return matches[0];
 }
 export async function secondary(g,get){
- if(g.code==='ita.2'){const d=await get(italy);return serieB(g,d.value,d.at)}
- const feed=feeds[g.code];if(!feed)return;
  let failed=false;
+ if(g.code==='ita.2'){const d=await get(italy);return serieB(g,d.value,d.at)}
+ if(g.code==='bel.1'){try{const x=await belgium(g,get);if(x)return x}catch{failed=true}}
+ const feed=feeds[g.code];if(!feed)return;
+
  if(feed[0])try{
   const h=(await get('https://www.thestatszone.com/football/'+feed[0])).value;
   for(const u of new Set([...h.matchAll(/href="(https:\/\/www\.thestatszone\.com\/([a-z0-9-]+)-vs-([a-z0-9-]+)-preview-[a-z0-9-]+-\d+)"/g)].filter(m=>pair(g,m.slice(2))).map(m=>m[1])).values().take(2)){

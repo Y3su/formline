@@ -9,7 +9,32 @@ async function request(task,body){
  return response.json();
 }
 const [task,path]=process.argv.slice(2);
-if(task==='plan'){
+if(task==='history-plan'){
+ const plan=await request('history');
+ if(!Array.isArray(plan.groups))throw Error('Invalid league plan');
+ fs.writeFileSync(path,JSON.stringify(plan));
+ console.log('Leagues awaiting history',plan.groups.length);
+}else if(task==='history-save'){
+ const batches=JSON.parse(fs.readFileSync(path));
+ let errors=0;
+ for(const batch of batches){
+  try{
+   const d=await request('history',JSON.stringify(batch));
+   if(d.code!==batch.code||!Number.isInteger(d.count))throw Error('Invalid response');
+   console.log(d.code,'saved reports',d.count,'linked fixtures',d.links);
+  }catch(e){errors++;console.error(batch.code,'history storage unavailable',e.message.match(/^HTTP [0-9]+$/)?.[0]??'')}
+ }
+ for(let i=0;i<3;i++){
+  try{
+   const {at}=await request('save','[]');
+   const saved=await request('report');
+   if(!at||Date.parse(saved.at)<Date.parse(at))throw Error('Missing readback');
+   console.log('Verified history comparison',saved.at,saved.scored,'usable out of',saved.fixtures.length);
+   break;
+  }catch(e){if(i===2||e.message!=='HTTP 409')throw e}
+ }
+ if(errors)throw Error('Some league imports failed');
+}else if(task==='plan'){
  const plan=await request('plan');
  if(!Array.isArray(plan.games))throw Error('No plan');
  fs.writeFileSync(path,JSON.stringify(plan));

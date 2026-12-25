@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "sourceCommit": "dcd04e7497f36571814d1ea879549b721ed46380",
+  "sourceCommit": "c017c530053aa62d43ea6954cba662f6f5b4ea85",
   "paths": [
     "DIVISIONS.md",
     "TOP-PRICES.md",
@@ -243,6 +243,7 @@
     "dist/live/verified-clocks.mjs",
     "dist/live/women-divisions.mjs",
     "dist/live/women-study.mjs",
+    "dist/live/xi-history.mjs",
     "dist/live/xi-trial.mjs",
     "dist/loss-ui.mjs",
     "dist/picks-ui.mjs",
@@ -318,7 +319,9 @@
     "scripts/validate-team-opening-goals.mjs",
     "scripts/verify-lineup-watch.mjs",
     "scripts/women-study.mjs",
+    "scripts/xi-belgium.mjs",
     "scripts/xi-collect.mjs",
+    "scripts/xi-history.mjs",
     "scripts/xi-sources.mjs",
     "scripts/xi-sync.mjs",
     "server.mjs",
@@ -360,6 +363,7 @@
     "tests/upcoming.test.mjs",
     "tests/verified-clocks.test.mjs",
     "tests/women-study.test.mjs",
+    "tests/xi-history.test.mjs",
     "tests/xi-sources.test.mjs",
     "tests/xi-trial.test.mjs",
     "worker.mjs"

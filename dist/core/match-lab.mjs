@@ -29,16 +29,16 @@ export function sheets(v,doc,now,kick){
 }
 
 // Each ablation adds one signal. All deltas refer to P(no goal).
-export function signals(rows,g,xi,now){
+export function signals(rows,g,xi,now,measurePressure=pressure){
  const kick=ms(g.start);
  const prior=rows.filter(r=>ms(r.seen)<=now&&(!r.available||ms(r.available)<=now)&&ms(r.start)+21600000<=now&&kick-ms(r.start)<=365*86400000)
   .sort((a,b)=>ms(b.start)-ms(a.start));
- const mean=avg(prior.flatMap(r=>r.stats.map(pressure)));
+ const mean=avg(prior.flatMap(r=>r.stats.map(measurePressure)));
  if(prior.length<30||!mean)return null;
  const teams=g.teams.map((id,i)=>{
   const games=prior.filter(r=>r.h===id||r.a===id).slice(0,12).map(r=>{
    const side=Number(r.a===id),t=r.stats[side],opp=r.stats[1-side];
-   return {...t,against:pressure(opp),attack:pressure(t),weight:(side===i?1:.65)*2**(-(kick-ms(r.start))/(120*86400000))};
+   return {...t,against:measurePressure(opp),attack:measurePressure(t),weight:(side===i?1:.65)*2**(-(kick-ms(r.start))/(120*86400000))};
   });
   if(games.length<4)return;
   const w=sum(games.map(x=>x.weight));

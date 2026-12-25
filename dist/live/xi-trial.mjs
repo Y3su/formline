@@ -1,3 +1,4 @@
+import {historyPlan,saveHistory,applyHistory} from './xi-history.mjs';
 import labels from '../data/style-names.json' with {type:'json'};
 import {lineupName} from '../core/opening-goal.mjs';
 import {compareXI,estimateXI,identity,reliability,validXI,provider} from '../core/xi-trial.mjs';
@@ -16,7 +17,7 @@ const reply=(data,status=200)=>Response.json(data,{status,headers:{'Cache-Contro
 const stageNames=['predicted','reported','confirmed'];
 const eligible=(g,now)=>!g.missing&&!g.result&&ms(g.start)>now&&ms(g.start)<=now+72*60*min&&g.history.at(-1)?.early;
 export function plan(games,state,now){
- const due=g=>state.checks[g.id]?.previews===undefined&&state.records&&!state.records[g.id]?0:ms(state.checks[g.id]?.at)||0;
+ const due=g=>(state.checks[g.id]?.previews===undefined||g.code==='bel.1'&&!state.checks[g.id]?.belgian)&&state.records&&!state.records[g.id]?0:ms(state.checks[g.id]?.at)||0;
  return games.filter(g=>eligible(g,now)&&now-due(g)>=min*(ms(g.start)-now<=110*min?8:ms(g.start)-now<=360*min?45:180))
   .sort((a,b)=>Number(ms(b.start)-now<=110*min)-Number(ms(a.start)-now<=110*min)||due(a)-due(b)||ms(a.start)-ms(b.start))
   .slice(0,32).map(({id,code,start,home,away,teams})=>({id,code,start,home,away,teams}));
@@ -67,6 +68,15 @@ export async function xiResponse(request,bucket,ledger,labKey){
  if(action==='report')return reply(state.report??{});
  const {groups,ranking}=await ledger(),now=Date.now();
  const index=new Map(groups.flatMap(d=>[...(d.outlook??[]),...d.games]).map(g=>[g.id,g]));
+ if(action==='history'&&request.method==='GET')return reply(await historyPlan(bucket,index,state.records,now));
+ if(action==='history'&&request.method==='POST'){
+  const text=await request.text();
+  if(text.length>400000)return reply({},413);
+  try{
+   const result=await saveHistory(bucket,index,JSON.parse(text));
+   return result?reply(result):reply({},409);
+  }catch{return reply({},400)}
+ }
  if(action==='plan'&&request.method==='GET')return reply({games:plan([...index.values()],state,now)});
  if(action!=='save'||request.method!=='POST')return reply({},405);
  const text=await request.text();
@@ -82,7 +92,7 @@ export async function xiResponse(request,bucket,ledger,labKey){
   const at=Date.now();
   if(ms(g.start)<=at+2000)continue;
   if(report&&(!validXI(report,g.start,at,g.code)))return reply({},400);
-  state.checks[id]={at:new Date(at).toISOString(),start:g.start,previews:true,primaryFailed:!!primaryFailed,failed:!!failed};
+  state.checks[id]={at:new Date(at).toISOString(),start:g.start,previews:true,belgian:true,primaryFailed:!!primaryFailed,failed:!!failed};
   const r=state.records[id]??{id,name:g.home+' vs '+g.away,start:g.start,code:g.code};
   const verified=report?.kind==='confirmed'?report:null;
   if(conflict||official&&verified&&identity(official.names)!==identity(verified.names)){
@@ -103,6 +113,7 @@ export async function xiResponse(request,bucket,ledger,labKey){
   observe(r,g,v,x,history,at);
   if(r[x.kind])state.records[id]=r;
  }
+ await applyHistory(bucket,state,index);
  const end=Date.now();
  for(const [id,r] of Object.entries(state.records)){
   const g=index.get(id);

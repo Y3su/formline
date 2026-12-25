@@ -11,6 +11,7 @@ export function provider(x,code){
  if(x.kind!=='predicted')return;
  if(code==='ita.2'&&x.url==='https://www.fiuh.it/probabili-formazioni/serie-b/')return 'FIUH!';
  if(!x.updated||!(ms(x.updated)<=ms(x.at)&&ms(x.updated)>ms(x.at)-7*86400000))return;
+ if(code==='bel.1'&&/^https:\/\/mediapronos\.com\/pronostic-[a-z0-9-]+-compo-probable-\d\d-\d\d\/$/.test(x.url))return 'MédiaPronos';
  if(/^https:\/\/www\.thestatszone\.com\/[a-z0-9-]+-preview-[a-z0-9-]+-\d+$/.test(x.url))return 'The Stats Zone';
  if(/^https:\/\/www\.sportsmole\.co\.uk\/football\/[a-z0-9-]+\/preview\/[a-z0-9-]+_\d+\.html$/.test(x.url))return 'Sports Mole';
 }
@@ -42,24 +43,25 @@ function units(rows,id,names,roles){
  const keeperChanged=keeper.length===1?!games[0].xi.includes(keeper[0]):null;
  return {back,front,keeperChanged,defendersChanged:defence.length?defence.filter(n=>!games[0].xi.includes(n)).length:null};
 }
-export function estimateXI(g,v,x,history,now){
+export function estimateXI(g,v,x,history,now,minuteShots=false){
  const p=1-v.early.yes;
  if(!(p>0&&p<1&&ms(v.at)<=now&&now<ms(g.start)))return null;
  const prior=history.filter(r=>ms(r.seen)<=now&&(!r.available||ms(r.available)<=now)&&ms(r.start)+21600000<=now&&
   ms(g.start)-ms(r.start)<=365*86400000).sort((a,b)=>ms(b.start)-ms(a.start));
  const xi=x.names.map((players,i)=>({players,formation:x.formations?.[i]}));
- const model=signals(prior,g,xi,now);
+ const measure=minuteShots?s=>s.shots+.5*s.box:undefined;
+ const model=signals(prior,g,xi,now,measure);
  if(model?.player==null)return null;
  const groups=g.teams.map((id,i)=>units(prior,id,x.names[i],x.roles?.[i]));
  const joint=sum(groups.map(t=>(t.back?.effect??0)+(t.front?.effect??0)));
  const weight=x.kind==='confirmed'?1:.5;
- const shift=weight*limit(model.player-.01*joint+model.tactics-signals(prior,g,null,now).tactics,.02);
+ const shift=weight*limit(model.player-.01*joint+model.tactics-signals(prior,g,null,now,measure).tactics,.02);
  return {p,q:Math.max(.001,Math.min(.999,p+shift)),groups,matched:model.teams.map(t=>t.matched),player:model.player,joint};
 }
 export function compareXI(records,stage,topOnly=false){
  const rows=records.flatMap(r=>{
   const x=r[stage],a=x?.estimate;
-  if(!a||![0,1].includes(r.y)||topOnly&&!r.top||stage==='confirmed'&&r.conflict||!(ms(x.saved)<ms(r.start)))return [];
+  if(!a||![0,1].includes(r.y)||topOnly&&!r.top||stage==='confirmed'&&r.conflict||!(ms(a.historyAt??x.saved)<ms(r.start)))return [];
   return [{day:dayKey(r.start),current:a.p,original:a.p,league:a.p,test:a.q,y:r.y}];
  });
  const score=k=>rows.length?sum(rows.map(r=>(r[k]-r.y)**2))/rows.length:null;

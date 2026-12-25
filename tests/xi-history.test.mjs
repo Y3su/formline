@@ -1,0 +1,51 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {addHistory,supplement,resolveNames} from '../dist/live/xi-history.mjs';
+import {historyRow,linksFor} from '../scripts/xi-history.mjs';
+import {belgianXI} from '../scripts/xi-belgium.mjs';
+const now=Date.parse('2026-12-25T12:00Z'),iso=t=>new Date(t).toISOString(),at=iso(now),start=iso(now+86400000);
+const teams=['11','22'],names=teams.map(t=>Array.from({length:11},(_,i)=>'Name S'+t+i));
+const g={id:'match',start,teams,home:'Club Brugge',away:'Royal Charleroi SC',code:'bel.1',history:[{at,early:{yes:.1}}]};
+const past=iso(now-86400000),status={utcTime:past,finished:true,reason:{short:'FT'},scoreStr:'1 - 0'};
+const m={id:'111',home:{id:'11',name:'Club Brugge'},away:{id:'22',name:'Sporting Charleroi'},status};
+const team=i=>({id:teams[i],starters:names[i].map((name,j)=>({id:i*11+j+1,name})),formation:'4-3-3'});
+const p={general:{matchId:m.id,leagueId:40,homeTeam:m.home,awayTeam:m.away},header:{status},content:{
+ lineup:{matchId:m.id,lineupType:'standard',homeTeam:team(0),awayTeam:team(1)},
+ shotmap:{shots:[{id:'s',teamId:11,min:5,period:'FirstHalf',isFromInsideBox:true,playerId:1}]},
+ stats:{Periods:{All:{stats:[{stats:[{key:'total_shots',stats:[1,0]}]}]}}}}};
+test('only completed, reconciled shots by identified starters enter the archive',()=>{
+ assert.deepEqual(historyRow(p,m,g.code,now).stats[0].shooters,['names110']);
+ for(const change of [x=>x.content.lineup.homeTeam.starters.pop(),x=>x.content.lineup.lineupType='predicted',x=>x.content.shotmap.shots[0].playerId=23,x=>x.general.leagueId=99,x=>x.content.shotmap.shots.pop()]){
+  const q=structuredClone(p);change(q);assert.ok(!historyRow(q,m,g.code,now));
+ }
+});
+test('links require a unique same-time participant pair',()=>{
+ const match={...m,status:{utcTime:start,started:false}};
+ assert.equal(linksFor([g],[match]).length,1);
+ assert.equal(linksFor([g],[match,match]).length,0);
+ assert.equal(linksFor([g],[m]).length,0);
+});
+test('new evidence can unlock a later comparison, never rewrite a saved probability',()=>{
+ const rows=Array.from({length:32},(_,i)=>({...historyRow(p,m,g.code,now),id:String(i+1),start:iso(now-(i+1)*86400000)}));
+ const batch={code:g.code,links:[{id:g.id,fixture:'999',teams,start}],rows,tried:[]},index=new Map([[g.id,g]]);
+ const d=addHistory({},batch,index,now),r={predicted:{saved:iso(now-30000),kind:'predicted',names}};
+ assert.equal(addHistory(d,batch,index,now+20000).rows.length,32);
+ assert.throws(()=>addHistory(d,{...batch,rows:[{...rows[0],start}]},index,now));
+ assert.equal(resolveNames(names[0].with(0,'S110'),teams[0],d.rows)[0],'Name S110');
+ supplement(g,r,d,now-1000);assert.ok(!r.predicted.estimate);
+ supplement(g,r,d,now);assert.equal(r.predicted.estimate.historyAt,at);
+ assert.equal(r.predicted.saved,iso(now-30000));
+ const snapshot=structuredClone(r);
+ supplement(g,r,d,now+20000);assert.deepEqual(r,snapshot);
+ const late={predicted:{...r.predicted,estimate:null}};
+ supplement(g,late,d,Date.parse(start));assert.ok(!late.predicted.estimate);
+});
+test('Belgian editorials stay predicted and require both teams, time and 22 unique player IDs',()=>{
+ const html='Composition probable "sport":"Football" "organizer":{"@type":"SportsOrganization","name":"Pro League"} "eventStatus":"https://schema.org/EventScheduled" "dateModified":"'+at+'" "homeTeam":{"@type":"SportsTeam","name":"Club Brugge KV"},"awayTeam":{"@type":"SportsTeam","name":"RC Sporting Charleroi"},"startDate":"'+start+'"'+
+ names.map((list,i)=>list.map((n,j)=>{const id='player-'+(i?'away':'home')+'-'+(11*i+j);return 'aria-label="'+n+' · short" href="#'+id+'" id="'+id+'"><dt>Poste</dt><dd>'+(j?'Milieu':'Gardien')+'</dd></details>'}).join('')).join('');
+ const read=h=>belgianXI(g,h,'https://mediapronos.com/pronostic-brugge-charleroi-compo-probable-26-12/',at);
+ assert.equal(read(html).kind,'predicted');
+ assert.ok(!read(html.replace('Pro League','Other League')));
+ assert.ok(!read(html.replace(start,past)));
+ assert.ok(!read(html.replace('player-home-1"','player-home-0"')));
+});

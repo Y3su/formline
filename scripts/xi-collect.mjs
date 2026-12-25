@@ -4,7 +4,7 @@ import {alternatives,secondary} from './xi-sources.mjs';
 import {validXI} from '../dist/core/xi-trial.mjs';
 const [input,output]=process.argv.slice(2);
 const {games}=JSON.parse(fs.readFileSync(input)),rows=[],cache=new Map();
-const limited=new Set(),hosts=['www.fotmob.com','www.thestatszone.com','www.sportsmole.co.uk','www.fiuh.it'];
+const limited=new Set(),hosts=['mediapronos.com','www.fotmob.com','www.thestatszone.com','www.sportsmole.co.uk','www.fiuh.it'];
 const start=Date.now();
 async function get(url){
  if(!cache.has(url))cache.set(url,(async()=>{
