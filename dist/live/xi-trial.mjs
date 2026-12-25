@@ -1,9 +1,11 @@
-import {compareXI,estimateXI,identity,reliability,validXI} from '../core/xi-trial.mjs';
+import labels from '../data/style-names.json' with {type:'json'};
+import {lineupName} from '../core/opening-goal.mjs';
+import {compareXI,estimateXI,identity,reliability,validXI,provider} from '../core/xi-trial.mjs';
 import {sheets} from '../core/match-lab.mjs';
 import {dayKey} from '../core/picks.mjs';
 import {outcome} from '../core/history-trial.mjs';
 import {savedGame} from './lineup-service.mjs';
-import {sheetSource} from './soccer-sheets.mjs';
+
 import styles from '../data/early-style.json' with {type:'json'};
 import women from '../data/women-study.json' with {type:'json'};
 import australian from '../data/aus-pressure.json' with {type:'json'};
@@ -14,7 +16,7 @@ const reply=(data,status=200)=>Response.json(data,{status,headers:{'Cache-Contro
 const stageNames=['predicted','reported','confirmed'];
 const eligible=(g,now)=>!g.missing&&!g.result&&ms(g.start)>now&&ms(g.start)<=now+72*60*min&&g.history.at(-1)?.early;
 export function plan(games,state,now){
- const due=g=>ms(state.checks[g.id]?.at)||0;
+ const due=g=>state.checks[g.id]?.previews===undefined&&state.records&&!state.records[g.id]?0:ms(state.checks[g.id]?.at)||0;
  return games.filter(g=>eligible(g,now)&&now-due(g)>=min*(ms(g.start)-now<=110*min?8:ms(g.start)-now<=360*min?45:180))
   .sort((a,b)=>Number(ms(b.start)-now<=110*min)-Number(ms(a.start)-now<=110*min)||due(a)-due(b)||ms(a.start)-ms(b.start))
   .slice(0,32).map(({id,code,start,home,away,teams})=>({id,code,start,home,away,teams}));
@@ -49,12 +51,12 @@ export function reportFor(state,now){
  const counts=Object.fromEntries(stageNames.map(k=>[k,records.filter(r=>r[k]).length]));
  const visible=records.filter(r=>ms(r.start)>now&&stageNames.some(k=>r[k])).sort((a,b)=>ms(a.start)-ms(b.start));
  const checks=Object.values(state.checks).filter(x=>ms(x.start)>now);
- return {at:new Date(now).toISOString(),counts,upcoming:checks.length,failed:checks.filter(x=>x.failed).length,
+ return {at:new Date(now).toISOString(),counts,scored:visible.filter(r=>!r.conflict&&(r.confirmed??r.predicted??r.reported).estimate).length,sources:Object.entries(Object.groupBy(visible,r=>(r.confirmed??r.predicted??r.reported).source)).map(([name,items])=>({name,n:items.length})),upcoming:checks.length,failed:checks.filter(x=>x.failed).length,
   conflicts:records.filter(x=>x.conflict).length,reliability:reliability(records),
   comparisons:stageNames.map(stage=>({stage,all:compareXI(records,stage),top:compareXI(records,stage,true)})),
   fixtures:visible.map(r=>{
    const x=r.confirmed??r.predicted??r.reported;
-   return {name:r.name,code:r.code,start:r.start,kind:r.conflict?'conflict':x.kind,source:x.source,url:x.url,at:x.at,
+   return {name:r.name,code:r.code,start:r.start,kind:r.conflict?'conflict':x.kind,source:x.source,url:x.url,at:x.at,updated:x.updated,
     estimate:r.conflict?null:x.estimate,checked:state.checks[r.id]?.at,failed:state.checks[r.id]?.failed};
   })};
 }
@@ -72,15 +74,15 @@ export async function xiResponse(request,bucket,ledger,labKey){
  const data=JSON.parse(text);
  if(!Array.isArray(data)||data.length>32||new Set(data.map(x=>x.id)).size!==data.length)return reply({},400);
  const extra=data.length?Object.values((await (await bucket.get(labKey))?.json())?.style??{}):[];
- for(const {id,report,failed} of data){
+ for(const {id,report,failed,primaryFailed} of data){
   const g=index.get(id);
   if(!g||!eligible(g,Date.now()))continue;
   const v=g.history.at(-1);
   const {official,conflict}=await corroborate(g,v,bucket,Date.now());
   const at=Date.now();
   if(ms(g.start)<=at+2000)continue;
-  if(report&&(!sheetSource(g.code)||!validXI(report,g.start,at)))return reply({},400);
-  state.checks[id]={at:new Date(at).toISOString(),start:g.start,failed:!!failed};
+  if(report&&(!validXI(report,g.start,at,g.code)))return reply({},400);
+  state.checks[id]={at:new Date(at).toISOString(),start:g.start,previews:true,primaryFailed:!!primaryFailed,failed:!!failed};
   const r=state.records[id]??{id,name:g.home+' vs '+g.away,start:g.start,code:g.code};
   const verified=report?.kind==='confirmed'?report:null;
   if(conflict||official&&verified&&identity(official.names)!==identity(verified.names)){
@@ -89,7 +91,10 @@ export async function xiResponse(request,bucket,ledger,labKey){
   if(!official&&!report)continue;
   const history=[...new Map([...(g.code==='aus.1'?australian:[]),...(styles[g.code]??women.styles[g.code]??[]),
    ...extra.filter(s=>s.code===g.code)].map(x=>[x.id,x])).values()];
-  const x=official??{...report,source:'FotMob'};
+  const x=official??{...report,source:provider(report,g.code)};
+  if(['The Stats Zone','Sports Mole'].includes(x.source)){
+   x.printed=x.names; x.names=resolvePreview(g,x.names,history,at);
+  }
   if(x.kind==='confirmed'){
    if(!failed&&(!r.conflict||official&&verified))r.conflict=false;
    const reference=report?.roles?report:r.predicted;
@@ -109,4 +114,22 @@ export async function xiResponse(request,bucket,ledger,labKey){
  state.report=reportFor(state,end);
  const ok=await bucket.put(xiKey,JSON.stringify(state),{onlyIf:entry?{etagMatches:entry.etag}:{etagDoesNotMatch:'*'}});
  return ok?reply({at:state.report.at}):reply({},409);
+}
+
+export function resolvePreview(g,lists,history,now){
+ return lists.map((team,i)=>{
+  const id=g.teams[i],pool=new Set(history.filter(r=>(r.h===id||r.a===id)&&ms(r.seen)<=now&&
+   (!r.available||ms(r.available)<=now)&&ms(r.start)+21600000<=now&&now-ms(r.start)<365*86400000)
+   .flatMap(r=>r.stats[Number(r.a===id)].xi));
+  const chosen=team.map(raw=>{
+   const name=lineupName(raw);
+   if(pool.has(name))return raw;
+   const candidates=[...pool].filter(key=>{
+    const parts=labels[id]?.[key]?.split(' ')??[];
+    return parts.some((_,j)=>j>0&&lineupName(parts.slice(j).join(' '))===name);
+   });
+   return candidates.length===1?labels[id][candidates[0]]:raw;
+  });
+  return new Set(chosen.map(lineupName)).size===11?chosen:team;
+ });
 }

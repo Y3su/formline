@@ -261,7 +261,7 @@ export function oddsPanel(event, quotes, key, engine, activeForecast) {
   const header = '<div class="card-heading"><div class="block-title"><h3>Sportsbook comparison</h3><p>Fair decimal odds and margin-adjusted prices from complete snapshots.</p></div>' +
     '<button class="button small" data-action="odds">+ Add odds</button></div>';
   if (!quotes.length) {
-    const quotesNeeded = '<p class="dl-note">Import every outcome from a single 1xBet, Winver, or other book snapshot to enable comparison.</p>';
+    const quotesNeeded = '<p class="dl-note">Import every outcome from one sportsbook snapshot to enable comparison.</p>';
     const fair = marketModel(event, activeForecast, mainMarket(event));
     const rows = fair.prices.map(row => '<tr>' + td('<strong>' + e(selectionLabel(event, row.name)) + '</strong>') +
       td(pct(row.conditional, 1), 'num strong-cell') + td(number(row.fair, 2), 'num strong-cell') + '</tr>');

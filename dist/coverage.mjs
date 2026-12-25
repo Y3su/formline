@@ -15,8 +15,6 @@ const sources = [
     url: 'https://api-sports.io/sports/basketball' },
   { name: '1xBet · The Odds API', mode: 'Optional keyed feed', text: 'Listed as onexbet in the EU region. Standard market access varies by sport and event. The free plan lists 500 credits/month. Paid historical access starts at US$30/month for 20,000 credits. Verify player props, settlement and timestamp coverage for the exact event.',
     url: 'https://the-odds-api.com/sports-odds-data/bookmaker-apis.html' },
-  { name: 'Winver', mode: 'CSV or manual', text: 'Feed coverage, pricing and access could not be verified for this exact name. Use a sourced quote with an explicit timestamp and settlement rule.',
-    url: null },
   { name: 'Archived sportsbook prices', mode: 'Limited sample', text: 'Replays include eligible pregame prices where every outcome and a pregame source timestamp are documented. Untimed closing lines do not appear in comparisons.',
     url: 'https://the-odds-api.com/historical-odds-data/' }
 ];

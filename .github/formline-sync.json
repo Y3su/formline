@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "sourceCommit": "844672bc86b2c3e281feeaae00c6b5aae3a816e5",
+  "sourceCommit": "dcd04e7497f36571814d1ea879549b721ed46380",
   "paths": [
     "DIVISIONS.md",
     "TOP-PRICES.md",
@@ -319,6 +319,7 @@
     "scripts/verify-lineup-watch.mjs",
     "scripts/women-study.mjs",
     "scripts/xi-collect.mjs",
+    "scripts/xi-sources.mjs",
     "scripts/xi-sync.mjs",
     "server.mjs",
     "tests/additional-clocks.test.mjs",
@@ -359,6 +360,7 @@
     "tests/upcoming.test.mjs",
     "tests/verified-clocks.test.mjs",
     "tests/women-study.test.mjs",
+    "tests/xi-sources.test.mjs",
     "tests/xi-trial.test.mjs",
     "worker.mjs"
   ]

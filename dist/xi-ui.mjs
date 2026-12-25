@@ -13,7 +13,7 @@ function item(x){
   (units.some(Boolean)?'<br>'+units.map((s,i)=>s?(i?'Away · ':'Home · ')+e(s):'').filter(Boolean).join('<br>'):''):
  x.kind==='conflict'?'Forecast withheld due to conflicting confirmations.':'Lineup saved. Insufficient verified player history.')+'</p>'+
  '<p><a href="'+e(x.url)+'" target="_blank" rel="noopener noreferrer">'+e(x.source)+'</a> · Observed '+when(x.at)+
- (x.failed?' · Latest check failed':'')+'</p></details>';
+ (x.updated?' · Published or updated '+when(x.updated):'')+(x.failed?' · Latest check failed':'')+'</p></details>';
 }
 export function xiPanel(t){
  if(!t)return '<p class="pk-caption">Lineup trial · Waiting for first check</p>';
@@ -21,6 +21,7 @@ export function xiPanel(t){
  '<p>No goal before 05:00 · Separate from live rankings and training. Checked '+when(t.at)+'</p>'+
  '<p>'+e(t.upcoming)+' upcoming checked · '+e(t.failed)+' unavailable · '+e(t.conflicts)+' conflicts in trial</p>'+
  '<p>Saved matches · '+e(t.counts.predicted)+' predicted · '+e(t.counts.reported)+' reported · '+e(t.counts.confirmed)+' confirmed. A match can appear in several stages.</p>'+
+ (t.sources?.length?'<p>'+t.sources.map(x=>e(x.name)+' '+e(x.n)).join(' · ')+'<br>'+e(t.scored)+' with enough player history for a probability comparison</p>':'')+
  t.fixtures.map(item).join('')+'<h3>Starting lineup accuracy</h3>'+
  (t.reliability.map(s=>'<p>'+e(s.source)+' · '+e(s.matched)+' of '+e(22*s.n)+' names matched ('+pct(s.matched/(s.n*22))+') · '+e(s.independent)+' of '+e(s.n)+' matches checked against another source</p>').join('')||'<p>Waiting for paired predicted and confirmed lineups.</p>')+
  '<h3>Probability accuracy</h3><p>Lower Brier scores are better. Each comparison uses the live probability at the same check. The Top 10 subset tracks actual picks only.</p>'+

@@ -6,9 +6,17 @@ import {gate} from './five-ml.mjs';
 const ms=Date.parse,sum=a=>a.reduce((s,x)=>s+x,0);
 const limit=(x,n)=>Math.max(-n,Math.min(n,x));
 export const identity=names=>JSON.stringify(names.map(team=>team.map(lineupName).sort()));
-export function validXI(x,start,now){
+export function provider(x,code){
+ if(/^https:\/\/www\.fotmob\.com\/match\/\d+$/.test(x.url))return 'FotMob';
+ if(x.kind!=='predicted')return;
+ if(code==='ita.2'&&x.url==='https://www.fiuh.it/probabili-formazioni/serie-b/')return 'FIUH!';
+ if(!x.updated||!(ms(x.updated)<=ms(x.at)&&ms(x.updated)>ms(x.at)-7*86400000))return;
+ if(/^https:\/\/www\.thestatszone\.com\/[a-z0-9-]+-preview-[a-z0-9-]+-\d+$/.test(x.url))return 'The Stats Zone';
+ if(/^https:\/\/www\.sportsmole\.co\.uk\/football\/[a-z0-9-]+\/preview\/[a-z0-9-]+_\d+\.html$/.test(x.url))return 'Sports Mole';
+}
+export function validXI(x,start,now,code){
  return ['confirmed','predicted','reported'].includes(x?.kind)&&ms(x.at)<=now&&now<ms(start)&&
-  ms(x.at)>=now-15*60000&&/^https:\/\/www\.fotmob\.com\/match\/\d+$/.test(x.url)&&
+  ms(x.at)>=now-15*60000&&!!provider(x,code)&&
   Array.isArray(x.names)&&x.names.length===2&&x.names.every(t=>Array.isArray(t)&&t.length===11&&new Set(t.map(lineupName)).size===11&&
     t.every(n=>typeof n==='string'&&n.length<=100&&lineupName(n)));
 }

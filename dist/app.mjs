@@ -494,7 +494,7 @@ function oddsDialog() {
   const markets = listedMarkets[event.sport].filter(market => market !== 'qualify' || event.knockout);
   dialogFrame('Add sportsbook odds', '<p class="muted">' + e(event.home.name + ' vs ' + event.away.name) +
     '. Enter every outcome as it appeared in one snapshot.</p><form id="odds-form"><div class="form-grid">' +
-    select('book', 'Sportsbook', option('1xBet') + option('Winver') + option('Other')) +
+    select('book', 'Sportsbook', option('1xBet') + option('Other')) +
     input('other', 'Sportsbook name', { required: false }) +
     input('at', 'Quote time (PHT)', { type: 'datetime-local', step: '1' }) +
     select('market', 'Market', markets.map(market => option(market, MARKET_LABELS[market])).join('')) +
