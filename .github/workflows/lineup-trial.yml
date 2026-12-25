@@ -29,7 +29,7 @@ jobs:
         with:
           node-version: 24
       - name: Verify pregame and isolation safeguards
-        run: node --test tests/xi-trial.test.mjs tests/xi-sources.test.mjs
+        run: node --test tests/xi-trial.test.mjs tests/xi-sources.test.mjs tests/xi-evidence.test.mjs
       - name: Request due match identities
         env:
           SITE_ACCESS: ${{ secrets.FORMLINE_WORKER_KEY }}

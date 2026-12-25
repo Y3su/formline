@@ -278,3 +278,7 @@ Soccer matchup details show the match monitor and a separate lineup trial with s
 For AFC Champions League Elite and A-League Women, TotalOver is a secondary projection feed. Its prediction must include both full elevens, match the scheduled sides and competition and, when available, share the saved preview's external fixture ID. The feeds may share upstream data. Agreement does not confirm a starter. The first saved preview remains the trial reference.
 
 For A-League Women, the runner can also read explicitly labeled projections from NinjaScore. The publisher starts with the previous league XI and adjusts for known absences. Formline checks the scheduled match, both team names and each eleven, labels this method in lineup sources, and never treats it as official confirmation.
+
+### Lineup impact
+
+Soccer matchups compare the saved projection with complete starting elevens, identify changes by published name, and show the first comparable pregame revision after confirmation. Projected goals scored and allowed summarize attack and defence. Other news can affect the same revision. Trial estimates remain separate. The most recent recorded daily rank and the locked Top 10 are shown independently. The existing GitHub lineup monitor supplies the evidence even when the app is closed. Missing snapshots are never filled with invented odds.
