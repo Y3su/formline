@@ -21,6 +21,7 @@ export function plan(games,state,now){
  const due=g=>{
   const check=state.checks[g.id];
   if(state.records){
+   if(g.code==='aus.w.1'&&!check?.womenPreview)return 0;
    if(['aus.w.1','afc.champions'].includes(g.code)&&!check?.directoryV2)return 0;
    if(g.code==='por.1'&&!check?.evidence)return 0;
    if(!state.records[g.id]&&(check?.previews===undefined||g.code==='bel.1'&&!check.expanded))return 0;
@@ -114,7 +115,7 @@ export async function xiResponse(request,bucket,ledger,labKey){
     g.code==='aus.w.1'&&e.name==='A-Leagues'&&/^https:\/\/aleagues\.com\.au\/match\/a-league-women\/[a-z0-9-]+\/$/.test(e.url))).slice(0,4):[];
   if(report?.kind==='reported'&&provider(report,g.code)==='ESPN'&&report.url!=='https://www.espn.com/soccer/match/_/gameId/'+g.provider)return reply({},400);
   if(report)checked.push({name:provider(report,g.code),url:report.url,at:report.at,status:report.kind});
-  state.checks[id]={directoryV2:true,evidence:checked,at:new Date(at).toISOString(),start:g.start,previews:true,scouting:true,previewFallback:true,expanded:true,primaryFailed:!!primaryFailed,failed:!!failed};
+  state.checks[id]={womenPreview:true,directoryV2:true,evidence:checked,at:new Date(at).toISOString(),start:g.start,previews:true,scouting:true,previewFallback:true,expanded:true,primaryFailed:!!primaryFailed,failed:!!failed};
   const r=state.records[id]??{id,name:g.home+' vs '+g.away,start:g.start,code:g.code};
   const verified=report?.kind==='confirmed'?report:null;
   if(disputed||conflict||official&&verified&&identity(official.names)!==identity(verified.names)){

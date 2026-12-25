@@ -12,6 +12,7 @@ export function provider(x,code){
  if(x.kind==='reported'&&/^https:\/\/www\.espn\.com\/soccer\/match\/_\/gameId\/\d+$/.test(x.url))return 'ESPN';
  if(x.kind!=='predicted')return;
  if(['afc.champions','aus.w.1'].includes(code)&&/^https:\/\/totalover\.com\/football\/match\/[a-z0-9-]+-\d{4}-\d\d-\d\d-\d+$/.test(x.url))return 'TotalOver';
+ if(code==='aus.w.1'&&/^https:\/\/ninjascore\.com\/match\/[a-z0-9-]+-\d+$/.test(x.url))return 'NinjaScore';
  const scout={'aus.w.1':'a-league-women','afc.champions':'afc-champions-league-elite'}[code];
  if(scout&&/^https:\/\/scoutingstats\.ai\/[a-z0-9-]+\/[a-z0-9-]+\/\d+$/.test(x.url)&&x.url.split('/')[3]===scout)return 'ScoutingStats';
  const slug={'bel.1':'belgium-first-division-a','por.1':'portugal-primeira-liga','afc.champions':'afc-champions-league'}[code];

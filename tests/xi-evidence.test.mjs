@@ -36,3 +36,15 @@ test('TotalOver requires the same fixture identifier, correct sides and 22 diffe
  match.externalId=55;match.teamAway.predictedLineup[0].players[1].player.id=20;
  assert.ok(!(await totalOver(g,get)).report);
 });
+import {ninjaReport} from '../scripts/xi-ninja.mjs';
+test('NinjaScore must explicitly project this ALW match and never counts as a confirmed team sheet',()=>{
+ const url='https://ninjascore.com/match/one-w-two-w-11';
+ const match={start,home:'One',away:'Two',code:'aus.w.1'};
+ const event={'@type':'SportsEvent',url,sport:'Soccer',eventStatus:'https://schema.org/EventScheduled',startDate:start,
+  homeTeam:{name:'One W'},awayTeam:{name:'Two W'},organizer:{url:'https://ninjascore.com/league/a-league-women-245'}};
+ const html='<script type="application/ld+json">'+JSON.stringify(event)+'</script><span class="ns-probable__badge">Our projection</span>'+
+ ['One W','Two W'].map(n=>'<ul class="ns-lineup__list" aria-label="'+n+': Starting XI">'+
+ Array.from({length:11},(_,i)=>'<li><span class="ns-lineup__player">'+n+i+'</span><span class="ns-lineup__pos">'+(i?'M':'G')+'</span></li>').join('')+'</ul>').join('');
+ assert.equal(ninjaReport(match,html,url,at).kind,'predicted');
+ for(const h of [html.replace('Our projection','Last lineup'),html.replace('One W0','One W1'),html.replace('women-245','men-34'),html.replace(start,at)])assert.ok(!ninjaReport(match,h,url,at));
+});
