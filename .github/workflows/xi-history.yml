@@ -1,0 +1,72 @@
+name: Backfill lineup player history
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/xi-history.yml']
+  workflow_dispatch:
+  schedule:
+    - cron: '21 1,7,13,19 * * *'
+permissions:
+  contents: read
+concurrency:
+  group: formline-xi-player-history
+  cancel-in-progress: false
+jobs:
+  discover:
+    if: github.repository == 'Y3su/formline' && github.ref == 'refs/heads/main'
+    environment: formline-results
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      leagues: ${{ steps.plan.outputs.leagues }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24
+      - name: Test player history and source guards
+        run: node --test tests/xi-history.test.mjs tests/xi-sources.test.mjs tests/xi-trial.test.mjs
+      - name: Identify leagues with outstanding pregame comparisons
+        id: plan
+        env:
+          SITE_ACCESS: ${{ secrets.FORMLINE_WORKER_KEY }}
+          FORMLINE_WORKER_ORIGIN: ${{ secrets.FORMLINE_WORKER_ORIGIN }}
+        run: |
+          node scripts/xi-sync.mjs history-plan "$RUNNER_TEMP/plan.json"
+          node -e 'const groups=require(process.env.RUNNER_TEMP+"/plan.json").groups;console.log("leagues="+JSON.stringify(groups.map(x=>x.code)))' >> "$GITHUB_OUTPUT"
+  history:
+    needs: discover
+    if: needs.discover.outputs.leagues != '[]' && needs.discover.outputs.leagues != ''
+    environment: formline-results
+    runs-on: ubuntu-latest
+    timeout-minutes: 24
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        league: ${{ fromJSON(needs.discover.outputs.leagues) }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24
+      - name: Refresh outstanding fixtures
+        env:
+          SITE_ACCESS: ${{ secrets.FORMLINE_WORKER_KEY }}
+          FORMLINE_WORKER_ORIGIN: ${{ secrets.FORMLINE_WORKER_ORIGIN }}
+        run: node scripts/xi-sync.mjs history-plan "$RUNNER_TEMP/all.json"
+      - name: Collect completed matches without service credentials
+        env:
+          LEAGUE: ${{ matrix.league }}
+        run: |
+          node -e 'const path=process.env.RUNNER_TEMP,groups=require(path+"/all.json").groups.filter(x=>x.code===process.env.LEAGUE);require("fs").writeFileSync(path+"/plan.json",JSON.stringify({groups}))'
+          node scripts/xi-history.mjs "$RUNNER_TEMP/plan.json" "$RUNNER_TEMP/history.json"
+      - name: Save history and verify the separate comparison
+        env:
+          SITE_ACCESS: ${{ secrets.FORMLINE_WORKER_KEY }}
+          FORMLINE_WORKER_ORIGIN: ${{ secrets.FORMLINE_WORKER_ORIGIN }}
+        run: node scripts/xi-sync.mjs history-save "$RUNNER_TEMP/history.json"
