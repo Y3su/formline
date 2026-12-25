@@ -1,3 +1,4 @@
+import {impact,lineupState} from './lineup-impact.mjs';
 import { mainMarket, marketModel, selectionLabel } from '../core/markets.mjs';
 import { STATUS, STAT_LABELS } from '../core/profiles.mjs';
 import { e, ph, pct, sourceLink } from '../views.mjs';
@@ -42,7 +43,7 @@ function description(event,{row,old}) {
   return row.player+' · '+labelStatus(old)+' → '+labelStatus(row);
 }
 
-function comparison(event,before,after) {
+export function comparison(event,before,after) {
   const a=before.forecast,b=after.forecast,market=mainMarket(event);
   const fair=forecast=>marketModel(event,forecast,market)?.prices??[];
   const pricesA=fair(a),pricesB=fair(b);
@@ -64,6 +65,9 @@ function comparison(event,before,after) {
   })).sort((x,y)=>Math.abs(y.value-y.old)-Math.abs(x.value-x.old)).slice(0,4);
   return '<p class="muted">Before '+time(before.at)+'<br>After '+time(after.at)+'</p>'+
     '<table class="pregame-comparison"><thead><tr><th scope="col">Forecast</th><th scope="col">Before</th><th scope="col">After</th></tr></thead><tbody>'+
+    (Number.isFinite(a.openingGoal?.yes)&&Number.isFinite(b.openingGoal?.yes)?
+      row('No goal before 05:00',pct(1-a.openingGoal.yes,2),pct(1-b.openingGoal.yes,2))+
+      row('No goal fair odds', (1/(1-a.openingGoal.yes)).toFixed(2),(1/(1-b.openingGoal.yes)).toFixed(2)):'')+
     (a.openingGoal?.pressure&&b.openingGoal?.pressure?
       row('No goal before 05:00 · lineup estimate',pct(1-a.openingGoal.pressure.yes,2),pct(1-b.openingGoal.pressure.yes,2)):'')+
     row('Favored outcome',name(favorite(a)),name(favorite(b)))+
@@ -105,7 +109,8 @@ export function pregamePanel(event,revisions,detail,attempt,{replay=false,compac
   if(replay)return banner;
   const failed=attempt??detail?.failedAt;
   const lineup=['home','away'].map(side=>updates.find(u=>u.type==='lineup'&&u.side===side));
-  const label=event.sport==='tennis'?'Fitness coverage unconfirmed':(lineup.every(x=>x?.confirmed)||detail?.lineupWatch?.report?.official)?'Starting lineups confirmed':
+  const state=lineupState(detail??latest?.liveData);
+  const label=event.sport==='soccer'?(state.conflict?'Lineup reports conflict':state.confirmed?'Starting lineups confirmed':state.preview||lineup.some(Boolean)?'Lineup unconfirmed · projected starters available':'Lineup unconfirmed'):event.sport==='tennis'?'Fitness coverage unconfirmed':(lineup.every(x=>x?.confirmed)||detail?.lineupWatch?.report?.official)?'Starting lineups confirmed':
     lineup.some(Boolean)?'Lineup unconfirmed · projected starters available':'Lineup unconfirmed';
   const last=detail?.fallback?'Saved check '+time(detail.checkedAt):detail?'Last successful check '+time(detail.checkedAt):'Awaiting online check';
   const history=windows.flatMap(x=>(x.after.changes??[]).map(change=>({change,at:x.after.at}))).slice(0,16);
@@ -116,7 +121,7 @@ export function pregamePanel(event,revisions,detail,attempt,{replay=false,compac
     '</ul></details>':'';
   const gaps=(detail?.gaps??[]).map(gap=>'<li>'+e(gap)+'</li>').join('');
   const archive=event.providerId&&!compact&&detail&&!detail.fallback?'<p><a href="./api/pregame-archive/'+e(event.league)+'/'+e(event.providerId)+'" download="'+e(event.id)+'-observations.json">Download shared pregame observations</a></p>':'';
-  return banner+'<section class="pregame-status'+(compact?' compact':'')+'" aria-label="Pregame data freshness">'+
+  return (compact?impact(event,detail,revisions,comparison):'')+banner+'<section class="pregame-status'+(compact?' compact':'')+'" aria-label="Pregame data freshness">'+
     '<p><strong>'+e(label)+'</strong><br>'+last+
     (failed?'<br>Latest attempt failed '+time(failed):'')+'</p>'+
     (detail?.summaryAt?'<p class="source-line">Using saved match data from '+time(detail.summaryAt)+'. Lineup checks run separately.</p>':'')+

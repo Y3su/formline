@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "sourceCommit": "2c9fde03dd12e1fa004d8686c47ba24c5b5d4f3d",
+  "sourceCommit": "4ed52af6934eaa2f3f8e34aedce0c8dd4a46f5cc",
   "paths": [
     "DIVISIONS.md",
     "TOP-PRICES.md",
@@ -206,6 +206,7 @@
     "dist/live/first-goal-panel.mjs",
     "dist/live/history-backfill.mjs",
     "dist/live/history-trial.mjs",
+    "dist/live/lineup-impact.mjs",
     "dist/live/lineup-service.mjs",
     "dist/live/lineup-watch.mjs",
     "dist/live/match-lab.mjs",
@@ -344,6 +345,7 @@
     "tests/history-backfill.test.mjs",
     "tests/history-trial.test.mjs",
     "tests/international-soccer.test.mjs",
+    "tests/lineup-impact.test.mjs",
     "tests/lineup-replay.test.mjs",
     "tests/lineup-service.test.mjs",
     "tests/lineup-watch.test.mjs",

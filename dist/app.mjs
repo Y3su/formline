@@ -1,3 +1,4 @@
+import {impact} from './live/lineup-impact.mjs';
 import './workspace.mjs';
 import { createEngine, revisionTimes, MODEL_VERSION } from './core/engine.mjs';
 import { addBundle, bundleFromCSV, combine, quoteKey } from './core/import.mjs';
@@ -15,7 +16,7 @@ import { matchPhFixture } from './live/ph-board.mjs';
 import {mergeWatch} from './live/lineup-watch.mjs';
 import { computeProjection } from './live/projection.mjs';
 import { currentReports, reportChanges } from './live/pregame.mjs';
-import { announcePregame, pregamePanel } from './live/pregame-panel.mjs';
+import { announcePregame, pregamePanel, comparison } from './live/pregame-panel.mjs';
 import { openingGoalPanel } from './live/opening-goal-panel.mjs';
 import { openingForecast } from './live/opening-goal.mjs';
 import { openingHistoryPanel, soccerStandingsPanel, refreshOpeningHistory, refreshStandings, openingReplay, openingReplayAt } from './live/opening-history-panel.mjs';
@@ -336,7 +337,7 @@ function liveMatch(event) {
   const analysis=()=>quick(subject,row.forecast)+analysisPanel(subject,row.forecast,context,model.scenarios(subject,displayAt))+recentSoccerPlayers(subject,context);
   const playerData=state.revision?data:latest??data;
   return hero(subject,(event.leagueLabel??engine.profiles[event.league]?.label)+' · Pregame',row.forecast,
-    {lineups:forecastLineups(subject,playerData)})+scope+
+    {lineups:forecastLineups(subject,playerData)})+scope+impact(subject,playerData,state.revision?revisions.filter(x=>ms(x.at)<=ms(row.at)):revisions,comparison)+
     (listing?.fallback?'<p class="source-line">Saved schedule · '+e(ph(listing.checkedAt))+' PHT. Refresh unavailable.</p>':'')+
     openingGoalPanel(subject,row,revisions,latest,attempt)+soccerOpeningDetails({ ...event, ...subject },state.revision?row.at:undefined,row)+panel+reasonPanel(subject,row)+
     playerStatusPanel(subject,playerData,revisions,attempt)+

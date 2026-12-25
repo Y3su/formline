@@ -35,6 +35,7 @@ export function computeProjection(data, imported=[]) {
     Math.abs(forecast.probability.home-forecast.probability.away)<0.001 ? 'The available inputs leave the two participants level.' :
     'The combined inputs produce a small edge; no single tested factor adds 0.1 percentage points.';
   const identity=JSON.stringify([event.start,forecast.expected,forecast.probability,forecast.players,reportsSignature(updates),reason,
+    ...(data.lineupEvidence?.confirmed||data.lineupEvidence?.conflict?[[data.lineupEvidence.confirmed?.names,!!data.lineupEvidence.conflict]]:[]),
     ...(opening ? [[opening.seasons ? opening.seasons : opening.asOf,opening.phase,opening.stage,opening.kind,opening.yes,opening.version,opening.pair,opening.pressure,data.lineupWatch?.report?.names]] : [])]);
   let hash=2166136261;
   for (let i=0;i<identity.length;i++) hash=Math.imul(hash^identity.charCodeAt(i),16777619);

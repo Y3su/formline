@@ -1,3 +1,4 @@
+import {lineupState} from './lineup-impact.mjs';
 import {e,ph,sourceLink} from '../views.mjs';
 import {slug} from '../core/math.mjs';
 import {playerCompetitions} from './player-sources.mjs';
@@ -17,7 +18,15 @@ const report = ({source,reportedAt,observedAt,note}) =>
 // It never establishes absences, because this reader does not parse the bench.
 function displayTeam(data,side){
   const team=data?.playerChecks?.[side],watch=data?.lineupWatch,r=watch?.report;
-  if(!team||team.sheet||!r?.official)return team;
+  const state=lineupState(data);
+  if(state.conflict)return team?{...team,sheet:undefined}:team;
+  if(!team||team.sheet||!state.confirmed)return team;
+  if(!r?.official){
+   const x=state.confirmed;
+   return {...team,sheet:{source:x.source,observedAt:x.at,publishedAt:x.at,complete:false,
+     players:x.names[side==='home'?0:1].map(name=>({id:'xi-'+slug(name),name,starter:true}))},
+     sheetCheck:{...team.sheetCheck,status:'published',checkedAt:x.at,lastSuccessAt:x.at}};
+  }
   return {...team,sheet:{source:r.source,observedAt:r.observedAt,publishedAt:r.sourceUpdatedAt,complete:false,
     players:r.names[side==='home'?0:1].map(name=>({id:'pdf-'+slug(name),name,starter:true}))},
     sheetCheck:{...team.sheetCheck,status:watch.status,attemptedAt:watch.attemptedAt,

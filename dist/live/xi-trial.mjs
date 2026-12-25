@@ -147,6 +147,13 @@ export async function xiResponse(request,bucket,ledger,labKey){
   if(ms(r.start)<end-180*86400000){delete state.records[id];continue}
   if(g?.result)r.y=outcome(g,end)??null;
   if(ranking._daily?.[dayKey(r.start)]?.some(t=>t.id===id&&!t.reconstructed&&ms(t.at)<ms(r.start)))r.top=true;
+  if(ms(r.start)<=end)continue;
+  const daily=ranking._daily?.[dayKey(r.start)];
+  const positions=(ranking[id]??[]).filter(x=>x.positions?.['five//no']&&ms(x.at)<ms(r.start));
+  const current=positions.at(-1);
+  const previous=r.confirmed&&positions.filter(x=>ms(x.at)<ms(r.confirmed.saved)).at(-1);
+  r.standing={rank:current?.positions['five//no'],changed:current?.at,prior:previous?.positions['five//no'],
+   locked:daily?.some(t=>t.id===id&&!t.reconstructed&&ms(t.at)<ms(r.start)),checked:new Date(end).toISOString()};
  }
  for(const [id,x] of Object.entries(state.checks))if(ms(x.start)<=end)delete state.checks[id];
  state.report=reportFor(state,end);
