@@ -19,8 +19,11 @@ test('default-deny assets, origin, jobs and API',async()=>{
 test('only a verified Google owner with correct audience and nonce can start a session',async()=>{
  const {publicKey,privateKey}=await generateKeyPair('RS256');
  const start=await authorize(req('/'),env);
- const cookie=start.headers.get('set-cookie').split(';')[0];
- const nonce=cookie.split('=')[1];
+ const first=start.headers.get('set-cookie').split(';')[0];
+ const second=(await authorize(req('/'),env)).headers.get('set-cookie').split(';')[0];
+ assert.notEqual(first.split('=')[0],second.split('=')[0]);
+ const cookie=first+'; '+second;
+ const nonce=first.split('=')[1];
  async function login(opts={}){
   const credential=await new SignJWT({nonce,email:env.OWNER_EMAIL,email_verified:true,sub:'123',iss:'https://accounts.google.com',aud:env.GOOGLE_CLIENT_ID,...opts}).setProtectedHeader({alg:'RS256'}).setIssuedAt().setExpirationTime('2m').sign(privateKey);
   return authorize(req('/auth/google',{Cookie:cookie,Origin:origin,'Content-Type':'application/json'},{method:'POST',body:JSON.stringify({credential})}),env,publicKey);

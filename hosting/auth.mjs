@@ -18,13 +18,14 @@ export async function authorize(req,env,resolve=keys){
  if(path==='/auth/logout'&&req.method==='POST')return new Response(null,{status:303,headers:{...headers,Location:'/','Set-Cookie':set('session','',0),'Clear-Site-Data':'"cache"'}});
  if(path==='/auth/google'&&req.method==='POST'){
   try{
-   const nonce=cookie(req,'nonce');
-   if(!nonce||req.headers.get('content-type')!=='application/json')return error(403);
+   if(req.headers.get('content-type')!=='application/json')return error(403);
    const {credential}=await req.json();
    const {payload:p}=await jwtVerify(credential,resolve,{algorithms:['RS256'],issuer:['accounts.google.com','https://accounts.google.com'],audience:env.GOOGLE_CLIENT_ID,requiredClaims:['exp','iat','sub'],maxTokenAge:'5m'});
+   if(!/^[a-f0-9-]{36}$/.test(p.nonce??''))return error(403);
+   const nonce=cookie(req,'nonce-'+p.nonce);
    if(p.nonce!==nonce||p.email_verified!==true||p.email?.toLowerCase()!==env.OWNER_EMAIL.toLowerCase())return error(403);
    const token=await new SignJWT({owner:env.OWNER_EMAIL}).setProtectedHeader({alg:'HS256'}).setSubject(p.sub).setAudience(u.origin).setIssuedAt().setExpirationTime('12h').sign(secret(env));
-   const h=new Headers(headers);h.append('Set-Cookie',set('session',token,43200));h.append('Set-Cookie',set('nonce','',0));
+   const h=new Headers(headers);h.append('Set-Cookie',set('session',token,43200));h.append('Set-Cookie',set('nonce-'+nonce,'',0));
    return new Response(null,{status:204,headers:h});
   }catch{return error(403)}
  }
@@ -36,8 +37,8 @@ export async function authorize(req,env,resolve=keys){
  const nonce=crypto.randomUUID();
  if(!/^[\w.-]+\.apps\.googleusercontent\.com$/.test(env.GOOGLE_CLIENT_ID))return error(503);
  return new Response(`<!doctype html><html lang="en"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Sign in · Formline</title>
-<style>body{margin:0;display:grid;place-items:center;min-height:100dvh;background:#082b20;color:#f5faf4;font:16px system-ui}main{max-width:310px;padding:32px}small{color:#bffc74;letter-spacing:.2em}h1{font-size:52px;letter-spacing:-.055em;margin:12px 0}p{line-height:1.6;color:#c3d9cd;margin:0 0 26px}#msg{font-size:14px;margin-top:14px}</style>
-<main><small>PRIVATE WORKSPACE</small><h1>Formline</h1><p>Sign in with your approved Google account to see your forecasts and results.</p><div id="signin"></div><p id="msg" role="status"></p></main>
-<script nonce="${nonce}">function ready(){google.accounts.id.initialize({client_id:'${env.GOOGLE_CLIENT_ID}',nonce:'${nonce}',callback:async({credential})=>{try{const res=await fetch('/auth/google',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({credential})});if(res.ok)return location.reload()}catch{}document.querySelector('#msg').textContent='Could not sign in. Check your account and reload.'}});google.accounts.id.renderButton(document.querySelector('#signin'),{theme:'outline',size:'large',shape:'pill'})}</script>
-<script async src="https://accounts.google.com/gsi/client" onload="ready()"></script></html>`,{headers:{...headers,'Content-Type':'text/html; charset=utf-8','Set-Cookie':set('nonce',nonce,600),'Cross-Origin-Opener-Policy':'same-origin-allow-popups'}});
+<style>body{margin:0;display:grid;place-items:center;min-height:100dvh;background:#082b20;color:#f5faf4;font:16px system-ui}main{width:min(88vw,390px);padding:24px 0}button{font:inherit;background:#d1fa80;color:#092f24;border:0;border-radius:10px;padding:12px 18px;cursor:pointer}h1 svg{width:50px;vertical-align:-5px;margin-right:12px}small{color:#bffc74;letter-spacing:.2em}h1{font-size:52px;letter-spacing:-.055em;margin:12px 0}p{line-height:1.6;color:#c3d9cd;margin:0 0 26px}#msg{font-size:14px;margin-top:14px}</style>
+<main><small>PRIVATE WORKSPACE</small><h1><svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" viewBox="0 0 100 100"><title>Formline</title><rect width="100" height="100" rx="23" fill="#D1FA80"/><path fill="#092F24" d="M15 80 33 31Q37 20 48 20H87L81 36H51Q47 36 46 40L44 46H73L67 62H38L31 80Z"/><circle cx="70" cy="75" r="8" fill="#092F24"/></svg>formline.</h1><p>Sign in with your approved Google account to see your forecasts and results.</p><div id="signin"></div><p id="msg" role="status"></p><button hidden id="retry" onclick="location.reload()">Reload sign-in</button></main>
+<script nonce="${nonce}">function retryLogin(){document.querySelector('#msg').textContent='Sign-in failed or expired. Reload and choose the approved Google account.';document.querySelector('#retry').hidden=false}function ready(){google.accounts.id.initialize({client_id:'${env.GOOGLE_CLIENT_ID}',nonce:'${nonce}',callback:async({credential})=>{try{const res=await fetch('/auth/google',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({credential})});if(res.ok)return location.reload()}catch{}retryLogin()}});google.accounts.id.renderButton(document.querySelector('#signin'),{theme:'outline',size:'large',shape:'pill'})}</script>
+<script async src="https://accounts.google.com/gsi/client" onload="ready()" onerror="retryLogin()"></script></html>`,{headers:{...headers,'Content-Type':'text/html; charset=utf-8','Set-Cookie':set('nonce-'+nonce,nonce,600),'Cross-Origin-Opener-Policy':'same-origin-allow-popups'}});
 }

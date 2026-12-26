@@ -1,3 +1,6 @@
+![Formline](dist/formline-banner.svg)
+
+
 <p align="center">
   <img src="docs/assets/formline.svg" alt="Formline — probabilities, context, evidence" width="900">
 </p>
@@ -290,3 +293,5 @@ The GitHub lineup monitor records private pregame snapshots for the rolling 72-h
 The verification job renders the panel from saved records and checks its confirmation state and displayed values. It flags changes to an existing lock and distinguishes missing snapshots from unchanged prices. A separate indicator tracks whether the published model recorded both matching XIs. Changes during the interval can also reflect other news or a changing fixture field. The job logs aggregate counts only. A delayed or skipped run can leave a comparison incomplete.
 
 Home and Results put picks, filters and daily performance ahead of model research. The lineup audit compares before and after values in a three-column table. It distinguishes previous lineup matches from the current forecast and counts each fixture once when checking live ranks. Daily locks without a valid timestamp show as unavailable.
+
+Each Google sign-in tab has its own short-lived challenge. Reload sign-in to retry an expired challenge without losing the fixture URL.
