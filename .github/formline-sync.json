@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "sourceCommit": "b463372a2edbda00a8fc573b389e6c8535720c81",
+  "sourceCommit": "932da66a81eb098e866d4456a272c28607abbe0a",
   "paths": [
     "DIVISIONS.md",
     "TOP-PRICES.md",
@@ -193,6 +193,9 @@
     "dist/data/verified-clocks.json",
     "dist/data/women-study.json",
     "dist/early-report.mjs",
+    "dist/formline-banner.svg",
+    "dist/formline-logo.svg",
+    "dist/formline-track.svg",
     "dist/impact-review.mjs",
     "dist/index.html",
     "dist/lab-ui.mjs",
