@@ -295,3 +295,7 @@ The verification job renders the panel from saved records and checks its confirm
 Home and Results put picks, filters and daily performance ahead of model research. The lineup audit compares before and after values in a three-column table. It distinguishes previous lineup matches from the current forecast and counts each fixture once when checking live ranks. Daily locks without a valid timestamp show as unavailable.
 
 Each Google sign-in tab has its own short-lived challenge. Reload sign-in to retry an expired challenge without losing the fixture URL.
+
+### Reading the Results filters
+
+Choose **1X2 · top pick** for one most likely outcome per match, including draws. **1X2 · all** counts home wins, draws and away wins separately. **Original** uses the first published forecast and **Latest** uses the latest pregame revision.
