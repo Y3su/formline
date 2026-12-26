@@ -29,7 +29,7 @@ export function credential(){
 }
 export async function collectPrices(request,log=()=>{}){
  const {targets}=await request();
- if(!Array.isArray(targets)||targets.length>10)throw Error('Invalid targets');
+ if(!Array.isArray(targets)||targets.length>20)throw Error('Invalid targets');
  if(!targets.length)return {checked:0,verified:0,priced:0,saved:0};
  const {chromium}=require('playwright-core');
  const browser=await chromium.launch({channel:'chrome',headless:true});

@@ -1,4 +1,5 @@
-import {dayKey,ranks} from '../core/picks.mjs';
+import {upcomingFive} from '../core/outlook.mjs';
+import {dayKey,ranks,byProb} from '../core/picks.mjs';
 import {competitionProfiles,teamKey} from '../catalog/models.mjs';
 const base='https://1xbet-ph-mobi.com/en/line/';
 export function target(g){
@@ -44,19 +45,29 @@ async function read(bucket,day){
  const object=await bucket.get(docKey(day));
  return {object,records:await object?.json()??{}};
 }
-export async function topResponse(request,bucket,games,now=Date.now()){
+export function priceTargets(games,outlook,now){
+ const rolling=ranks(upcomingFive(games,outlook,now),now).filter(r=>r.m.market==='five'&&r.m.side==='no').sort(byProb).slice(0,10).map(r=>target(r.g));
+ return [...new Map([...topGames(games,now),...rolling].map(g=>[g.id,g])).values()];
+}
+export async function topResponse(request,bucket,games,now=Date.now(),outlook=[]){
  if(!bucket)return reply({error:'Shared storage unavailable'},503);
- const targets=topGames(games,now);
+ const targets=priceTargets(games,outlook,now);
  const day=targets.length?dayKey(targets[0].start):dayKey(now);
- const {object,records}=await read(bucket,day);
- if(request.method==='GET')return reply({day,targets:targets.map(g=>({...g,last:records[g.id]?.at(-1)}))});
+ const groups=Object.entries(Object.groupBy(targets,g=>dayKey(g.start)));
+ if(request.method==='GET'){
+  const docs=new Map(await Promise.all(groups.map(async ([key])=>[key,(await read(bucket,key)).records])));
+  return reply({day,targets:targets.map(g=>({...g,last:docs.get(dayKey(g.start))[g.id]?.at(-1)}))});
+ }
  if(request.method!=='POST'||request.headers.has('Origin')||request.headers.get('X-Formline-Job')!=='ph-prices'||!request.headers.get('content-type')?.startsWith('application/json'))return reply({error:'Private job required'},403);
  const raw=await request.text();
  if(raw.length>24000)return reply({error:'Too large'},413);
  const items=JSON.parse(raw);
- if(!Array.isArray(items)||items.length>10)return reply({error:'Invalid batch'},400);
+ if(!Array.isArray(items)||items.length>20)return reply({error:'Invalid batch'},400);
  const saved=[];
- for(const g of targets){
+ for(const [day,group] of groups){
+ const {object,records}=await read(bucket,day);
+ const before=saved.length;
+ for(const g of group){
   const rows=items.filter(x=>x?.id===g.id);
   if(rows.length!==1)continue;
   const valid=validate(g,rows[0],now);
@@ -66,7 +77,8 @@ export async function topResponse(request,bucket,games,now=Date.now()){
   history.push(valid);
   saved.push(g.id);
  }
- if(saved.length&&!await bucket.put(docKey(day),JSON.stringify(records),{onlyIf:object?{etagMatches:object.etag}:{etagDoesNotMatch:'*'}}))return reply({error:'Concurrent update'},409);
+ if(saved.length>before&&!await bucket.put(docKey(day),JSON.stringify(records),{onlyIf:object?{etagMatches:object.etag}:{etagDoesNotMatch:'*'}}))return reply({error:'Concurrent update'},409);
+ }
  return reply({saved});
 }
 export function attachChecks(g,checks){

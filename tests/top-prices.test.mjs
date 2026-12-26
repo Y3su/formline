@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {attachChecks,topGames,parsePanel,validate,target,fixtureMatch} from '../dist/live/top-prices.mjs';
+import {priceTargets,attachChecks,topGames,parsePanel,validate,target,fixtureMatch} from '../dist/live/top-prices.mjs';
 test('domestic PH aliases still require exact league, opponent and time',()=>{
  for(const [code,home,away,alias] of [
   ['aus.1','Adelaide United FC','Central Coast Mariners FC','Central Coast Mariners'],
@@ -38,4 +38,10 @@ test('failed checks preserve timestamps and quiet checks do not duplicate revisi
  const doc=attachChecks(g,[quote,{...quote,at:new Date(now+60000).toISOString()},{status:'suspended',at:new Date(now+120000).toISOString()}]);
  assert.equal(doc.history[1].at,quote.at);assert.equal(doc.priceCheck.status,'suspended');
  assert.equal(doc.history.length,2);assert.equal(g.history.length,1);
+});
+
+test('rolling and daily prices share fixtures but include future days',()=>{
+ const current={...g,provider:'1'};
+ const later={...g,provider:'2',id:'later',start:'2026-12-15T14:00Z'};
+ assert.deepEqual(priceTargets([current],[current,later],now).map(x=>x.id),['exact','later']);
 });

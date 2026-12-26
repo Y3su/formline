@@ -406,7 +406,10 @@ export async function ledgerResponse(request,env,refresh,renderPage){
   if(reply.ok&&request.method==='POST')await scoreUpcoming(bucket);
   return reply;
  }
- if(url.pathname==='/api/top-prices')return topResponse(request,bucket,attachDaily(contents(await all(bucket)).flatMap(d=>d.games),await get(bucket,prefix+'ranking')??{}));
+ if(url.pathname==='/api/top-prices'){
+  const groups=contents(await all(bucket));
+  return topResponse(request,bucket,attachDaily(groups.flatMap(d=>d.games),await get(bucket,prefix+'ranking')??{}),Date.now(),groups.flatMap(d=>d.outlook??[]));
+ }
  if(request.method==='POST'){
   const i=Number(url.searchParams.get('batch'));
   if(request.headers.get('X-Formline-Job')!=='dashboard'||!Number.isInteger(i)||!chunks[i])return new Response('Invalid batch',{status:400});
@@ -420,5 +423,5 @@ export async function ledgerResponse(request,env,refresh,renderPage){
  const log=due.length?await get(bucket,prefix+'ranking')??{}:await publish(bucket,docs);
  const games=groups.flatMap(d=>d.games).map(g=>({...observationHistory(g),ranks:(log[g.id]??[]).map(r=>({...r.positions,at:r.at}))}));
  attachDaily(games,log);
- return json({xiTrial:(await get(bucket,xiKey).catch(()=>null))?.report,historyTrial:(await get(bucket,historyTrialKey).catch(()=>null))?.report,lab:(await get(bucket,labKey).catch(()=>null))?.report,clockCoverage:leagues.map(s=>groups.find(g=>g.code===s.id)?.clockInfo??clockInfo(s)).filter(Boolean),sourceTrial:await get(bucket,trialKey),lossReview:await get(bucket,lossKey),outlook:groups.flatMap(d=>d.outlook??[]),study:await get(bucket,studyKey),training:status(await get(bucket,modelKey)),lastResultSweep:await get(bucket,heartbeat),games:await enrichChecks(games,bucket),due,preview:bucket===localLedger,checks:groups.map(({games,outlook,...meta})=>meta),total:leagues.length});
+ return json({xiTrial:(await get(bucket,xiKey).catch(()=>null))?.report,historyTrial:(await get(bucket,historyTrialKey).catch(()=>null))?.report,lab:(await get(bucket,labKey).catch(()=>null))?.report,clockCoverage:leagues.map(s=>groups.find(g=>g.code===s.id)?.clockInfo??clockInfo(s)).filter(Boolean),sourceTrial:await get(bucket,trialKey),lossReview:await get(bucket,lossKey),outlook:await enrichChecks(groups.flatMap(d=>d.outlook??[]),bucket),study:await get(bucket,studyKey),training:status(await get(bucket,modelKey)),lastResultSweep:await get(bucket,heartbeat),games:await enrichChecks(games,bucket),due,preview:bucket===localLedger,checks:groups.map(({games,outlook,...meta})=>meta),total:leagues.length});
 }
