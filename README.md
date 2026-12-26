@@ -95,16 +95,20 @@ Select **Preview** on a desktop pick or expand **Analysis** on a phone for score
 
 ### Desktop · Match forecast
 
-![KV Kortrijk vs Cercle Brugge KSV with score probabilities, expected goals and projected lineup status](docs/assets/dashboard-desktop.jpg)
+![Desktop soccer match forecast and fixture browser](docs/assets/dashboard-desktop.jpg)
 
-### Mobile · Daily picks
+### Mobile · Fixture list and forecast
 
 <p align="center">
-  <img src="docs/assets/dashboard-mobile.jpg" alt="Light theme showing the five-minute Top 10 and match day filters" width="46%">
-  <img src="docs/assets/dashboard-dark.jpg" alt="Dark theme showing the same Belgian fixture and its no-goal probability" width="46%">
+  <img src="docs/assets/dashboard-mobile.jpg" alt="Mobile fixture list in light mode" width="46%">
+  <img src="docs/assets/dashboard-dark.jpg" alt="Mobile match forecast in dark mode" width="46%">
 </p>
 
-Captured from the deployed app on 26 December 2026 at 9:49–9:50 PM PHT in Chrome using desktop and phone-sized views. The mobile list shows the fixed daily rank. The desktop panel shows the latest recorded rank. The starting lineups were still projected and the Philippine market was unverified.
+<!-- previews -->
+Upcoming soccer fixture from the public schedule · Captured 26 December 2026 at 21:55 PHT in Chrome from a clean build.
+<!-- /previews -->
+
+[GitHub Actions](https://github.com/Y3su/formline/actions/workflows/previews.yml) refreshes these screenshots on interface changes to main. The browser uses public schedules or a dated replay in an empty profile. If capture fails, the previous images stay in place.
 
 ## Start locally
 

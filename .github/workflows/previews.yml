@@ -1,0 +1,58 @@
+name: README screenshots
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'dist/**/*.css'
+      - 'dist/**/*.html'
+      - 'dist/**/*.svg'
+      - 'dist/**/*.woff2'
+      - 'dist/**/*.png'
+      - 'dist/**/*.webp'
+      - 'dist/**/*.jpg'
+      - 'dist/**/*.js'
+      - 'dist/**/*.mjs'
+      - '!dist/core/**'
+      - '.github/previews.mjs'
+      - '.github/workflows/previews.yml'
+  workflow_dispatch:
+permissions: {}
+concurrency:
+  group: formline-readme-previews
+  cancel-in-progress: true
+jobs:
+  previews:
+    if: github.repository == 'Y3su/formline' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24
+      - name: Install browser driver
+        run: npm install --prefix "$RUNNER_TEMP/driver" --ignore-scripts --no-audit playwright-core@1.56.1
+      - name: Capture all three views in a clean profile
+        run: NODE_PATH="$RUNNER_TEMP/driver/node_modules" node .github/previews.mjs
+      - name: Publish only the README and previews
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name Y3su
+          git config user.email 150990528+Y3su@users.noreply.github.com
+          git add README.md docs/assets/dashboard-{desktop,mobile,dark}.jpg
+          git diff --cached --check
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "docs: refresh Formline interface screenshots"
+          gh auth setup-git
+          git fetch origin main
+          if ! git diff --quiet "$GITHUB_SHA" origin/main -- dist/ .github/previews.mjs .github/workflows/previews.yml; then
+            echo "Newer interface build supersedes this capture."
+            exit 0
+          fi
+          git rebase origin/main
+          git push origin HEAD:main
