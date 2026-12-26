@@ -40,7 +40,7 @@ const set=(games,id)=>Object.fromEntries([...new Set(games.map(g=>g[id]))].sort(
 function filters(games){
  const active=['country','league','market','min','xi','ph'].filter(k=>f[k]).length;
  const selectLeague=games.filter(g=>!f.country||g.country===f.country);
- return '<div class="pk-bar">'+(f.mode==='five'?select('range','Match day',{week:'Upcoming · 7 days ahead','0':'Today · daily list','1':'Tomorrow · preview'}):select('date','Match day',{'0':'Today','1':'Tomorrow'}))+select('order','Rank by',{prob:'Probability',value:'Best value',reliable:'Most reliable'})+
+ return '<div class="pk-bar">'+(f.mode==='five'?select('range','Match day',{week:'Next 7 days','0':'Today','1':'Tomorrow'}):select('date','Match day',{'0':'Today','1':'Tomorrow'}))+select('order','Rank by',{prob:'Probability',value:'Best value',reliable:'Most reliable'})+
  '<details class="pk-filter"><summary>Filters'+(active?' ('+active+')':'')+'</summary><div>'+
  select('country','Country',{'':'All countries',...set(games,'country')})+select('league','League',{'':'All leagues',...set(selectLeague,'competition')})+
  select('market','Market',{'':'All markets',...markets})+select('min','Probability',{'':'Any',50:'50%+',70:'70%+',80:'80%+',90:'90%+'})+select('xi','Lineups',{'':'Any status',yes:'Confirmed',no:'Awaiting'})+select('ph','1xBet PH',{'':'All forecasts',listing:'Market observed',price:'Fresh exact price'})+'</div></details>'+
@@ -195,7 +195,7 @@ function basics(games){
 function coverage(games,weekly){
  const last=data.checks.map(c=>c.checked).filter(Boolean).sort().at(-1);
  const missing=games.filter(g=>!latest(g)?.early);
- return '<p class="pk-caption" role="status">'+(busy?'Updating schedules…':last?'Latest schedule check '+time(last)+' · Schedules cached for 25 min':'Schedule check pending')+
+ return '<p class="pk-caption" role="status">'+(busy?'Updating schedules…':last?'Schedule checked '+time(last):'Schedule check pending')+
  (data.checks.some(c=>c.failed)?' · Some schedules unavailable':'')+
  (weekly?'':' · '+(games.length-missing.length)+' of '+games.length+' matches have five-minute estimates. <button class="button" data-pk="week">View upcoming Top 10</button>')+'</p>'+
  (missing.length?'<details class="pk-analysis"><summary>'+missing.length+' without a five-minute estimate</summary><p>These games lack a supported forecast with precise goal times. They stay out of the rankings.</p>'+missing.map(g=>'<p>'+e(g.competition)+' · '+e(g.home)+' vs '+e(g.away)+'</p>').join('')+'</details>':'');
@@ -228,16 +228,16 @@ function home(games){
  const empty=f.order==='value'?'No qualifying pick. No fresh, verified positive-value quote for this selection.':f.order==='reliable'?'No qualifying pick. Requires confirmed lineups, 50 graded picks and a calibration gap under five points.':'No eligible picks for these filters. Try another market or match day.';
  const side=f.mode==='winners'?earlyRows(common).sort(byProb):winners;
  const vs=common.filter(r=>r.q?.ev>0).sort((a,b)=>b.q.ev-a.q.ev);
- return '<div class="page-head"><div><h1>'+(weekly?'Upcoming':offset===0?'Today’s':'Tomorrow’s')+' picks</h1><p>Soccer / '+(weekly?date(today())+' – '+date(today(7))+' PHT':date(today(offset)))+' / '+todayGames.length+(weekly?' five-minute forecasts':' upcoming matches')+'</p></div><button class="button" data-pk="refresh">'+icon("refresh")+(busy?'Checking…':'Refresh')+'</button></div>'+
+ return '<div class="page-head board-head"><div><h1>'+(weekly?'Upcoming':offset===0?'Today’s':'Tomorrow’s')+' picks</h1><p>Soccer · '+(weekly?date(today())+' – '+date(today(7))+' PHT':date(today(offset)))+' · '+todayGames.length+(weekly?' five-minute forecasts':' upcoming matches')+'</p></div><button class="button" data-pk="refresh">'+icon("refresh")+(busy?'Checking…':'Refresh')+'</button></div>'+
  '<div class="pk-tabs" aria-label="Pick categories">' +Object.entries(modes).map(([id,t])=>'<button data-pk="'+id+'" aria-pressed="'+(f.mode===id)+'">'+t+'</button>').join('')+'</div>'+filters(weekly?pool:games)+
- (f.mode==='five'?coverage(todayGames,weekly)+trialView(womenStudy)+labPanel(data,pickLink,true,today(offset)):'')+
+ (f.mode==='five'?coverage(todayGames,weekly):'')+
  '<div class="pk-grid"><section><h2>'+title+'</h2>'+
- '<p class="pk-caption">'+(f.mode==='five'?((weekly?'Rolling preview · '+Math.min(f.limit,list.length)+' of '+list.length+' matching forecasts. Daily results use the separate locked list. ':locked?'Fixed daily list · '+list.length+' upcoming here. Latest probabilities shown. ':'Provisional list until the first complete PHT sweep. ')+'Research rankings. '+(list.some(x=>x.q?.status==='active')?'Check individual market prices.':list.some(r=>r.v.observedFive)?'1xBet PH cutoff unverified. Observed prices excluded from value.':'1xBet PH market unverified.')):(['screen','watch','excluded'].includes(f.mode)?'Experimental screen · No goal before 05:00. ':'')+'Showing '+Math.min(f.limit,list.length)+' of '+list.length+' selections.')+'</p>'+
+ '<p class="pk-caption">'+(f.mode==='five'?((weekly?'Rolling preview · '+Math.min(f.limit,list.length)+' of '+list.length+' shown. Daily results use locked picks. ':locked?'Fixed daily list · '+list.length+' upcoming here. Latest probabilities shown. ':'Provisional list until the first complete PHT sweep. ')+'Research only. '+(list.some(x=>x.q?.status==='active')?'Check individual market prices.':list.some(r=>r.v.observedFive)?'1xBet PH cutoff unverified. Observed prices excluded from value.':'1xBet PH market unverified.')):(['screen','watch','excluded'].includes(f.mode)?'Experimental screen · No goal before 05:00. ':'')+'Showing '+Math.min(f.limit,list.length)+' of '+list.length+' selections.')+'</p>'+
  (list.length?'<ol class="pk-list">'+list.slice(0,weekly?f.limit:f.mode==='five'?10:f.limit).map((r,i)=>card(r,i,!i)).join('')+'</ol>':blank(empty))+
  ((weekly||f.mode!=='five')&&list.length>f.limit?'<button class="button" data-pk="more">Show more</button>':'')+'</section>'+
  '<aside><h2>'+(f.mode==='winners'?'No goal before 05:00':'Most likely winners')+'</h2><p class="pk-caption">Highest probabilities across matching fixtures</p>'+
  compact(side.slice(0,5))+'<h2>Best value</h2>'+(vs.length?compact(vs.slice(0,3)):blank('No qualifying pick. Waiting for a verified 1xBet PH price with positive expected value.'))+
- '<h2>Recent results</h2>'+recents(games)+'<a href="#results">Review all results</a></aside></div>'+basics(games);
+ '<h2>Recent results</h2>'+recents(games)+'<a href="#results">Review all results</a></aside></div>'+(f.mode==='five'?trialView(womenStudy)+labPanel(data,pickLink,true,today(offset)):'')+basics(games);
 }
 function score(v){if(!v.expected)return '';const top=scoreTable(v.expected.home,v.expected.away).scores[0];return ' / Projected '+top.home+'–'+top.away}
 function compact(list){
@@ -348,11 +348,11 @@ function review(games){
  if(stats.by==='competition')batch.sort((a,b)=>metrics(b[1]).n>=50&&metrics(a[1]).n>=50?metrics(a[1]).brier-metrics(b[1]).brier:metrics(b[1]).n-metrics(a[1]).n);
  const candidate=challenger(allFive);
  const band=metrics(allFive.filter(r=>r.m.p>=.85&&r.m.p<.95));
- return '<div class="page-head"><div><h1>'+(mine?'My picks':'Results')+'</h1><p>'+(mine?'Paper tracking on this device. Saved at the original model probability and available price.':'Model outcomes by kickoff date in PHT. Settlement follows the displayed Formline rules.')+'</p></div><button class="button" data-pk="refresh">'+icon("refresh")+'Refresh</button></div>'+
- (mine?'':xiPanel(data.xiTrial)+historyPanel(data.historyTrial)+labPanel(data,pickLink)+trialPanel(data.sourceTrial)+clockPanel(data.clockCoverage)+lossPanel(data.lossReview,data.training)+studyView(data.study))+'<div class="pk-bar">'+select('period','Period',{1:'Today',yesterday:'Yesterday',7:'Last 7 days',30:'Last 30 days',90:'Last 90 days',season:'Season from July',all:'All time'},period)+
+ return '<div class="page-head board-head"><div><h1>'+(mine?'My picks':'Results')+'</h1><p>'+(mine?'Paper tracking on this device. Saved at the original model probability and available price.':'Performance by kickoff date · Philippine time')+'</p></div><button class="button" data-pk="refresh">'+icon("refresh")+'Refresh</button></div>'+
+ '<div class="pk-bar">'+select('period','Period',{1:'Today',yesterday:'Yesterday',7:'Last 7 days',30:'Last 30 days',90:'Last 90 days',season:'Season from July',all:'All time'},period)+
  (mine?'':select('market','Show',menu,stats.market)+select('stage','Forecast',{final:'Latest pregame',original:'First published'},stats.stage))+select('by','Group by',groups,stats.by)+'</div>'+
  (mine&&unique(list).length<list.length?'<p class="pk-alert">Several picks share a match. Their outcomes can be correlated.</p>':'')+
- (!mine&&stats.market==='top'?'<p class="pk-caption">Fixed PHT membership · '+five.filter(x=>x.g.fixed?.reconstructed).length+' reconstructed from earlier rankings. Open a pick to compare its locked and latest estimates.</p>':'')+resultStatus(list)+summary(list)+(mine?'':trialView(womenStudy,true)+trainingView(games))+performanceView(list,mine)+(list.length?'<details class="pk-analysis"><summary>Performance by '+groups[stats.by].toLowerCase()+'</summary>'+table(batch)+'</details>':'')+
+ (!mine&&stats.market==='top'?'<p class="pk-caption">Fixed PHT membership · '+five.filter(x=>x.g.fixed?.reconstructed).length+' reconstructed from earlier rankings. Open a pick to compare its locked and latest estimates.</p>':'')+summary(list)+resultStatus(list)+performanceView(list,mine)+(mine?'':'<h2>Model research</h2>'+trialView(womenStudy,true)+trainingView(games))+(mine?'':xiPanel(data.xiTrial)+historyPanel(data.historyTrial)+labPanel(data,pickLink)+trialPanel(data.sourceTrial)+clockPanel(data.clockCoverage)+lossPanel(data.lossReview,data.training)+studyView(data.study))+(list.length?'<details class="pk-analysis"><summary>Performance by '+groups[stats.by].toLowerCase()+'</summary>'+table(batch)+'</details>':'')+
  (!mine?'<details class="pk-analysis"><summary>Five-minute ranking and calibration</summary>'+table([['Top 10',five],['All eligible',allFive],['Outside list or unranked',allFive.filter(r=>!r.rank)]])+
  '<p>'+(band.n?'Of '+band.n+' picks given 85–95%, '+fmt(band.hit)+' actually hit.':'No graded picks in the 85–95% range yet.')+'</p><p>Daily ranks stay fixed as games begin. Older lists reconstructed from rank changes are excluded from model promotion.</p>'+
  '<h3>Calibration trial</h3><p>'+candidate.n+' unseen picks after 30 prior results. Original Brier '+num(candidate.brier,4)+', recalibrated '+num(candidate.alt,4)+'. Log loss '+num(candidate.log,4)+' vs '+num(candidate.altLog,4)+'. '+(candidate.review?'Candidate ready for review.':'Current model retained.')+' A change requires at least 200 test picks, a clear Brier gain and no worse log loss.</p></details>':'')+
@@ -365,19 +365,21 @@ function draw(){
  const recordScroll=parent.querySelector('[data-record-scroll]')?.scrollTop??0;
  const dayScroll=parent.querySelector('.day-grid')?.scrollLeft??0;
  const scrolled=parent.querySelector('.pk-tabs')?.scrollLeft??0;
- const open=[...parent.querySelectorAll('details[open]')].map(el=>el.dataset.row??el.className);
+ const detailKey=el=>el.dataset.row||el.id||[el.className,el.querySelector(':scope > summary')?.textContent.trim()].join('|');
+ const open=new Set([...parent.querySelectorAll('details[open]')].map(detailKey));
+ const focused=focus?.matches('summary')?detailKey(focus.parentElement):null;
  const prices=new Map([...parent.querySelectorAll('[data-price-id]')].map(el=>[el.dataset.priceId,+el.dataset.price]));
  choices=new Map();
  if(data)searchGames([...data.games,...(data.outlook??[])].map(g=>({name:g.home+' '+g.away+' '+g.competition,title:g.home+' vs '+g.away,start:g.start,detail:g.competition+' / '+time(g.start),url:pickLink(g)})));
  parent.innerHTML=(failed?'<p class="pk-alert" role="status">Refresh incomplete. Saved forecasts remain available. <button data-pk="refresh">Retry</button></p>':'')+
- (!data?(busy?'<div class="loading-bars" role="status">Loading saved picks…<i></i><i></i><i></i></div>':blank('No saved forecasts available.')):page==='home'?home(data.games):review(data.games));
+ (!data||busy&&!data.games.length&&!data.outlook?.length&&data.due?.length?(busy?'<div class="loading-bars" role="status">Updating match schedules…<i></i><i></i><i></i></div>':blank('No saved forecasts available.')):page==='home'?home(data.games):review(data.games));
  document.dispatchEvent(new Event('fl-draw'));
  for(const el of parent.querySelectorAll('[data-price-id]')){
  const old=prices.get(el.dataset.priceId),now=+el.dataset.price;
  if(old&&now&&old!==now){el.classList.add(now>old?'uptick':'downtick');el.title='Previously '+old;setTimeout(()=>el.classList.remove('uptick','downtick'),3500)}
  }
  if(parent.querySelector('.pk-tabs'))parent.querySelector('.pk-tabs').scrollLeft=scrolled;
- for(const el of parent.querySelectorAll('details'))if(open.includes(el.dataset.row??el.className))el.open=true;
+ for(const el of parent.querySelectorAll('details')){const id=detailKey(el);if(open.has(id))el.open=true;if(focused===id)el.querySelector('summary')?.focus({preventScroll:true})}
  const records=parent.querySelector('[data-record-scroll]');
  if(records)records.scrollTop=recordScroll;
  const strip=parent.querySelector('.day-grid');

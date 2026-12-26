@@ -389,3 +389,52 @@ html:has(dialog[open]){overflow:hidden}
 .record-review p{margin:4px 0}
 .record-review p:first-child{color:var(--forest);background:var(--tint);padding:12px;border-radius:8px}
 @media(max-width:540px){.record-pick .pk-result>span:last-child{display:block;text-align:left;margin-top:6px}}
+
+/* Match board and lineup comparisons */
+#pickRoot .board-head{
+ position:relative;isolation:isolate;overflow:hidden;align-items:center;
+ background:linear-gradient(108deg,#0b3326 30%,#17573d);color:#f6fff8;
+ border-radius:16px;padding:clamp(16px,2.2vw,30px);gap:12px;margin-bottom:18px;
+}
+#pickRoot .board-head:before{
+ content:"";position:absolute;z-index:-1;right:8%;top:50%;width:320px;height:206px;
+ transform:translateY(-50%) rotate(-19deg);border:2px solid #bcffc12e;
+ background:radial-gradient(circle at center,transparent 0 38px,#bcffc12e 39px 40px,transparent 41px),
+ linear-gradient(90deg,transparent calc(50% - 1px),#bcffc12e 50%,transparent calc(50% + 1px));
+}
+#pickRoot .board-head h1{color:inherit;font-size:clamp(1.45rem,3vw,2.15rem);letter-spacing:-.045em}
+#pickRoot .board-head p{color:#d3eede;max-width:55ch;line-height:1.45;margin:5px 0 0}
+#pickRoot .board-head .button{background:#d1f982;color:#102d20;border:0;flex-shrink:0;min-height:44px}
+#pickRoot .board-head .button:focus-visible{outline:3px solid white;outline-offset:3px}
+#pickRoot .pk-bar{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;align-items:end}
+#pickRoot .pk-bar label{min-width:0}
+#pickRoot .pk-bar select{width:100%;font-variant-numeric:tabular-nums}
+#pickRoot .pk-grid h2{letter-spacing:-.035em}
+#pickRoot .pk-analysis>summary{font-weight:700;min-height:44px}
+#pickRoot .pk-analysis:not([open])>summary:before{content:"+"}
+#pickRoot .pk-analysis[open]>summary:before{content:"−"}
+.impact-audit{max-width:46rem;padding:14px 0;overflow-wrap:anywhere}
+.impact-audit .audit-grid{table-layout:fixed;width:100%;min-width:0;border-collapse:collapse;margin:14px 0;font-variant-numeric:tabular-nums}
+.impact-audit .audit-grid :is(td,th){padding:10px 4px;text-align:right;border-bottom:1px solid var(--line);white-space:normal;font-size:14px}
+.impact-audit .audit-grid th:first-child{width:43%;text-align:left}
+.audit-grid small{display:block;color:var(--muted);font-weight:500}
+.audit-grid [data-change=Changed] :is(small,td:last-child){color:var(--forest);font-weight:800}
+.audit-grid [data-change=Changed] td:last-child{background:var(--soft)}
+@media(max-width:580px){
+ #pickRoot .board-head{display:grid;grid-template-columns:1fr auto;padding:16px 14px;gap:6px}
+ #pickRoot .board-head:before{right:-170px}
+ #pickRoot .board-head>div{display:contents}
+ #pickRoot .board-head p{grid-column:1/-1;grid-row:2;margin:0;font-size:13px}
+ #pickRoot .board-head .button{grid-column:2;grid-row:1;font-size:13px;padding:0 10px}
+ #pickRoot .pk-bar{padding:10px;gap:9px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ #pickRoot .pk-bar .pk-filter{grid-column:1/-1;width:100%}
+ #pickRoot .pk-filter>summary{text-align:center}
+ #pickRoot .pk-bar select{max-width:100%;font-size:13px}
+}
+@media(hover:hover) and (pointer:fine){
+ #pickRoot .board-head .button:hover{background:#e5ffb7}
+ #pickRoot .pk-tabs button:not([aria-pressed=true]):hover,#pickRoot .pk-analysis>summary:hover{background:var(--soft);color:var(--forest)}
+}
+@media(prefers-reduced-motion:no-preference){
+ #pickRoot :is(.pk-tabs button,.pk-analysis>summary,.board-head .button){transition:background-color .15s,color .15s}
+}

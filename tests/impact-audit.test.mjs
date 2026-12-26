@@ -26,3 +26,19 @@ test('conflicts, absent baseline and tampered timing',()=>{
  assert.ok(!r.audits);r.conflict=false;save(4);assert.equal(verifyImpact([r]).missing,1);
  r.audits[0].latest.at=time(101);assert.throws(()=>verifyImpact([r]));
 });
+test('a superseded sheet does not count as currently applied',()=>{
+ const {r,g,save,state,names}=setup();
+ save(1);state.records[g.id]=r;
+ g.history.push({at:time(3),confirmed:true,early:{yes:.13},xi:['home','away'].map((side,i)=>({side,players:names[i]}))});
+ save(4);assert.equal(verifyImpact([r]).applied,1);
+ g.history.push({at:time(5),confirmed:true,early:{yes:.13},xi:[]});
+ save(6);assert.equal(verifyImpact([r]).applied,0);
+ assert.equal(r.audits[0].applied.at,time(4));
+});
+test('a duplicate fixture cannot push a team out of the Top 10 and an undated lock is unavailable',()=>{
+ const {g}=setup(),state={records:{}};
+ const rival={...g,id:'rival',history:[{at:time(0),early:{yes:.1}}]};
+ captureImpact(state,new Map([[g.id,g]]),[g,rival,rival],{_daily:{'2026-12-27':[{id:g.id,rank:2}]}},now);
+ const row=state.impactCache[g.id][0];
+ assert.equal(row.rank,2);assert.equal(row.lock,null);
+});

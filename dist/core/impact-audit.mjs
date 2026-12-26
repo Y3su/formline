@@ -4,7 +4,7 @@ const ms=Date.parse;
 const same=(a,b)=>a.map(lineupName).sort().join('|')===b.map(lineupName).sort().join('|');
 export function captureImpact(state,index,games,ranking,now){
  const fields=new Map(),at=new Date(now).toISOString();
- for(const g of games){
+ for(const g of new Map(games.map(g=>[g.id,g])).values()){
   const v=g.history.at(-1);
   if(g.missing||g.result||!(ms(g.start)>now&&ms(v?.at)<=now&&v.early?.yes>0&&v.early.yes<1))continue;
   const day=dayKey(g.start);
@@ -20,7 +20,7 @@ export function captureImpact(state,index,games,ranking,now){
   const r=state.records[id],c=r?.confirmed,v=g.history.at(-1);
   const p=ms(v?.at)<=now&&v.early?.yes>0&&v.early.yes<1?1-v.early.yes:null;
   const rank=ranks.get(id)??null,slots=ranking._daily?.[dayKey(g.start)];
-  const lock=slots?.length&&!slots.some(s=>s.reconstructed||ms(s.at)>now)?slots.find(s=>s.id===id)?.rank??0:null;
+  const lock=slots?.length&&!slots.some(s=>s.reconstructed||!(ms(s.at)<=now))?slots.find(s=>s.id===id)?.rank??0:null;
   const observation={at,p,rank,lock,revision:v?.at};
   if(r?.conflict)continue;
   if(!c){
@@ -32,7 +32,7 @@ export function captureImpact(state,index,games,ranking,now){
    continue;
   }
   if(!(ms(c.at)<=ms(c.saved)&&ms(c.saved)<=now))continue;
-  const applied=!!v?.confirmed&&ms(v.at)<=now&&['home','away'].every((s,i)=>{
+  const applied=p!==null&&!!v?.confirmed&&ms(v.at)<=now&&['home','away'].every((s,i)=>{
    const players=v.xi?.find(t=>t.side===s)?.players;
    return players?.length===11&&same(players,c.names[i]);
   });
@@ -45,6 +45,7 @@ export function captureImpact(state,index,games,ranking,now){
   }
   const a=audits.at(-1);
   if(applied)a.applied??=observation;
+  a.currentMatch=applied;
   a.latest=observation;
  }
 }
