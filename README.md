@@ -1,10 +1,5 @@
 ![Formline](dist/formline-banner.svg)
 
-
-<p align="center">
-  <img src="docs/assets/formline.svg" alt="Formline — probabilities, context, evidence" width="900">
-</p>
-
 <p align="center">
   <a href="https://github.com/Y3su/formline/actions/workflows/ci.yml"><img src="https://github.com/Y3su/formline/actions/workflows/ci.yml/badge.svg" alt="Tests and build"></a>
   <img src="https://img.shields.io/badge/Node.js-22%2B-417D56?logo=nodedotjs&logoColor=white" alt="Node.js 22 or newer">
@@ -20,9 +15,16 @@ Formline is a mobile-friendly sports analytics application for basketball, tenni
 
 The project started with a practical question for Philippine sports fans. When you recognize a game on a sportsbook, how quickly can you find the same fixture, understand the model's expectation, and check whether the available price belongs to the same market?
 
-[Explore the application](https://formline-match-lab.yukiiithegreat.chatgpt.site/#home) · [Architecture](docs/ARCHITECTURE.md) · [Model evaluation](docs/METHODOLOGY.md) · [Roadmap](docs/ROADMAP.md)
+[Run locally](#start-locally) · [Interface preview](#interface-preview) · [Results](#results-by-day) · [Architecture](docs/ARCHITECTURE.md) · [Model evaluation](docs/METHODOLOGY.md) · [Roadmap](docs/ROADMAP.md)
 
 > The hosted instance currently requires its owner's sign-in. Anyone can run the included application and historical replays locally. Live coverage depends on the competition, source access, and available evidence.
+
+## Follow a match
+
+1. **Find the fixture.** Search either team in Competitions. Check the league and kickoff time in Philippine time, especially when senior and reserve teams share a name.
+2. **Read the forecast.** Compare the projected score and outcome probabilities. For soccer, open **Lineup impact** to see whether confirmed starters changed the five-minute estimate, fair odds or ranking.
+3. **Check the price.** Compare the same outcome, line and settlement rules. If the Philippine price is unavailable, the fair odds still show the model’s estimate.
+4. **Review the result.** Select the kickoff date in Results and open **Review forecast** to compare what was known before kickoff with what happened.
 
 ## What you can explore
 
@@ -52,6 +54,12 @@ Open Home → Women’s five-minute study for early risk, data coverage and Engl
 In Results → 30-day comparison → Daily record, select a date to see the saved fixtures below the table. Switch between All eligible and Top 10 to compare the two groups at the original lock. Open a match to review the first published prediction, locked probability, later pregame changes and the goal clock behind its grade.
 
 Select a kickoff date in Results or My picks to see the matches under the current filters. Expand Review forecast for the original evidence. Formline pick history shows published forecasts. My tracked picks shows only selections saved on this device. Select Show all dates to clear the day filter.
+
+### Reading the Results filters
+
+Choose **1X2 · top pick** for one most likely outcome per match, including draws. **1X2 · all** counts home wins, draws and away wins separately. **Original** uses the first published forecast and **Latest** uses the latest pregame revision.
+
+Only ranks 1 through 10 qualify for the daily Top 10. Unranked forecasts remain outside that comparison.
 
 ### Top 10 loss review
 
@@ -182,6 +190,8 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for setup and useful issue reports. Impro
 This is an independent project under active development. It has no affiliation with 1xBet or the sports-data sources it references. Third-party data retains its source attribution and applicable terms. No open-source license has been granted for the project code at this stage.
 
 
+## Five-minute research and source coverage
+
 ### Additional team history and starting lineups
 
 The existing pregame and result jobs check supplementary sources without an extra schedule. Spanish league and Copa del Rey fixtures can use LaLiga starting teams after an exact match on competition, kickoff and both clubs. Incomplete, projected or post-kickoff XIs cannot confirm starters. FotMob provides a secondary check for Copa del Rey and the Conference League, with official records taking precedence. Spanish league clock gaps can use the LaLiga final event log when goals reconcile with both scores.
@@ -217,10 +227,6 @@ The lab uses ESPN commentary for A-League pressure. For competitions with only F
 Run `node scripts/backtest-shot-pressure.mjs` to reconstruct the ESPN shots-only comparison using prior completed games. Add `--strict` to require pressure reports collected before prediction time. The retrospective exercise cannot verify FotMob accuracy. Only timestamped pregame trials count toward review.
 
 An independent GitHub runner checks FotMob every four hours. It posts compact historical counts and fixture identities to a separate private lab store. Formline stamps receipt time, verifies the write, and reads these reports on the next results sweep. Incomplete maps remain unavailable and are retried. The runner never writes to the published rankings.
-
-## Private hosting
-
-The optional [standalone deployment](docs/PRIVATE-HOSTING.md) uses a Google owner allowlist, Worker-first asset checks and D1. It restores the migrated device archive once per browser and supports encrypted offline five-minute snapshots. The Private hosting workflow tests pushes to main, publishes when enabled, and checks anonymous access after deployment.
 
 ### Five-minute team history
 
@@ -294,8 +300,8 @@ The verification job renders the panel from saved records and checks its confirm
 
 Home and Results put picks, filters and daily performance ahead of model research. The lineup audit compares before and after values in a three-column table. It distinguishes previous lineup matches from the current forecast and counts each fixture once when checking live ranks. Daily locks without a valid timestamp show as unavailable.
 
+## Private hosting
+
+The optional [standalone deployment](docs/PRIVATE-HOSTING.md) uses a Google owner allowlist, Worker-first asset checks and D1. It restores the migrated device archive once per browser and supports encrypted offline five-minute snapshots. The Private hosting workflow tests pushes to main, publishes when enabled, and checks anonymous access after deployment.
+
 Each Google sign-in tab has its own short-lived challenge. Reload sign-in to retry an expired challenge without losing the fixture URL.
-
-### Reading the Results filters
-
-Choose **1X2 · top pick** for one most likely outcome per match, including draws. **1X2 · all** counts home wins, draws and away wins separately. **Original** uses the first published forecast and **Latest** uses the latest pregame revision.
