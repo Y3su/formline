@@ -8,6 +8,11 @@ import {getPage,readFixtures} from '../dist/catalog/discovery.mjs';
 import catalog from '../dist/data/competitions.json' with {type:'json'};
 import {fixtureMatch,parsePanel} from '../dist/live/top-prices.mjs';
 const require=createRequire(new URL('../.cache/local.cjs',import.meta.url));
+function sameEvent(url,source){
+ const pattern=/\/\d+-([a-z0-9-]+)$/;
+ return typeof source==='string'&&pattern.test(url)&&pattern.test(source)&&
+  url.replace(pattern,'/$1')===source.replace(pattern,'/$1');
+}
 const stamp=()=>new Date().toISOString();
 export function credential(){
  if(!stdin.isTTY)throw Error('Hidden input required');
@@ -45,7 +50,8 @@ export async function collectPrices(request,log=()=>{}){
   try{
    const response=await page.goto(url,{waitUntil:'domcontentloaded',timeout:15000});
    if(response?.status()===429){limited=retryAfter(response.headers()['retry-after']);return {status:'rate limited'}}
-   if(!response?.ok()||page.url()!==url)return {status:'redirect'};
+   if(!response?.ok())return {status:'read failed'};
+   if(!sameEvent(url,page.url()))return {status:'redirect'};
    const tab=page.getByText('First To Happen',{exact:true});
    await tab.waitFor({state:'visible',timeout:7000});
    if(!/1xbet philippines/i.test(await page.locator('body').innerText()))return {status:'redirect'};
@@ -59,6 +65,7 @@ export async function collectPrices(request,log=()=>{}){
     return {text,h,source:location.href,disabled:buttons.some(b=>b.disabled||b.getAttribute('aria-disabled')==='true'||/lock|suspend|disabled/i.test(b.className)),count:buttons.length};
    });
    const {source}=item;
+   if(!sameEvent(url,source)||!/1xbet philippines/i.test(item.text))return {status:'redirect'};
    const local=new Date(Date.parse(start)+28800000).toISOString().slice(0,16).replaceAll('-','/').replace('T',' ');
    const normalize=t=>t.normalize('NFKD').toLowerCase().replace(/[^\p{L}\p{N}]/gu,'');
    if(!item.h||!normalize(item.h).includes(normalize(home+' '+away+' '+local)))return {status:'ambiguous'};

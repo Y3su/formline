@@ -3,6 +3,9 @@ import assert from 'node:assert/strict';
 import {attachChecks,topGames,parsePanel,validate,target,fixtureMatch} from '../dist/live/top-prices.mjs';
 test('domestic PH aliases still require exact league, opponent and time',()=>{
  for(const [code,home,away,alias] of [
+  ['aus.1','Adelaide United FC','Central Coast Mariners FC','Central Coast Mariners'],
+  ['bel.1','RAAL La Louvière','Waasland-Beveren','S.K. Beveren'],
+  ['ita.2','Modena','Palermo','Citta di Palermo'],
   ['ita.1','Napoli','AC Milan','Milan'],['ita.2','Modena','Catanzaro','Catanzaro 1929'],
   ['fra.1','Lyon','Marseille','Olympique de Marseille'],['ger.1','Werder Bremen','Bayer Leverkusen','Bayer 04 Leverkusen']
  ]){

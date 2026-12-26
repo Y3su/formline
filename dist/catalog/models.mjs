@@ -86,7 +86,9 @@ const soccerAliases={
   'ksa.1':{alfatehalahsa:'alfateh',alshababriyadh:'alshabab',alfeiha:'alfayha',alriyadhsc:'alriyadh',alittihadjeddah:'alittihad'},
 
   'ita.1':{milan:'acmilan'},
-  'ita.2':{asdatleticoarezzo:'arezzo',carraresecalcio:'carrarese',catanzaro1929:'catanzaro'},
+  'aus.1':{adelaideunitedfc:'adelaideunited',centralcoastmarinersfc:'centralcoastmariners',melbournecityfc:'melbournecity',aucklandfc:'auckland'},
+  'bel.1':{skbeveren:'waaslandbeveren',racinggenk:'genk'},
+  'ita.2':{beneventocalcio:'benevento',cittadipalermo:'palermo',asdatleticoarezzo:'arezzo',carraresecalcio:'carrarese',catanzaro1929:'catanzaro'},
   'fra.1':{olympiquedemarseille:'marseille'},
   'eng.1':{afcbournemouth:'bournemouth'},
   'ger.1':{'1fsvmainz05':'mainz',scfreiburg:'freiburg',bayer04leverkusen:'bayerleverkusen'},
