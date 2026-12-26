@@ -51,7 +51,7 @@ async function refreshOpeningResults(league,bucket) {
   }
 }
 
-async function observe(event, history, bucket) {
+async function observe(event, history, bucket, research=false) {
   const prefix=archivePrefix(event.league,event.providerId);
   const data=await contextFeed(event,history,undefined,Date.now(),async()=>{
     const snapshot=event.league==='EPL'?premierContexts[event.providerId]:null;
@@ -83,7 +83,7 @@ async function observe(event, history, bucket) {
     const body=JSON.stringify(data);
     await bucket.put(prefix+data.checkedAt+'.json',body,{onlyIf:{etagDoesNotMatch:'*'}});
     await bucket.put(prefix+'latest',body,{onlyIf:latest?{etagMatches:latest.etag}:{etagDoesNotMatch:'*'}});
-    if(event.sport==='soccer')await applyLineup(data,bucket).catch(()=>data.gaps.push('Dashboard update delayed.'));
+    if(!research&&event.sport==='soccer')await applyLineup(data,bucket).catch(()=>data.gaps.push('Dashboard update delayed.'));
   } catch {
     data.gaps.push('This check could not be saved to the shared pregame archive.');
   }
@@ -202,6 +202,7 @@ export async function apiResponse(request,env={}) {
       const event=catalogLeague?await soccerContextEvent(league,id,env):listing.events.find(e=>e.providerId===id);
       if (!event) throw Error('Fixture unavailable from schedule source');
       if (Date.parse(event.start)<=Date.now()) result={stopped:true,checkedAt:new Date().toISOString()};
+      else if(request.headers.get('X-Formline-Job')==='news-archive')result=await observe(event,listing?.history,env.BUCKET,true);
       else result=await cached('context/'+league+'/'+id+'/'+event.start,contextInterval(event.start),
         ()=>observe(event,listing?.history,env.BUCKET),url.searchParams.get('recheck')==='1');
     }

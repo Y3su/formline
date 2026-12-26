@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "sourceCommit": "2d96b5b7909be334e39ef7d261608c494f9bb1d3",
+  "sourceCommit": "2f05ba66b4d0a08bd6ad7c48e6848640526ff026",
   "paths": [
     "DIVISIONS.md",
     "TOP-PRICES.md",
@@ -42,6 +42,7 @@
     "dist/core/nfl.mjs",
     "dist/core/opening-competition.mjs",
     "dist/core/opening-goal.mjs",
+    "dist/core/opening-risk.mjs",
     "dist/core/opening-style.mjs",
     "dist/core/outlook.mjs",
     "dist/core/picks.mjs",
@@ -361,6 +362,7 @@
     "tests/minutes.test.mjs",
     "tests/opening-goal.test.mjs",
     "tests/opening-pressure.test.mjs",
+    "tests/opening-risk.test.mjs",
     "tests/outlook.test.mjs",
     "tests/picks.test.mjs",
     "tests/player-status.test.mjs",

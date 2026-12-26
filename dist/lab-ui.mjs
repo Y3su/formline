@@ -17,6 +17,7 @@ function report(m){
 function card(r,g,pickLink){
  const x=r.model;
  return detail('lab-'+r.id,r.home+' vs '+r.away+' · '+r.score+'/100',
+ (r.exposure?'<p>Opening risk trial · '+pct(r.attack)+' no goal · '+(r.exposure.shotsOnly?'Shot map proxy':'Shots, box attempts and corners')+' · '+r.exposure.teams.map(t=>t.n).join(' / ')+' prior matches</p>':'')+
  '<p>'+e(r.competition)+' · '+stamp(r.start)+'</p><div class="lab-values"><span>Published<b>'+pct(r.current)+'</b></span><span>Trial<b>'+pct(r.enhanced)+'</b></span><span>Evidence<b>'+r.score+'/100</b></span></div>'+
  '<p>'+r.n+' matches for the less observed team · Model spread '+points(r.disagreement).replace('+','')+'<br>'+Object.entries(r.parts).map(([k,n])=>e(k)+' '+n).join(' · ')+'</p>'+
  '<p>'+e(r.warnings.join(' · ')||'No active data warnings')+'</p>'+
@@ -41,7 +42,7 @@ export function labPanel(data,pickLink,home=false,day=dayKey(Date.now())){
  (kept.length?kept.map(row).join(''):'<p>No current matches meet every requirement.</p>')+
  detail('lab-field','Inspect all '+rows.length+' upcoming trials',rows.sort((a,b)=>b.score-a.score).map(row).join('')));
  if(home)return tools;
- return detail('lab-health','Data health · '+(delayed.length?'Delayed checks':h.issues.length?'Coverage gaps':'Checks current'),
+ return riskView(lab.risk)+detail('lab-health','Data health · '+(delayed.length?'Delayed checks':h.issues.length?'Coverage gaps':'Checks current'),
  '<p>Pregame '+stamp(h.monitor)+'<br>Results '+stamp(data.lastResultSweep)+'<br>Training '+stamp(data.training?.savedAt)+'<br>Trial '+stamp(lab.at)+'</p>'+
  '<p>'+h.verified+'/'+h.total+' schedules verified · '+h.near+' close to kickoff · '+h.sheets+' confirmed lineups · '+h.conflicts+' possible conflicts</p>'+
  '<p>'+h.clockGaps+' timing gaps · '+h.boardGaps+' listing gaps · '+h.missing+' recent finals without a clock · '+h.styles+' new pressure reports</p>'+
@@ -51,4 +52,20 @@ export function labPanel(data,pickLink,home=false,day=dayKey(Date.now())){
  '<p>Schedule gaps · '+e(h.gaps.join(', ')||'None')+'</p>'+h.issues.map(x=>'<p>'+e(x.code)+' · '+e(x.reason)+' · Last snapshot '+stamp(x.at)+'</p>').join(''))+
  (delayed.length?'<p class="pk-alert">Delayed or missing · '+e(delayed.join(', '))+'. Saved reports remain available.</p>':'')+
  tools+detail('lab-report','Trial accuracy · '+lab.summary.all.n+' graded',report(lab.summary));
+}
+
+export function riskView(r){
+ if(!r)return '<p>Opening risk · Waiting for the first research snapshot.</p>';
+ const labels={current:'Current model',attack:'Attack and defense',reliable:'Reliability-adjusted'};
+ const table=(title,rows)=>'<h4>'+title+'</h4><div class="pk-table" tabindex="0"><table><thead><tr><th>Trial</th><th>Hits / graded</th><th>Mean chance</th><th>Brier</th><th>Log loss</th></tr></thead><tbody>'+
+ rows.map(([name,t])=>'<tr><td>'+name+'</td><td>'+t.w+' / '+t.n+'</td><td>'+(t.n?pct(t.mean):'—')+'</td><td>'+score(t.brier)+'</td><td>'+score(t.loss)+'</td></tr>').join('')+'</tbody></table></div>';
+ return detail('opening-risk','Opening risk · Top 3, 5 and 10 · Research only',
+ '<p>First trial snapshot '+stamp(r.at)+' · '+r.days+' PHT dates. Rankings freeze together and may differ from the earlier daily lock. Home is unchanged.</p>'+
+ '<p>Current pressure coverage '+r.pressure+' / '+r.field+'. Reliability discounts thin evidence and disagreement. Percentages are forecasts, not ranking scores.</p>'+
+ r.groups.map(g=>detail('risk-'+g.k,labels[g.k]+' · '+g.today.length+' picks',
+ '<ol>'+g.today.map(t=>'<li>'+e(t.home)+' vs '+e(t.away)+' · '+pct(t.p)+' · '+(t.y==null?'Ungraded':t.y?'Hit':'Miss')+'</li>').join('')+'</ol>')).join('')+
+ table('Same matches · all eligible',r.groups.map(g=>[labels[g.k],g.all]))+
+ [3,5,10].map((n,i)=>table('Top '+n+' · each ranking',r.groups.map(g=>[labels[g.k],g.bands[i]]))).join('')+
+ '<p>Lower Brier and log loss are better. Different lists can have different fixtures. Review requires 200 graded matches across 30 dates on both the common field and current-model Top 10. No automatic promotion.</p>'+
+ '<p>'+r.groups.slice(1).map(g=>labels[g.k]+(g.review?' · eligible for review':' · still testing')).join(' / ')+'</p>');
 }

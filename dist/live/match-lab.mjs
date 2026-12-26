@@ -1,3 +1,4 @@
+import {exposure,candidate,riskReport} from '../core/opening-risk.mjs';
 import {relayKey} from './shot-relay.mjs';
 import {recover,shotInput,usesRecovery} from './shot-recovery.mjs';
 import australian from '../data/aus-pressure.json' with {type:'json'};
@@ -13,13 +14,13 @@ const ms=Date.parse,day=86400000;
 const get=async(b,k)=>await (await b.get(k))?.json();
 async function collect(games,state,now){
  const recent=games.filter(g=>/^\d+$/.test(g.provider)&&/^[a-z0-9.]+$/.test(g.code)&&g.result?.clock&&g.result.status==='Final'&&
-  ms(g.start)<now-21600000&&ms(g.start)>now-14*day&&!state.style[g.id]&&!(ms(state.attempt[g.id])>now-day))
+  ms(g.start)<now-21600000&&ms(g.start)>now-90*day&&!state.style[g.id]&&!(ms(state.attempt[g.id])>now-day))
   .sort((a,b)=>Number(!!state.attempt[a.id])-Number(!!state.attempt[b.id])||ms(b.start)-ms(a.start)).slice(0,4);
  for(const g of recent){
   state.attempt[g.id]=new Date(now).toISOString();
   try{
    let url=styleURL(g.code,g.provider);
-   const read=u=>fetch(u,{redirect:'error',signal:AbortSignal.timeout(3500)});
+   const read=u=>fetch(u,{redirect:'manual',signal:AbortSignal.timeout(3500)});
    let res=await read(url);
    const backup=[403,404].includes(res.status);
    if(backup){
@@ -93,7 +94,18 @@ export async function runLab(bucket,groups,log){
   for(const g of group.games){
    const row=evaluate(g,group,history,docs.get(g.id),prior,now,shotInput(recovery,g,now));
    if(!row||ms(g.start)<=Date.now()+5000)continue;
+   const input=shotInput(recovery,g,now);
+   row.exposure=exposure(history,g.teams,now,ms(g.start))??
+    (input?exposure(input.rows,input.teams,now,ms(g.start),true):null);
+   Object.assign(row,candidate(row,row.exposure));
    const record=state.records[g.id]??={first:row};
+   const versions=record.evidence??=[];
+   const source=docs.get(g.id);
+   const evidence={at:row.at,versionAt:row.versionAt,confirmed:row.confirmed,conflict:row.conflict,
+    reports:(source?.series??[]).filter(x=>ms(x.at)<=now&&ms(x.at)<ms(g.start)).at(-1)?.players??[],
+    sources:row.sources,attack:row.attack,reliable:row.reliable};
+   const signature=({at,...rest})=>JSON.stringify(rest);
+   if(!versions.length||signature(versions.at(-1))!==signature(evidence))versions.push(evidence);
    record.last=row;
    current.push(row);
   }
@@ -109,10 +121,11 @@ export async function runLab(bucket,groups,log){
   near:pending.length,sheets:pending.filter(g=>state.records[g.id]?.last.confirmed).length,
   conflicts:current.filter(r=>r.conflict).length,styles:Object.keys(state.style).length,
   missing:games.filter(g=>g.result?.status==='Final'&&!g.result.clock&&ms(g.start)>now-7*day).length};
- state.report={at,health,summary,current,locked:(state.lists[today]??[]).map(r=>r.id)};
+ const risk=riskReport(state.riskV1??={},current,games,Date.now());
+ state.report={at,health,summary,risk,current,locked:(state.lists[today]??[]).map(r=>r.id)};
  const saved=await bucket.put(labKey,JSON.stringify(state),{onlyIf:obj?{etagMatches:obj.etag}:{etagDoesNotMatch:'*'}});
  if(!saved)throw Error('Concurrent lab update');
  const check=await get(bucket,labKey);
  if(check?.report?.at!==at)throw Error('Lab readback failed');
- return {at,recoveryIssues:Object.values(recovery.checks??{}).filter(x=>x.failed).length+Number(!!recovery.spain?.failed),partial:current.filter(x=>x.model?.kind==='shots').length,full:current.filter(x=>x.model&&!x.model.kind).length,games:current.length,qualified:ranked.length,issues:issues.length,monitor:monitor.completedAt};
+ return {at,riskDays:risk.days,riskField:risk.field,recoveryIssues:Object.values(recovery.checks??{}).filter(x=>x.failed).length+Number(!!recovery.spain?.failed),partial:current.filter(x=>x.model?.kind==='shots').length,full:current.filter(x=>x.model&&!x.model.kind).length,games:current.length,qualified:ranked.length,issues:issues.length,monitor:monitor.completedAt};
 }
