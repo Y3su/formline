@@ -1,9 +1,19 @@
+import {launch} from '@cloudflare/playwright';
+import {endpoint,recoverLineups,recoverPrices} from './pregame.mjs';
 import {rescueResults} from './results.mjs';
 import {authorize} from './auth.mjs';
 import {bucket} from './storage.mjs';
 import {apiResponse} from '../dist/live/api.mjs';
 export default {
  async scheduled(event,env,ctx){
+  if(event.cron==='1-56/5 * * * *'){
+   console.log('Lineup fallback',await recoverLineups(endpoint(ctx.exports.default,env)));
+   return;
+  }
+  if(event.cron==='2-57/5 * * * *'){
+   console.log('Price fallback',await recoverPrices(endpoint(ctx.exports.default,env,true),bucket(env.DB),()=>launch(env.BROWSER)));
+   return;
+  }
   console.log('Result fallback',await rescueResults(ctx.exports.default,env));
  },
  async fetch(request,env){

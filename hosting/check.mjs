@@ -76,3 +76,45 @@ test('delayed Actions are recovered only after all batches and verified readback
  await assert.rejects(rescueResults(service,env,now),/Invalid batch/);
  assert.equal(calls.at(-1),'POST?batch=1');
 });
+
+import {endpoint,recoverLineups,recoverPrices,inspect} from './pregame.mjs';
+import catalog from '../dist/data/competitions.json' with {type:'json'};
+test('pregame fallback uses scoped jobs, skips fresh runs and verifies resumed sweeps',async()=>{
+ const now=Date.now(),completedAt=new Date(now).toISOString();
+ const service={async fetch(r){assert.equal(await authorize(r,env),null);return Response.json({})}};
+ await endpoint(service,env)(true);
+ await endpoint(service,env,true)([]);
+ assert.equal(await recoverLineups(async()=>({completedAt,fixtures:1}),now),'recent');
+ assert.equal(await recoverLineups(async()=>({more:true,startedAt:completedAt}),now),'recent');
+ const steps=[{}, {more:true},{more:false,completedAt},{more:false,completedAt,verified:5}];
+ assert.equal((await recoverLineups(async()=>steps.shift(),now)).verified,5);
+ await assert.rejects(recoverLineups(async post=>post?{more:false,completedAt}:{}),/Unverified/);
+});
+test('price recovery honors redirect and provider backoff without inventing a quote',async()=>{
+ const league=catalog.competitions.find(c=>c.sport==='soccer').url;
+ for(const code of [302,429]){
+  let state,checks=0;
+  const g={id:'game',start:new Date(Date.now()+3600000).toISOString(),league};
+  const call=async items=>{
+   if(!items)return {targets:[g]};
+   g.last=items[0];return {saved:['game']};
+  };
+  const store={get:()=>state&&{json:()=>state},put:(_,v)=>{state=JSON.parse(v)}};
+  const run=()=>recoverPrices(call,store,()=>assert.fail(),async()=>{
+   checks++;return new Response(null,{status:code,headers:{Location:'https://example.org/','Retry-After':'1800'}});
+  });
+  await run();
+  assert.equal(g.last.status,code===302?'redirect':'rate limited');
+  assert.equal(g.last.no,undefined);
+  assert.equal(await run(),'backoff');
+  assert.equal(checks,1);
+ }
+});
+test('only matching active Philippine five-minute markets yield odds',()=>{
+ const g={url:'https://1xbet-ph-mobi.com/en/line/football/1-test/9-a-b',home:'Alpha',away:'Beta',start:'2026-12-26T12:00:00Z'};
+ const item={source:g.url,h:'Alpha Beta 2026/12/26 20:00',count:2,text:'1xBet Philippines\nFirst To Happen\nTo Happen In First 5 Minutes\nGoal - Yes\n7.1\nGoal - No\n1.09'};
+ assert.equal(inspect(g,item).no,1.09);
+ assert.equal(inspect(g,{...item,disabled:true}).status,'suspended');
+ assert.equal(inspect(g,{...item,h:'Another game'}).status,'ambiguous');
+ assert.equal(inspect(g,{...item,count:1}).status,'no market');
+});
