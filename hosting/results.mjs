@@ -2,7 +2,7 @@
 export async function rescueResults(service, env, now = Date.now()) {
   async function request(query = '') {
     const res = await service.fetch(new Request(env.APP_ORIGIN + '/api/picks' + query, {
-      method: query ? 'POST' : 'GET', redirect: 'error',
+      method: query ? 'POST' : 'GET', redirect: 'manual',
       headers: { Authorization: 'Bearer ' + env.JOB_KEY, 'X-Formline-Job': 'results' }
     }));
     if (!res.ok) throw Error('Result sweep HTTP ' + res.status);
