@@ -79,7 +79,7 @@ export async function recoverPrices(call,store,launch,fetcher=fetch,now=Date.now
  const key='monitor/ph-budget',state=await (await store.get(key))?.json()??{};
  if(now<state.until)return 'backoff';
  const {targets}=await call();
- if(!Array.isArray(targets)||targets.length>10)throw Error('Invalid targets');
+ if(!Array.isArray(targets)||targets.length>20)throw Error('Invalid targets');
  const due=targets.filter(({last,start})=>Date.parse(start)>now&&(!last||
   now-Date.parse(last.at)>=minute*({'rate limited':15,redirect:30}[last.status]??7)))
   .sort((a,b)=>(a.last?.at??'').localeCompare(b.last?.at??''));

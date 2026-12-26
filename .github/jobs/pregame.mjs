@@ -57,7 +57,7 @@ async function main(){
  }
  if(task==='targets'){
   const {targets}=await api.prices();
-  if(!Array.isArray(targets)||targets.length>10)throw Error('Invalid targets');
+  if(!Array.isArray(targets)||targets.length>20)throw Error('Invalid targets');
   const due=targets.filter(({last})=>{
    if(!last)return true;
    const delay=last.status==='rate limited'?15:process.env.GITHUB_EVENT_NAME==='workflow_dispatch'?0:
