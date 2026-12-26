@@ -105,7 +105,7 @@ Select **Preview** on a desktop pick or expand **Analysis** on a phone for score
 </p>
 
 <!-- previews -->
-Upcoming soccer fixture from the public schedule · Captured 26 December 2026 at 21:55 PHT in Chrome from a clean build.
+Upcoming soccer fixture from the public schedule · Captured 26 December 2026 at 21:56 PHT in Chrome from a clean build.
 <!-- /previews -->
 
 [GitHub Actions](https://github.com/Y3su/formline/actions/workflows/previews.yml) refreshes these screenshots on interface changes to main. The browser uses public schedules or a dated replay in an empty profile. If capture fails, the previous images stay in place.
