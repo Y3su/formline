@@ -93,17 +93,18 @@ Use **Ctrl K** (or **⌘ K** on Mac) to find pages and upcoming picks. On a phon
 
 Select **Preview** on a desktop pick or expand **Analysis** on a phone for score probabilities and team comparisons where available. In Results, select a day to inspect its graded sample or sort the performance table by a column.
 
-![Formline desktop dashboard](docs/assets/dashboard-desktop.png)
+### Desktop · Match forecast
 
-<details>
-<summary>View the phone layout in both themes</summary>
+![KV Kortrijk vs Cercle Brugge KSV with score probabilities, expected goals and projected lineup status](docs/assets/dashboard-desktop.jpg)
 
-<img src="docs/assets/dashboard-mobile.png" alt="Formline phone dashboard with Top 10 early-goal forecasts" width="390">
-<img src="docs/assets/dashboard-dark.png" alt="Formline daily picks in dark mode" width="390">
+### Mobile · Daily picks
 
-</details>
+<p align="center">
+  <img src="docs/assets/dashboard-mobile.jpg" alt="Light theme showing the five-minute Top 10 and match day filters" width="46%">
+  <img src="docs/assets/dashboard-dark.jpg" alt="Dark theme showing the same Belgian fixture and its no-goal probability" width="46%">
+</p>
 
-Captured during development on 14 December 2026. Fixtures, prices and probabilities in these images are dated examples.
+Captured from the deployed app on 26 December 2026 at 9:49–9:50 PM PHT in Chrome using desktop and phone-sized views. The mobile list shows the fixed daily rank. The desktop panel shows the latest recorded rank. The starting lineups were still projected and the Philippine market was unverified.
 
 ## Start locally
 
