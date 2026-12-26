@@ -61,6 +61,42 @@ try {
   await page.emulateMedia({ colorScheme: 'dark' });
   await page.waitForSelector('html[data-theme="dark"]', { state: 'attached' });
   await capture('dark', true);
+  // One ledger snapshot for both pages. No sign-in cookies or personal picks.
+  const ledger = JSON.parse(await readFile(process.env.PREVIEW_LEDGER, 'utf8'));
+  assert(ledger.games.length > 0);
+  ledger.due = [];
+  await page.route(origin + '/api/picks**', route => {
+    const request = route.request();
+    if (request.method() !== 'GET') return route.abort();
+    return route.fulfill({ json: request.url() === origin + '/api/picks' ? ledger : null });
+  });
+  for (const view of ['home', 'results']) {
+    await page.goto(origin + '/#' + view);
+    const home = view === 'home';
+    if (home) {
+      await page.locator('ol.pk-list > li').first().waitFor();
+      assert(await page.locator('[data-pk="five"][aria-pressed="true"]').count());
+    } else {
+      await page.locator('[data-filter="market"]').selectOption('top');
+      await page.locator('.pk-summary + p').filter({hasText: /[1-9]\d* graded/}).first().waitFor();
+    }
+    for (const [size, width, height, colorScheme] of [
+      ['desktop', 1440, 1040, 'dark'], ['mobile', 390, 920, 'light']
+    ]) {
+      await page.setViewportSize({width, height});
+      await page.emulateMedia({colorScheme});
+      await page.waitForSelector('html[data-theme="'+colorScheme+'"]', {state:'attached'});
+      await page.evaluate(async () => { await document.fonts.ready; window.scrollTo(0,0); });
+      await page.waitForTimeout(650);
+      assert.equal(await page.locator('.pk-save[aria-pressed="true"]').count(), 0);
+      assert.doesNotMatch(await page.locator('body').innerText(), /\S+@\S+\.\w+|Sign out|Bearer\s/i);
+      const box = await page.locator(home ? 'ol.pk-list > li' : '.pk-summary').first().boundingBox();
+      assert(box && box.y < height - 115 && box.y >= 0);
+      const bytes = await page.screenshot({type:'jpeg',quality:94,animations:'disabled'});
+      assert(bytes.length > 15000);
+      shots[view+'-'+size] = bytes;
+    }
+  }
   const file = 'README.md';
   const md = await readFile(file, 'utf8');
   const start = md.indexOf('<!-- previews -->'), end = md.indexOf('<!-- /previews -->');

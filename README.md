@@ -93,6 +93,21 @@ Use **Ctrl K** (or **⌘ K** on Mac) to find pages and upcoming picks. On a phon
 
 Select **Preview** on a desktop pick or expand **Analysis** on a phone for score probabilities and team comparisons where available. In Results, select a day to inspect its graded sample or sort the performance table by a column.
 
+### Home · Five-minute Top 10
+
+![Upcoming five-minute picks on desktop](docs/assets/dashboard-home-desktop.jpg)
+
+### Results · Five-minute Top 10
+
+![Graded results for the daily Top 10 on desktop](docs/assets/dashboard-results-desktop.jpg)
+
+### Mobile · Home and Results
+
+<p align="center">
+  <img src="docs/assets/dashboard-home-mobile.jpg" alt="Upcoming Top 10 picks on mobile" width="46%">
+  <img src="docs/assets/dashboard-results-mobile.jpg" alt="Daily Top 10 performance on mobile" width="46%">
+</p>
+
 ### Desktop · Match forecast
 
 ![Desktop soccer match forecast and fixture browser](docs/assets/dashboard-desktop.jpg)
@@ -105,10 +120,10 @@ Select **Preview** on a desktop pick or expand **Analysis** on a phone for score
 </p>
 
 <!-- previews -->
-Upcoming soccer fixture from the public schedule · Captured 26 December 2026 at 21:56 PHT in Chrome from a clean build.
+Upcoming soccer fixture from the public schedule · Captured 26 December 2026 at 22:13 PHT in Chrome from a clean build.
 <!-- /previews -->
 
-[GitHub Actions](https://github.com/Y3su/formline/actions/workflows/previews.yml) refreshes these screenshots on interface changes to main. The browser uses public schedules or a dated replay in an empty profile. If capture fails, the previous images stay in place.
+[GitHub Actions](https://github.com/Y3su/formline/actions/workflows/previews.yml) refreshes these screenshots on interface changes to main. Home shows the upcoming shortlist. Results grades the fixed daily selections. Both use one snapshot of shared forecasts in a clean browser profile. The match view uses a public schedule or a dated replay. If capture fails, the previous images stay in place.
 
 ## Start locally
 

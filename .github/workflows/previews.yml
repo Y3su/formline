@@ -24,9 +24,11 @@ jobs:
   previews:
     if: github.repository == 'Y3su/formline' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 6
+    timeout-minutes: 15
+    environment: formline-results
     permissions:
       contents: write
+      actions: read
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -34,17 +36,48 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: 24
+      - name: Read shared picks without a personal session
+        env:
+          ORIGIN: ${{ secrets.FORMLINE_WORKER_ORIGIN }}
+          KEY: ${{ secrets.FORMLINE_WORKER_KEY }}
+        run: |
+          node --input-type=module <<'JS'
+          import { writeFile } from 'node:fs/promises';
+          const { ORIGIN, KEY, RUNNER_TEMP } = process.env;
+          if (!KEY || !/^https:\/\/[a-z0-9-]+\.[a-z0-9-]+\.workers\.dev$/.test(ORIGIN)) throw Error('Missing preview configuration');
+          const response = await fetch(ORIGIN+'/api/picks', {
+            headers: { Authorization:'Bearer '+KEY, 'X-Formline-Job':'previews' },
+            redirect:'error', signal:AbortSignal.timeout(60000)
+          });
+          if (!response.ok) throw Error('Shared picks HTTP '+response.status);
+          const {games, outlook, checks, total, lastResultSweep} = await response.json();
+          await writeFile(RUNNER_TEMP+'/ledger.json', JSON.stringify({games,outlook,checks,total,lastResultSweep}), {mode:0o600});
+          JS
       - name: Install browser driver
         run: npm install --prefix "$RUNNER_TEMP/driver" --ignore-scripts --no-audit playwright-core@1.56.1
-      - name: Capture all three views in a clean profile
-        run: NODE_PATH="$RUNNER_TEMP/driver/node_modules" node .github/previews.mjs
+      - name: Capture all seven views in a clean profile
+        run: PREVIEW_LEDGER="$RUNNER_TEMP/ledger.json" NODE_PATH="$RUNNER_TEMP/driver/node_modules" node .github/previews.mjs
+      - name: Let the deployment check main before publishing documentation
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for attempt in {1..40}; do
+            state=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/standalone.yml/runs?head_sha=$GITHUB_SHA&event=push" --jq '.workflow_runs[0].conclusion')
+            case "$state" in
+              success) exit 0 ;;
+              failure|cancelled|timed_out) exit 1 ;;
+            esac
+            sleep 15
+          done
+          exit 1
       - name: Publish only the README and previews
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           git config user.name Y3su
           git config user.email 150990528+Y3su@users.noreply.github.com
-          git add README.md docs/assets/dashboard-{desktop,mobile,dark}.jpg
+          git add README.md docs/assets/dashboard-{desktop,mobile,dark,home-desktop,home-mobile,results-desktop,results-mobile}.jpg
           git diff --cached --check
           if git diff --cached --quiet; then exit 0; fi
           git commit -m "docs: refresh Formline interface screenshots"
