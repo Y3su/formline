@@ -11,6 +11,7 @@ export async function authorize(req,env,resolve=keys){
  const origin=req.headers.get('Origin'),job=req.headers.get('X-Formline-Job');
  if(job&&job!=='dashboard'){
   if(origin||!env.JOB_KEY||env.JOB_KEY.length<40||req.headers.get('Authorization')!=='Bearer '+env.JOB_KEY)return error(403);
+  if(job==='previews')return req.method==='GET'&&path==='/api/picks'&&!u.search?null:error(403);
   const routes={results:'/api/picks',training:'/api/picks','ph-prices':'/api/top-prices','women-study':'/api/picks','shot-relay':'/api/picks',pregame:'/api/lineup-monitor'};
   return routes[job]===path?null:error(403);
  }

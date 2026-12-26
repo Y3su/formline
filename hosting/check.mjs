@@ -11,6 +11,12 @@ test('default-deny assets, origin, jobs and API',async()=>{
  for(const path of ['/api/picks','/index.html','/data/replay.json','/app.mjs'])assert.equal((await authorize(req(path),env)).status,401);
  assert.equal((await authorize(req('/'),{})).status,503);
  const headers={'X-Formline-Job':'results',Authorization:'Bearer '+env.JOB_KEY};
+ const preview={...headers,'X-Formline-Job':'previews'};
+ assert.equal(await authorize(req('/api/picks',preview),env),null);
+ for(const path of ['/api/device-copy','/api/picks?batch=0','/index.html'])
+  assert.equal((await authorize(req(path,preview),env)).status,403);
+ assert.equal((await authorize(req('/api/picks',preview,{method:'POST'}),env)).status,403);
+ assert.equal((await authorize(req('/api/picks',{'X-Formline-Job':'previews'}),env)).status,403);
  assert.equal(await authorize(req('/api/picks',headers),env),null);
  assert.equal((await authorize(req('/api/picks',{...headers,Origin:origin}),env)).status,403);
  assert.equal((await authorize(req('/',headers),env)).status,403);
