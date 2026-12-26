@@ -1,0 +1,82 @@
+name: Pregame archive and opening risk trials
+on:
+  schedule:
+    - cron: '11,41 * * * *'
+  push:
+    branches: [main]
+    paths: ['.github/workflows/opening-risk.yml']
+  workflow_dispatch:
+permissions: {}
+concurrency:
+  group: formline-opening-risk
+  cancel-in-progress: false
+jobs:
+  research:
+    if: github.repository == 'Y3su/formline' && github.ref == 'refs/heads/main'
+    environment: formline-results
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Record and verify isolated rankings
+        env:
+          WORKER: ${{ secrets.FORMLINE_WORKER_ORIGIN }}
+          KEY: ${{ secrets.FORMLINE_WORKER_KEY }}
+        run: |
+          node --input-type=module <<'JS'
+          const {WORKER,KEY}=process.env;
+          if(!KEY||!/^https:\/\/[a-z0-9-]+\.[a-z0-9-]+\.workers\.dev$/.test(WORKER))throw Error('Missing research credentials');
+          for(let i=0;i<3;i++){
+            const r=await fetch(WORKER+'/api/picks?lab=1',{method:'POST',redirect:'error',signal:AbortSignal.timeout(90000),
+              headers:{Authorization:'Bearer '+KEY,'X-Formline-Job':'results'}}).catch(()=>null);
+            if(r?.ok){
+              const lab=await r.json();
+              if(!Number.isInteger(lab.riskDays)||!Number.isInteger(lab.riskField)||!Number.isFinite(Date.parse(lab.at)))throw Error('Missing trial readback');
+              console.log('Saved trial',lab.at,'dates',lab.riskDays,'eligible today',lab.riskField);
+              break;
+            }
+            if(i===2)throw Error('Trial unavailable');
+            await new Promise(resolve=>setTimeout(resolve,15000));
+          }
+          JS
+      - name: Collect pregame reports across four sports
+        if: ${{ !cancelled() }}
+        env:
+          WORKER: ${{ secrets.FORMLINE_WORKER_ORIGIN }}
+          KEY: ${{ secrets.FORMLINE_WORKER_KEY }}
+        run: |
+          node --input-type=module <<'JS'
+          const {WORKER,KEY}=process.env;
+          if(!KEY||!/^https:\/\/[a-z0-9-]+\.[a-z0-9-]+\.workers\.dev$/.test(WORKER))throw Error('Missing archive credentials');
+          async function read(path){
+            const r=await fetch(WORKER+'/api/'+path,{redirect:'error',signal:AbortSignal.timeout(30000),
+              headers:{Authorization:'Bearer '+KEY,'X-Formline-Job':'news-archive'}});
+            if(!r.ok)throw Error('Source '+r.status);
+            return r.json();
+          }
+          let schedules=0;
+          for(const league of ['NBA','NFL','ATP','WTA','EPL']){
+            let events;
+            try{
+              const board=await read('schedule/'+league);
+              events=board.events.filter(g=>/^\d{1,12}$/.test(g.providerId)&&Date.parse(g.start)>Date.now()&&Date.parse(g.start)-Date.now()<=3*3600000);
+              schedules++;
+            }catch{console.log('::warning::Schedule unavailable for '+league);continue}
+            const queue=events.sort((a,b)=>Date.parse(a.start)-Date.parse(b.start)).slice(0,12);
+            let checked=0,news=0,failed=0;
+            await Promise.all([1,2].map(async()=>{
+              while(queue.length){
+                const g=queue.shift();
+                try{
+                  const d=await read('context/'+league+'/'+g.providerId);
+                  if(d.event?.start!==g.start||d.event?.providerId!==g.providerId||!(Date.parse(d.checkedAt)<Date.parse(g.start))||
+                    d.gaps?.some(x=>x.includes('could not be saved')))throw Error('Incomplete observation');
+                  checked++;
+                  news+=Number(d.updates?.some(u=>['availability','lineup'].includes(u.type)&&Date.parse(u.observedAt??d.checkedAt)<=Date.parse(d.checkedAt))??false);
+                }catch{failed++}
+              }
+            }));
+            console.log(league,'eligible',events.length,'checked',checked,'with news',news,'failed',failed);
+            if(failed||events.length>12)console.log('::warning::Partial archive for '+league);
+          }
+          if(!schedules)throw Error('No schedules available');
+          JS
