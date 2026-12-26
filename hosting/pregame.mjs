@@ -40,9 +40,14 @@ export async function recoverLineups(call,now=Date.now()){
 }
 
 const normalize=t=>t.normalize('NFKD').toLowerCase().replace(/[^\p{L}\p{N}]/gu,'');
+function sameEvent(url,source){
+ const pattern=/\/\d+-([a-z0-9-]+)$/;
+ return typeof source==='string'&&pattern.test(url)&&pattern.test(source)&&
+  url.replace(pattern,'/$1')===source.replace(pattern,'/$1');
+}
 export function inspect(fixture,item){
  const local=new Date(Date.parse(fixture.start)+480*minute).toISOString().slice(0,16).replaceAll('-','/').replace('T',' ');
- if(item.source!==fixture.url||!/1xbet philippines/i.test(item.text))return {status:'redirect'};
+ if(!sameEvent(fixture.url,item.source)||!/1xbet philippines/i.test(item.text))return {status:'redirect'};
  if(!item.h||!normalize(item.h).includes(normalize(fixture.home+' '+fixture.away+' '+local)))return {status:'ambiguous'};
  const ref={fixture,source:item.source};
  if(item.disabled)return {...ref,status:'suspended'};
@@ -55,10 +60,11 @@ async function market(browser,fixture){
  try{
   const r=await page.goto(fixture.url,{waitUntil:'domcontentloaded',timeout:12000});
   if(r?.status()===429)return {status:'rate limited'};
-  if(!r?.ok()||page.url()!==fixture.url)return {status:'redirect'};
+  if(!r?.ok())return {status:'read failed'};
+  if(!sameEvent(fixture.url,page.url()))return {status:'redirect'};
   const tab=page.getByText('First To Happen',{exact:true});
   await tab.waitFor({timeout:6500});
-  if(!/1xbet philippines/i.test(await page.locator('body').innerText()))return {status:'redirect'};
+  if(!/1xbet philippines/i.test(await page.locator('body').innerText()))return {status:'unavailable'};
   await tab.click({timeout:3500});
   await page.getByText('To Happen In First 5 Minutes',{exact:true}).waitFor({timeout:5000});
   return inspect(fixture,await page.evaluate(()=>{

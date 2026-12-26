@@ -114,6 +114,10 @@ test('only matching active Philippine five-minute markets yield odds',()=>{
  const g={url:'https://1xbet-ph-mobi.com/en/line/football/1-test/9-a-b',home:'Alpha',away:'Beta',start:'2026-12-26T12:00:00Z'};
  const item={source:g.url,h:'Alpha Beta 2026/12/26 20:00',count:2,text:'1xBet Philippines\nFirst To Happen\nTo Happen In First 5 Minutes\nGoal - Yes\n7.1\nGoal - No\n1.09'};
  assert.equal(inspect(g,item).no,1.09);
+ const moved={...item,source:g.url.replace('/9-a-b','/77-a-b')};
+ assert.equal(inspect(g,moved).source,moved.source);
+ for(const source of [g.url.replace('9-a-b','77-b-a'),g.url.replace('1-test','2-test'),g.url.replace('1xbet-ph-mobi.com','example.org')])
+  assert.equal(inspect(g,{...item,source}).status,'redirect');
  assert.equal(inspect(g,{...item,disabled:true}).status,'suspended');
  assert.equal(inspect(g,{...item,h:'Another game'}).status,'ambiguous');
  assert.equal(inspect(g,{...item,count:1}).status,'no market');
