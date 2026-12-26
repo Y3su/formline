@@ -15,4 +15,4 @@ await save('manifest.webmanifest',JSON.stringify({id:'/',start_url:'/',name:'For
 for(const name of ['start.mjs','device.mjs','offline.html','sw.js'])await cp(new URL(name,import.meta.url),resolve(assets,name));
 const id=process.env.DATABASE_ID;
 if(!/^[a-f0-9-]{36}$/i.test(id))throw Error('Set DATABASE_ID');
-await writeFile(resolve(dir,'wrangler.json'),JSON.stringify({name:'formline',main:'../../hosting/worker.mjs',compatibility_date:'2026-06-01',minify:true,workers_dev:true,preview_urls:false,assets:{directory:'./assets',binding:'ASSETS',run_worker_first:true},d1_databases:[{binding:'DB',database_name:'formline-private',database_id:id}]}));
+await writeFile(resolve(dir,'wrangler.json'),JSON.stringify({name:'formline',main:'../../hosting/worker.mjs',compatibility_date:'2026-06-01',triggers:{crons:['*/10 * * * *']},minify:true,workers_dev:true,preview_urls:false,assets:{directory:'./assets',binding:'ASSETS',run_worker_first:true},d1_databases:[{binding:'DB',database_name:'formline-private',database_id:id}]}));

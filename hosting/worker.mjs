@@ -1,7 +1,11 @@
+import {rescueResults} from './results.mjs';
 import {authorize} from './auth.mjs';
 import {bucket} from './storage.mjs';
 import {apiResponse} from '../dist/live/api.mjs';
 export default {
+ async scheduled(event,env,ctx){
+  console.log('Result fallback',await rescueResults(ctx.exports.default,env));
+ },
  async fetch(request,env){
   const denied=await authorize(request,env);
   if(denied)return denied;

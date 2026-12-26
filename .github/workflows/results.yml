@@ -28,6 +28,16 @@ jobs:
           const token = process.env.SITE_ACCESS;
           if (!token || !/^https:\/\/[a-z0-9-]+\.[a-z0-9-]+\.workers\.dev$/.test(process.env.FORMLINE_WORKER_ORIGIN)) throw Error('Missing results environment secret');
           async function request(path = '', method = 'GET') {
+            // Batch updates use conditional writes. Re-read after a competing sweep or transient failure.
+            for (let attempt = 0; ; attempt++) {
+              try { return await once(path, method) }
+              catch (error) {
+                if (attempt >= 2 || /^Formline HTTP 4/.test(error.message) && !/ (408|409|429)$/.test(error.message)) throw error;
+                await new Promise(resolve => setTimeout(resolve, 5000 * (attempt + 1)));
+              }
+            }
+          }
+          async function once(path, method) {
             const response = await fetch(process.env.FORMLINE_WORKER_ORIGIN+'/api/picks' + path, {
               redirect: 'error', method, signal: AbortSignal.timeout(60000),
               headers: {'Authorization': 'Bearer ' + token, 'X-Formline-Job': 'results'}

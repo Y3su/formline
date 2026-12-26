@@ -55,3 +55,24 @@ test('storage handles stale writers, pagination and compressed chunks',async()=>
  assert.equal((await store.list({prefix:'a/',limit:1})).truncated,true);
  assert.equal((await store.list({prefix:'a/',cursor:'a/1'})).objects[0].key,'a/2');
 });
+import {rescueResults} from './results.mjs';
+test('delayed Actions are recovered only after all batches and verified readback',async()=>{
+ const now=Date.now(),last=new Date(now).toISOString(),calls=[];
+ let replies=[];
+ const service={async fetch(r){
+   assert.equal(await authorize(r,env),null);
+   calls.push(r.method+new URL(r.url).search);
+   return Response.json(replies.shift());
+ }};
+ replies=[{last}];
+ assert.equal(await rescueResults(service,env,now),'recent');
+ assert.deepEqual(calls,['GET']);
+ replies=[{last:new Date(now-1200000).toISOString(),pending:[2]},{more:true},{more:false},{last},{last,reviewAt:last,trialAt:last}];
+ assert.equal(await rescueResults(service,env,now),'updated');
+ assert.deepEqual(calls.slice(1),['GET','POST?batch=2','POST?batch=2','POST?complete=1','GET']);
+ replies=[{pending:[]},{last},{}];
+ await assert.rejects(rescueResults(service,env,now),/Unverified/);
+ replies=[{pending:[1]},{}];
+ await assert.rejects(rescueResults(service,env,now),/Invalid batch/);
+ assert.equal(calls.at(-1),'POST?batch=1');
+});
