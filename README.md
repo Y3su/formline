@@ -87,6 +87,12 @@ Results shows the last completed background sweep, latest match check, and pendi
 
 The read-only sportsbook step runs separately from the authenticated steps and uses no betting account. League, teams, kickoff, page region and market must match. Opening First To Happen can change the numeric event ID. Formline accepts this only when the Philippine host, league path and fixture slug stay identical, and records both URLs. An unavailable or redirected page cannot verify a new price. The workflow reports saved attempts separately from observed prices. The Philippine settlement cutoff remains unverified. The local monitor can supplement coverage when a cloud runner cannot reach a provider.
 
+### Opening risk trials
+
+Results → Model research → Opening risk compares the current ranking rule with two experimental lists. The first eligible research run each Philippine day freezes a common field of remaining games. It can differ from the official daily lock. Compare Top 3, 5 and 10 by hits, settled count, Brier score and log loss. Missing clock evidence stays ungraded. Late news can update the separate latest estimate without rewriting the trial lock. No automatic promotion.
+
+The research workflow checks scheduled NBA, NFL, ATP, WTA and Premier League events near kickoff for timestamped context. Existing soccer collectors cover additional leagues. Reports depend on source coverage. Missing reports do not establish player availability. Opening pressure uses previous shots, box attempts and corners where supported. The reliability ranking discounts thin samples, stale checks and disagreement. It is a selection score, not a probability.
+
 ## Interface preview
 
 Use **Ctrl K** (or **⌘ K** on Mac) to find pages and upcoming picks. On a phone, tap the search icon or **More**. The app follows your system theme until you choose light or dark mode. Use the compact view to scan more fixtures.

@@ -12,6 +12,8 @@ export async function authorize(req,env,resolve=keys){
  if(job&&job!=='dashboard'){
   if(origin||!env.JOB_KEY||env.JOB_KEY.length<40||req.headers.get('Authorization')!=='Bearer '+env.JOB_KEY)return error(403);
   if(job==='previews')return req.method==='GET'&&path==='/api/picks'&&!u.search?null:error(403);
+  if(job==='news-archive')return req.method==='GET'&&!u.search&&
+   /^\/api\/(?:schedule\/(?:NBA|NFL|ATP|WTA|EPL)|context\/(?:NBA|NFL|ATP|WTA|EPL)\/\d{1,12})$/.test(path)?null:error(403);
   const routes={results:'/api/picks',training:'/api/picks','ph-prices':'/api/top-prices','women-study':'/api/picks','shot-relay':'/api/picks',pregame:'/api/lineup-monitor'};
   return routes[job]===path?null:error(403);
  }

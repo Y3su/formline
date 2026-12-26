@@ -11,6 +11,10 @@ test('default-deny assets, origin, jobs and API',async()=>{
  for(const path of ['/api/picks','/index.html','/data/replay.json','/app.mjs'])assert.equal((await authorize(req(path),env)).status,401);
  assert.equal((await authorize(req('/'),{})).status,503);
  const headers={'X-Formline-Job':'results',Authorization:'Bearer '+env.JOB_KEY};
+ const news={...headers,'X-Formline-Job':'news-archive'};
+ for(const path of ['/api/schedule/ATP','/api/context/NBA/123'])assert.equal(await authorize(req(path,news),env),null);
+ for(const path of ['/api/context/NBA/123?recheck=1','/api/device-copy','/api/picks','/api/context/foo/123'])assert.equal((await authorize(req(path,news),env)).status,403);
+ assert.equal((await authorize(req('/api/schedule/NFL',news,{method:'POST'}),env)).status,403);
  const preview={...headers,'X-Formline-Job':'previews'};
  assert.equal(await authorize(req('/api/picks',preview),env),null);
  for(const path of ['/api/device-copy','/api/picks?batch=0','/index.html'])
