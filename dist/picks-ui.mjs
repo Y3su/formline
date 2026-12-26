@@ -33,7 +33,7 @@ function winRows(list){return unique(list.filter(r=>r.m.market==='h2h').sort(byP
 const earlyRows=list=>list.filter(r=>r.m.market==='five'&&r.m.side==='no');
 function dayStats(games){
  const last=pastRows(games.filter(g=>dayKey(g.start)===today(-1)));
- const rec=metrics(earlyRows(last).filter(r=>r.rank<=10));
+ const rec=metrics(earlyRows(last).filter(r=>Number.isInteger(r.rank)&&r.rank>=1&&r.rank<=10));
  return '<a href="#results">Yesterday <b>'+(rec.n?rec.w+' of '+rec.n+' hit':'No graded picks')+'</b></a>';
 }
 const set=(games,id)=>Object.fromEntries([...new Set(games.map(g=>g[id]))].sort().map(x=>[x,x]));
@@ -339,8 +339,8 @@ function review(games){
   return period==='all'||(period==='season'?day>=yr+'-07-01':period==='yesterday'?day===today(-1):day>=today(1-Number(period))&&day<=today());
  });
  const allFive=earlyRows(list);
- const five=allFive.filter(r=>r.rank<=10);
- const menu={five:'No goal by 5′',top:'5-min top 10',winner:'Match winners',...Object.fromEntries(Object.entries(markets).filter(([k])=>k!=='five')),any:'All selections'};
+ const five=allFive.filter(r=>Number.isInteger(r.rank)&&r.rank>=1&&r.rank<=10);
+ const menu={five:'No goal by 5′',top:'5-min top 10',winner:'1X2 · top pick',...Object.fromEntries(Object.entries(markets).filter(([k])=>k!=='five')),h2h:'1X2 · all',any:'All selections'};
  if(!mine)list=stats.market==='five'?allFive:stats.market==='top'?five:stats.market==='winner'?winRows(list):stats.market==='any'?list:list.filter(r=>r.m.market===stats.market);
  list.sort((a,b)=>b.g.start.localeCompare(a.g.start));
  const groups={market:'Market',country:'Country',competition:'League',prob:'Probability',rank:'Rank',confirmed:'Lineups',method:'Method',model:'Model version',status:'Result'};
@@ -350,8 +350,9 @@ function review(games){
  const band=metrics(allFive.filter(r=>r.m.p>=.85&&r.m.p<.95));
  return '<div class="page-head board-head"><div><h1>'+(mine?'My picks':'Results')+'</h1><p>'+(mine?'Paper tracking on this device. Saved at the original model probability and available price.':'Performance by kickoff date · Philippine time')+'</p></div><button class="button" data-pk="refresh">'+icon("refresh")+'Refresh</button></div>'+
  '<div class="pk-bar">'+select('period','Period',{1:'Today',yesterday:'Yesterday',7:'Last 7 days',30:'Last 30 days',90:'Last 90 days',season:'Season from July',all:'All time'},period)+
- (mine?'':select('market','Show',menu,stats.market)+select('stage','Forecast',{final:'Latest pregame',original:'First published'},stats.stage))+select('by','Group by',groups,stats.by)+'</div>'+
+ (mine?'':select('market','Show',menu,stats.market)+select('stage','Forecast',{final:'Latest',original:'Original'},stats.stage))+select('by','Group by',groups,stats.by)+'</div>'+
  (mine&&unique(list).length<list.length?'<p class="pk-alert">Several picks share a match. Their outcomes can be correlated.</p>':'')+
+ (!mine&&stats.market==='winner'?'<p class="pk-caption">The most likely result for each match, including draws.</p>':!mine&&stats.market==='h2h'?'<p class="pk-caption">Home win, draw and away win counted separately.</p>':'')+
  (!mine&&stats.market==='top'?'<p class="pk-caption">Fixed PHT membership · '+five.filter(x=>x.g.fixed?.reconstructed).length+' reconstructed from earlier rankings. Open a pick to compare its locked and latest estimates.</p>':'')+summary(list)+resultStatus(list)+performanceView(list,mine)+(mine?'':'<h2>Model research</h2>'+trialView(womenStudy,true)+trainingView(games))+(mine?'':xiPanel(data.xiTrial)+historyPanel(data.historyTrial)+labPanel(data,pickLink)+trialPanel(data.sourceTrial)+clockPanel(data.clockCoverage)+lossPanel(data.lossReview,data.training)+studyView(data.study))+(list.length?'<details class="pk-analysis"><summary>Performance by '+groups[stats.by].toLowerCase()+'</summary>'+table(batch)+'</details>':'')+
  (!mine?'<details class="pk-analysis"><summary>Five-minute ranking and calibration</summary>'+table([['Top 10',five],['All eligible',allFive],['Outside list or unranked',allFive.filter(r=>!r.rank)]])+
  '<p>'+(band.n?'Of '+band.n+' picks given 85–95%, '+fmt(band.hit)+' actually hit.':'No graded picks in the 85–95% range yet.')+'</p><p>Daily ranks stay fixed as games begin. Older lists reconstructed from rank changes are excluded from model promotion.</p>'+

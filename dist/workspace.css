@@ -442,3 +442,7 @@ html:has(dialog[open]){overflow:hidden}
 .brand-mark{background:transparent;border-radius:0}
 #pickRoot .board-head:before{inset:0 0 0 auto;transform:none;height:100%;width:min(58%,510px);border:none;background:url("./formline-track.svg") center right/cover no-repeat;opacity:.62}
 @media(max-width:580px){#pickRoot .board-head:before{opacity:.26}}
+@media(max-width:365px){
+ #pickRoot .pk-bar:has([data-filter=period]){grid-template-columns:minmax(0,1fr)}
+ #pickRoot .pk-bar:has([data-filter=period])>label{display:grid;grid-template-columns:78px minmax(0,1fr);gap:6px;align-items:center}
+}
