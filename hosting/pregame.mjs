@@ -6,11 +6,19 @@ const minute=60000;
 export function endpoint(service,env,prices=false){
  const route=prices?'/api/top-prices':'/api/lineup-monitor';
  return async payload=>{
-  const res=await service.fetch(new Request(env.APP_ORIGIN+route,{
+  const send=()=>service.fetch(new Request(env.APP_ORIGIN+route,{
    method:payload?'POST':'GET',redirect:'manual',
    headers:{Authorization:'Bearer '+env.JOB_KEY,'X-Formline-Job':prices?'ph-prices':'pregame','Content-Type':'application/json'},
    body:prices&&payload?JSON.stringify(payload):undefined
   }));
+  let res=await send();
+  if(!prices||!payload){
+   for(let i=0;i<2&&[502,503,504].includes(res.status);i++){
+    await res.body?.cancel();
+    await new Promise(resolve=>setTimeout(resolve,1000*(i+1)));
+    res=await send();
+   }
+  }
   if(!res.ok)throw Error('Pregame HTTP '+res.status);
   return res.json();
  };
@@ -108,7 +116,16 @@ export async function recoverPrices(call,store,launch,fetcher=fetch,now=Date.now
   }
  }finally{await browser?.close()}
  if(!items.length)return 'no eligible checks';
- const {saved}=await call(items);
+ // Never blindly repeat a write after an uncertain response.
+ let saved;
+ try{({saved}=await call(items))}catch(error){
+  const current=await call();
+  const missing=items.filter(item=>current.targets.some(t=>t.id===item.id&&(!t.last||t.last.at<item.at)));
+  if(!missing.length)return 'already recorded';
+  if(!/HTTP (409|502|503|504)/.test(error.message))throw error;
+  const retry=await call(missing);
+  saved=items.filter(item=>!missing.includes(item)||retry.saved.includes(item.id)).map(item=>item.id);
+ }
  const check=await call();
  for(const item of items){
   const current=check.targets.find(t=>t.id===item.id);

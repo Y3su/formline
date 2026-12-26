@@ -118,3 +118,11 @@ test('only matching active Philippine five-minute markets yield odds',()=>{
  assert.equal(inspect(g,{...item,h:'Another game'}).status,'ambiguous');
  assert.equal(inspect(g,{...item,count:1}).status,'no market');
 });
+test('resume a transient lineup HTTP failure without retrying a price write',async()=>{
+ let count=0;
+ const service={fetch:async()=>++count===1?new Response(null,{status:503}):Response.json({more:true})};
+ assert.equal((await endpoint(service,env)(true)).more,true);
+ count=0;
+ await assert.rejects(endpoint(service,env,true)([]),/HTTP 503/);
+ assert.equal(count,1);
+});
