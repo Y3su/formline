@@ -2,7 +2,7 @@ name: Publish pregame updates
 on:
   push:
     branches: [main]
-    paths: ['.github/workflows/pregame.yml']
+    paths: ['.github/workflows/pregame.yml', '.github/jobs/pregame.mjs', 'scripts/update-top-prices.mjs', 'dist/live/top-prices.mjs']
   workflow_dispatch:
   schedule:
     - cron: '3-58/5 * * * *'
