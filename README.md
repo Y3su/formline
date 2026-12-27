@@ -95,9 +95,9 @@ The research workflow checks scheduled NBA, NFL, ATP, WTA and Premier League eve
 
 ### Match winner research
 
-Open Results → Model research → Match winners for a separate comparison of NBA, NFL, Premier League and ATP/WTA singles. GitHub Actions requests pregame observations and checks finals twice hourly when runners are available. Each fixture retains its first and latest paired forecasts. Grading requires a matching competition, provider ID, teams and kickoff. Unverified results and forecasts with fewer than three prior matches per side stay outside the comparison. No candidate can promote itself.
+Open Results → Model research → Match winners for a separate comparison of NBA, NFL, every supported soccer profile and ATP/WTA singles. GitHub Actions requests pregame observations and checks finals twice hourly when runners are available. Each fixture retains its first and latest paired forecasts. Grading requires a matching competition, provider ID, teams and kickoff. Unverified results and forecasts with fewer than three prior matches per side stay outside the comparison. No candidate can promote itself.
 
-Run `node scripts/winner-replay.mjs` to compare at a 60-minute pregame cutoff, including a separate World Cup sample. The experimental models adjust basketball efficiency and starter continuity, football margins and passing, soccer attack and defense, and tennis surface form and workload. The estimated effects are hypotheses. Read the [evaluation protocol](docs/METHODOLOGY.md) before interpreting any gains.
+Run `node scripts/winner-replay.mjs` to compare at a 60-minute pregame cutoff, including a separate World Cup sample. The experimental models adjust basketball efficiency and starter continuity, football margins and passing, soccer attack and defense, and tennis confidence based on surface sample size. The estimated effects are hypotheses. Read the [evaluation protocol](docs/METHODOLOGY.md) before interpreting any gains.
 
 ## Interface preview
 
