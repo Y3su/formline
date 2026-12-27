@@ -1,3 +1,4 @@
+import {winnerResponse,captureWinner} from './winner-trial.mjs';
 import {lineupEvidence} from './xi-evidence.mjs';
 import {historyResponse} from './history-backfill.mjs';
 import {extraClock} from './extra-clocks.mjs';
@@ -137,6 +138,7 @@ function renderer(env) {
 }
 export async function apiResponse(request,env={}) {
   const url = new URL(request.url);
+  if(url.pathname==='/api/picks'&&url.searchParams.has('winnerTrial'))return winnerResponse(request,env.BUCKET,url.searchParams.get('winnerTrial'));
   if(url.pathname==='/api/picks'&&url.searchParams.has('teamHistory')){
     const id=url.searchParams.get('teamHistory');
     if(!covered(id)&&!extraClock(id)&&!Object.hasOwn(openingExpansion,id)&&!Object.hasOwn(resultFeeds,id))return new Response(null,{status:404});
@@ -202,7 +204,10 @@ export async function apiResponse(request,env={}) {
       const event=catalogLeague?await soccerContextEvent(league,id,env):listing.events.find(e=>e.providerId===id);
       if (!event) throw Error('Fixture unavailable from schedule source');
       if (Date.parse(event.start)<=Date.now()) result={stopped:true,checkedAt:new Date().toISOString()};
-      else if(request.headers.get('X-Formline-Job')==='news-archive')result=await observe(event,listing?.history,env.BUCKET,true);
+      else if(request.headers.get('X-Formline-Job')==='news-archive'){
+        result=await observe(event,listing?.history,env.BUCKET,true);
+        result.winnerSaved=await captureWinner(env.BUCKET,result).catch(()=>false);
+      }
       else result=await cached('context/'+league+'/'+id+'/'+event.start,contextInterval(event.start),
         ()=>observe(event,listing?.history,env.BUCKET),url.searchParams.get('recheck')==='1');
     }

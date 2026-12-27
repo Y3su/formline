@@ -1,9 +1,10 @@
+import {winnerPanel} from './winner-ui.mjs';
 import {xiPanel} from './xi-ui.mjs';
 import {labPanel} from './lab-ui.mjs';
 import {clockPanel,trialPanel,lossPanel,matchLoss} from './loss-ui.mjs';
 import {dailyReview} from './daily-review.mjs';
 import {trialView,confidence} from './women-ui.mjs';
-let womenStudy;
+let womenStudy,winnerStudy;
 import {upcomingFive} from './core/outlook.mjs';
 import {features,policy} from './core/five-ml.mjs';
 import {icon,searchGames} from './workspace.mjs';
@@ -353,7 +354,7 @@ function review(games){
  (mine?'':select('market','Show',menu,stats.market)+select('stage','Forecast',{final:'Latest',original:'Original'},stats.stage))+select('by','Group by',groups,stats.by)+'</div>'+
  (mine&&unique(list).length<list.length?'<p class="pk-alert">Several picks share a match. Their outcomes can be correlated.</p>':'')+
  (!mine&&stats.market==='winner'?'<p class="pk-caption">The most likely result for each match, including draws.</p>':!mine&&stats.market==='h2h'?'<p class="pk-caption">Home win, draw and away win counted separately.</p>':'')+
- (!mine&&stats.market==='top'?'<p class="pk-caption">Fixed PHT membership · '+five.filter(x=>x.g.fixed?.reconstructed).length+' reconstructed from earlier rankings. Open a pick to compare its locked and latest estimates.</p>':'')+summary(list)+resultStatus(list)+performanceView(list,mine)+(mine?'':'<h2>Model research</h2>'+trialView(womenStudy,true)+trainingView(games))+(mine?'':xiPanel(data.xiTrial)+historyPanel(data.historyTrial)+labPanel(data,pickLink)+trialPanel(data.sourceTrial)+clockPanel(data.clockCoverage)+lossPanel(data.lossReview,data.training)+studyView(data.study))+(list.length?'<details class="pk-analysis"><summary>Performance by '+groups[stats.by].toLowerCase()+'</summary>'+table(batch)+'</details>':'')+
+ (!mine&&stats.market==='top'?'<p class="pk-caption">Fixed PHT membership · '+five.filter(x=>x.g.fixed?.reconstructed).length+' reconstructed from earlier rankings. Open a pick to compare its locked and latest estimates.</p>':'')+summary(list)+resultStatus(list)+performanceView(list,mine)+(mine?'':'<h2>Model research</h2>'+winnerPanel(winnerStudy)+trialView(womenStudy,true)+trainingView(games))+(mine?'':xiPanel(data.xiTrial)+historyPanel(data.historyTrial)+labPanel(data,pickLink)+trialPanel(data.sourceTrial)+clockPanel(data.clockCoverage)+lossPanel(data.lossReview,data.training)+studyView(data.study))+(list.length?'<details class="pk-analysis"><summary>Performance by '+groups[stats.by].toLowerCase()+'</summary>'+table(batch)+'</details>':'')+
  (!mine?'<details class="pk-analysis"><summary>Five-minute ranking and calibration</summary>'+table([['Top 10',five],['All eligible',allFive],['Outside list or unranked',allFive.filter(r=>!r.rank)]])+
  '<p>'+(band.n?'Of '+band.n+' picks given 85–95%, '+fmt(band.hit)+' actually hit.':'No graded picks in the 85–95% range yet.')+'</p><p>Daily ranks stay fixed as games begin. Older lists reconstructed from rank changes are excluded from model promotion.</p>'+
  '<h3>Calibration trial</h3><p>'+candidate.n+' unseen picks after 30 prior results. Original Brier '+num(candidate.brier,4)+', recalibrated '+num(candidate.alt,4)+'. Log loss '+num(candidate.log,4)+' vs '+num(candidate.altLog,4)+'. '+(candidate.review?'Candidate ready for review.':'Current model retained.')+' A change requires at least 200 test picks, a clear Brier gain and no worse log loss.</p></details>':'')+
@@ -399,7 +400,7 @@ async function sync(){
  if(busy)return;
  busy=true;failed=false;draw();
  try{
-  [data,womenStudy]=await Promise.all([request(''),request('?women=report').catch(()=>null)]);draw();
+  [data,womenStudy,winnerStudy]=await Promise.all([request(''),request('?women=report').catch(()=>null),request('?winnerTrial=report').catch(()=>null)]);draw();
   const due=[...data.due];
   if(due.length){
    await Promise.all(Array.from({length:3},async()=>{
