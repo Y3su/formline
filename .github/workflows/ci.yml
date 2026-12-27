@@ -23,5 +23,10 @@ jobs:
         run: pnpm install --frozen-lockfile
       - name: Run regression tests
         run: node --test
+      - name: Verify four-sport winner replay
+        run: |
+          cp dist/data/winner-replay.json /tmp/reference.json
+          node scripts/winner-replay.mjs --save
+          node -e "const fmt=x=>JSON.stringify(x,(_,v)=>typeof v==='number'?+v.toFixed(9):v);require('node:assert/strict').equal(fmt(require('/tmp/reference.json')),fmt(require('./dist/data/winner-replay.json')))"
       - name: Build Worker
         run: node scripts/build-worker.mjs

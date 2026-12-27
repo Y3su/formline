@@ -1,4 +1,4 @@
-name: Pregame archive and opening risk trials
+name: Pregame archive, opening risk and match winners
 on:
   schedule:
     - cron: '11,41 * * * *'
@@ -54,11 +54,12 @@ jobs:
             return r.json();
           }
           let schedules=0;
+          const wide=process.env.GITHUB_EVENT_NAME!=='schedule'||(new Date().getUTCHours()%6===0&&new Date().getUTCMinutes()<30);
           for(const league of ['NBA','NFL','ATP','WTA','EPL']){
             let events;
             try{
               const board=await read('schedule/'+league);
-              events=board.events.filter(g=>/^\d{1,12}$/.test(g.providerId)&&Date.parse(g.start)>Date.now()&&Date.parse(g.start)-Date.now()<=3*3600000);
+              events=board.events.filter(g=>/^\d{1,12}$/.test(g.providerId)&&Date.parse(g.start)>Date.now()&&Date.parse(g.start)-Date.now()<=(wide?24:3)*3600000);
               schedules++;
             }catch{console.log('::warning::Schedule unavailable for '+league);continue}
             const queue=events.sort((a,b)=>Date.parse(a.start)-Date.parse(b.start)).slice(0,12);
@@ -70,13 +71,38 @@ jobs:
                   const d=await read('context/'+league+'/'+g.providerId);
                   if(d.event?.start!==g.start||d.event?.providerId!==g.providerId||!(Date.parse(d.checkedAt)<Date.parse(g.start))||
                     d.gaps?.some(x=>x.includes('could not be saved')))throw Error('Incomplete observation');
+                  if(d.winnerSaved!==true)throw Error('Missing paired forecast');
                   checked++;
                   news+=Number(d.updates?.some(u=>['availability','lineup'].includes(u.type)&&Date.parse(u.observedAt??d.checkedAt)<=Date.parse(d.checkedAt))??false);
                 }catch{failed++}
               }
             }));
             console.log(league,'eligible',events.length,'checked',checked,'with news',news,'failed',failed);
+            if(!checked&&events.length)console.log('::warning::No winner snapshot saved for '+league);
             if(failed||events.length>12)console.log('::warning::Partial archive for '+league);
           }
           if(!schedules)throw Error('No schedules available');
+          JS
+      - name: Grade match winner trials and verify saved results
+        if: ${{ !cancelled() }}
+        env:
+          WORKER: ${{ secrets.FORMLINE_WORKER_ORIGIN }}
+          KEY: ${{ secrets.FORMLINE_WORKER_KEY }}
+        run: |
+          node --input-type=module <<'JS'
+          const {WORKER,KEY}=process.env;
+          if(!KEY||!/^https:\/\/[a-z0-9-]+\.[a-z0-9-]+\.workers\.dev$/.test(WORKER))throw Error('Missing trial credentials');
+          const errors=[];
+          for(const league of ['NBA','NFL','EPL','ATP','WTA']){
+            try{
+              const res=await fetch(WORKER+'/api/picks?winnerTrial='+league,{method:'POST',redirect:'error',signal:AbortSignal.timeout(90000),
+                headers:{Authorization:'Bearer '+KEY,'X-Formline-Job':'results'}});
+              if(!res.ok)throw Error('HTTP '+res.status);
+              const d=await res.json();
+              if(!Number.isInteger(d.records)||!Number.isInteger(d.settled)||!Number.isFinite(Date.parse(d.checked)))throw Error('Unverified sweep');
+              console.log(league,d.records,'archived',d.settled,'new finals',d.checked);
+              if(d.failed)console.log('::warning::Unverified scoreboard dates for '+league);
+            }catch{errors.push(league)}
+          }
+          if(errors.length)throw Error('Winner readback failed: '+errors.join(', '));
           JS
