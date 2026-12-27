@@ -132,7 +132,7 @@ Select **Preview** on a desktop pick or expand **Analysis** on a phone for score
 </p>
 
 <!-- previews -->
-Upcoming soccer fixture from the public schedule · Captured 27 December 2026 at 03:04 PHT in Chrome from a clean build.
+Upcoming soccer fixture from the public schedule · Captured 27 December 2026 at 08:42 PHT in Chrome from a clean build.
 <!-- /previews -->
 
 [GitHub Actions](https://github.com/Y3su/formline/actions/workflows/previews.yml) refreshes these screenshots on interface changes to main. Home shows the upcoming shortlist. Results grades the fixed daily selections. Both use one snapshot of shared forecasts in a clean browser profile. The match view uses a public schedule or a dated replay. If capture fails, the previous images stay in place.
