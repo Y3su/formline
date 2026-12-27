@@ -1,7 +1,10 @@
 import {createEngine} from '../core/engine.mjs';
-import {compare,measure,leagues,version} from '../core/winner-trial.mjs';
+import {compare,measure,leagues,archiveVersion,soccerPair} from '../core/winner-trial.mjs';
 import {competitions,normalizeBoard,readJson} from './feed.mjs';
-const key=l=>'research/'+version+'/'+l;
+import {competitionProfiles,dailyProfile,majorSoccerAliases} from '../catalog/models.mjs';
+export const extra=new Map(competitionProfiles.filter(s=>s.sport==='soccer'&&s.id!=='eng.1').map(s=>[s.id,s]));
+const label=s=>majorSoccerAliases.get(s.competitionId??'ph-soccer-'+s.path.split('/')[1].split('-')[0])?.[0]??s.id;
+const key=l=>'research/'+archiveVersion(l)+'/'+l;
 const get=async(b,l)=>await (await b.get(key(l)))?.json()??{rows:{}};
 const ms=Date.parse;
 async function change(bucket,league,fn){
@@ -57,14 +60,77 @@ export function report(doc,now){
   waiting:rows.filter(r=>!r.final&&ms(r.start)<=now).length,
   upcoming:rows.filter(r=>!r.final&&ms(r.start)>now).sort((a,b)=>ms(a.start)-ms(b.start)).slice(0,24)};
 }
+// Catalog fixtures use the same scored profile as the Forecasts list.
+export function catalogueUpdate(doc,profile,now){
+ const at=new Date(now).toISOString();
+ const identity=g=>JSON.stringify([String(g.id),ms(g.start),String(g.home.id),String(g.away.id)]);
+ const finals=new Map();
+ for(const g of profile.input){
+  if(!g.scores||g.scores.length!==2||!g.scores.every(x=>Number.isInteger(x)&&x>=0)||
+    ms(g.start)>=now||ms(g.resultAvailableBy)>now)continue;
+  const id=identity(g);
+  finals.set(id,finals.has(id)?null:g);
+ }
+ for(const r of Object.values(doc.rows)){
+  const g=finals.get(r.id);
+  if(r.final||!g||!(ms(r.latest.at)<ms(r.start)))continue;
+  const [h,a]=g.scores;
+  r.final={at,source:g.source,scores:g.scores,y:h===a?'draw':h>a?'home':'away'};
+ }
+ let active=false;
+ for(const g of profile.fixtures){
+  const start=ms(g.start);
+  if(!(start>now&&start<=now+86400000))continue;
+  active=true;
+  if(!g.projection?.expected||!(ms(g.projection.asOf)<=now))continue;
+  const f=soccerPair(profile,g,at),id=identity(g);
+  const r=doc.rows[id]??={id,provider:String(g.id),start:g.start,home:g.home.name,away:g.away.name,
+   teams:[g.home.id,g.away.id],source:g.source,first:f,latest:f};
+  if(!r.final&&ms(r.latest.at)<now)r.latest=f;
+ }
+ const pending=Object.values(doc.rows).some(r=>!r.final&&ms(r.start)>now-86400000);
+ doc.checked=at;doc.failed=0;doc.attempt=at;
+ doc.next=now+(active||pending?20:180)*60000;
+}
+async function sweep(bucket,l,now,reply){
+ const old=await get(bucket,l);
+ const summary=d=>({checked:d.checked,failed:d.failed,records:Object.keys(d.rows).length,
+  upcoming:Object.values(d.rows).filter(r=>!r.final&&ms(r.start)>now).length,
+  settled:Object.values(d.rows).filter(r=>r.final).length});
+ if(old.next>now)return reply(summary(old));
+ let profile;
+ try{profile=await dailyProfile(extra.get(l),now)}catch{
+  await change(bucket,l,d=>{d.attempt=new Date().toISOString();d.failed=1;return true});
+  return reply({failed:1},503);
+ }
+ const stamp=Date.now();
+ await change(bucket,l,d=>{
+  if(ms(d.checked)>=stamp)return false;
+  catalogueUpdate(d,profile,stamp);
+  return true;
+ });
+ const saved=await get(bucket,l);
+ if(!(ms(saved.checked)>=stamp))throw Error('Missing soccer trial');
+ return reply(summary(saved));
+}
 export async function winnerResponse(req,bucket,l){
  const reply=(body,status=200)=>Response.json(body,{status,headers:{'Cache-Control':'no-store'}});
  if(!bucket)return reply({unavailable:true},503);
- if(req.method==='GET'&&l==='report'){
-  const entries=await Promise.all(leagues.map(async k=>[k,report(await get(bucket,k),Date.now())]));
+ if(req.method==='GET'&&l==='catalog')return reply([...extra.keys()]);
+ if(req.method==='GET'&&/^soccer-\d+$/.test(l)){
+  const offset=Number(l.slice(7))*20;
+  const entries=await Promise.all([...extra].slice(offset,offset+20).map(async ([k,s])=>{
+   const doc=await get(bucket,k);
+   return [k,{...report(doc,Date.now()),label:label(s),attempt:doc.attempt}];
+  }));
   return reply(Object.fromEntries(entries));
  }
- if(!leagues.includes(l)||req.method!=='POST'||req.headers.has('Origin')||req.headers.get('X-Formline-Job')!=='results')return reply({},403);
+ if(req.method==='GET'&&l==='report'){
+  const entries=await Promise.all(leagues.map(async k=>[k,report(await get(bucket,k),Date.now())]));
+  return reply({...Object.fromEntries(entries),pages:Math.ceil(extra.size/20)});
+ }
+ if((!leagues.includes(l)&&!extra.has(l))||req.method!=='POST'||req.headers.has('Origin')||req.headers.get('X-Formline-Job')!=='results')return reply({},403);
+ if(extra.has(l))return sweep(bucket,l,Date.now(),reply);
  const now=Date.now(),doc=await get(bucket,l);
  const pending=Object.values(doc.rows).filter(r=>!r.final&&ms(r.start)<now&&ms(r.start)>now-14*86400000);
  const dates=Object.groupBy(pending,r=>r.start.slice(0,10).replaceAll('-',''));

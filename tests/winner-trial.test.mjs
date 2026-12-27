@@ -45,3 +45,47 @@ test('tiny samples cannot pass the review gate',()=>{
  const r=measure([{enough:true,start:'2026-01-01',base:{home:.5,away:.5},trial:{home:.8,away:.2},y:'home'}]);
  assert(r.delta>0);assert(!r.review);
 });
+
+import {extra,catalogueUpdate} from '../dist/live/winner-trial.mjs';
+import {archiveVersion} from '../dist/core/winner-trial.mjs';
+import {competitionProfiles} from '../dist/catalog/models.mjs';
+test('catalog covers each other soccer profile exactly once, including women and divisions',async()=>{
+ assert.equal(extra.size+1,competitionProfiles.filter(s=>s.sport==='soccer').length);
+ assert(extra.has('eng.w.1')&&extra.has('eng.3')&&extra.has('uefa.champions')&&!extra.has('eng.1'));
+ const req=new Request('https://example.org'),bucket={get:async()=>null};
+ const {pages}=await (await winnerResponse(req,bucket,'report')).json();
+ const data={};
+ for(let i=0;i<pages;i++)Object.assign(data,await (await winnerResponse(req,bucket,'soccer-'+i)).json());
+ assert.deepEqual(Object.keys(data),[...extra.keys()]);
+ assert.match(winnerPanel(data),/Champions League/);
+ assert.equal((await winnerResponse(req,bucket,'eng.2')).status,403);
+});
+test('catalog winner keeps cutoffs, excludes future history and requires exact final',()=>{
+ const now=Date.now(),date=d=>new Date(now+d*3600000).toISOString();
+ const g={id:'1',home:{id:'2',name:'A'},away:{id:'3',name:'B'},start:date(4),projection:{asOf:date(-1),expected:{home:1,away:1},probability:{home:.35,draw:.3,away:.35}}};
+ const profile={id:'eng.2',goalPrior:1,fixtures:[g],input:[-100,-80,-60,-1].map(h=>({...g,id:String(h),start:date(h),scores:[2,1]}))};
+ const doc={rows:{}};
+ catalogueUpdate(doc,profile,now);
+ const r=Object.values(doc.rows)[0];
+ assert.deepEqual(r.first.history,{home:3,away:3});
+ assert(r.first.trial.home>r.first.trial.away&&r.first.trial.draw>0);
+ catalogueUpdate(doc,profile,now+60000);
+ assert.notEqual(r.first.at,r.latest.at);
+ profile.input.push({...g,away:{id:'8'},scores:[0,1]});
+ catalogueUpdate(doc,profile,now+8*3600000);
+ assert(!r.final);
+ profile.input.push({...g,scores:[2,2]});
+ catalogueUpdate(doc,profile,now+8*3600000);
+ assert.equal(r.final.y,'draw');
+ assert.equal(r.first.at,date(0));
+});
+test('tennis v2 reduces confidence without flipping winners or mixing old trials',()=>{
+ for(const l of ['ATP','WTA']){
+  assert.equal(archiveVersion(l),'winner-v2');
+  const g=replay.events.findLast(x=>x.league===l&&x.result&&!x.result.void&&!x.knownAt)??replay.events.findLast(x=>x.league===l&&x.result&&!x.result.void);
+  const f=compare(engine,g,new Date(Date.parse(g.start)-1).toISOString());
+  assert(f.enough);
+  assert.equal(Math.sign(f.base.home-.5),Math.sign(f.trial.home-.5));
+  assert(Math.abs(f.trial.home-.5)<Math.abs(f.base.home-.5));
+ }
+});

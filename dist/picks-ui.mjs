@@ -396,11 +396,20 @@ async function request(path,options){
  if(!response.ok)throw Error('Refresh failed');
  return response.json();
 }
+async function winnerReports(){
+ const base=await request('?winnerTrial=report');
+ const pages=await Promise.allSettled(Array.from({length:base.pages},(_,i)=>request('?winnerTrial=soccer-'+i)));
+ for(const page of pages){
+  if(page.status==='fulfilled')Object.assign(base,page.value);
+  else base.partial=true;
+ }
+ return base;
+}
 async function sync(){
  if(busy)return;
  busy=true;failed=false;draw();
  try{
-  [data,womenStudy,winnerStudy]=await Promise.all([request(''),request('?women=report').catch(()=>null),request('?winnerTrial=report').catch(()=>null)]);draw();
+  [data,womenStudy,winnerStudy]=await Promise.all([request(''),request('?women=report').catch(()=>null),winnerReports().catch(()=>null)]);draw();
   const due=[...data.due];
   if(due.length){
    await Promise.all(Array.from({length:3},async()=>{

@@ -1,9 +1,10 @@
 import {box,combinedTeamForecast} from './team.mjs';
 import {scoreTable} from './soccer.mjs';
-import {tennisDistribution} from './tennis.mjs';
+
 import {clamp,opposite} from './math.mjs';
 
-export const version='winner-v1';
+export const version='winner-v2';
+export const archiveVersion=l=>['NBA','NFL','EPL'].includes(l)?'winner-v1':version;
 export const leagues=['NBA','NFL','ATP','WTA','EPL'];
 const sides=['home','away'];
 const sum=a=>a.reduce((s,x)=>s+x,0);
@@ -16,7 +17,7 @@ const both=fn=>Object.fromEntries(sides.map(k=>[k,fn(k)]));
 const notes={basketball:'Recent net scoring per 100 possessions and starting-unit continuity',
  nfl:'Recent margin, passing efficiency and quarterback availability',
  soccer:'Recent attack against opposing defense, using xG where available and adjusting low scores',
- tennis:'Surface serve and return results, recent set margin and short recovery'};
+ tennis:'Surface serve and return, workload and ratings with less confidence on thin surface records'};
 function basketball(c,f){
  const form=both(k=>{
   const recent=c[k].recent.slice(0,15);
@@ -58,20 +59,29 @@ function soccer(c,f){
  });
  return scoreTable(rate.home,rate.away,-.045).probability;
 }
+export function soccerPair(profile,g,at){
+ const now=Date.parse(at),p=g.projection;
+ const prior=profile.input.filter(x=>x.scores?.length===2&&x.scores.every(v=>Number.isInteger(v)&&v>=0)&&
+  Date.parse(x.start)+86400000<now&&(!x.resultAvailableBy||Date.parse(x.resultAvailableBy)<now))
+  .sort((a,b)=>Date.parse(b.start)-Date.parse(a.start));
+ const form=both(k=>prior.filter(x=>sides.some(side=>x[side].id===g[k].id)).slice(0,16)
+  .map(x=>x.home.id===g[k].id?x.scores:[x.scores[1],x.scores[0]]));
+ const history=both(k=>form[k].length),enough=Math.min(history.home,history.away)>=3;
+ const signal=(side,i)=>weight(form[side],scores=>Math.min(4,scores[i])-profile.goalPrior,6,5);
+ const rate=both(k=>clamp(p.expected[k]+.18*(signal(k,0)+signal(opposite(k),1)),.2,5));
+ return {at,history,enough,news:0,base:p.probability,
+  trial:enough?scoreTable(rate.home,rate.away,-.045).probability:p.probability,
+  model:profile.id,reason:enough?'Recent goals scored and conceded, weighted by recency with a low-score adjustment.':'Fewer than three prior games per side. Current forecast retained.'};
+}
 function tennis(c,f){
- const form=both(k=>{
-  const all=c[k].recent.slice(0,20);
-  const same=all.filter(g=>c.event.surface&&c.event.surface!=='Unreported'&&g.event.surface===c.event.surface);
-  const points=weight(same,g=>{
-   const b=box(g);
-   return b.servePoints&&b.returnPoints?b.serveWon/b.servePoints+b.returnWon/b.returnPoints-1:null;
-  },7);
-  const fatigue=all.filter(g=>Date.parse(c.event.start)-Date.parse(g.event.start)<48*3600000)
-   .reduce((n,g)=>n+(g.event.result.totalGames??0),0);
-  return .1*points+.006*weight(same.length>=4?same:all,g=>g.own-g.against)-.00018*Math.max(0,fatigue-25);
- });
- const serve=both(k=>clamp(f.detail.serve[k]+clamp(form[k]-.5*form[opposite(k)],-.018,.018),.4,.81));
- return tennisDistribution(serve.home,serve.away,f.detail.bestOf,c.event.decidingBreaker??7).probability;
+ // Preserve the production ordering and best-of format. Reduce extreme odds
+ // more when either player has few matches on this surface.
+ const n=Math.min(...sides.map(k=>f.detail.records[k].record.matches));
+ const reliability=n/(n+10);
+ const power=(c.event.league==='WTA' ? .68 : .72)+.16*reliability;
+ const p=clamp(f.probability.home,1e-8,1-1e-8);
+ const home=1/(1+Math.exp(power*Math.log((1-p)/p)));
+ return {home,away:1-home};
 }
 export function compare(engine,event,at){
  const c=engine.context(event,at),f=engine.forecast(event,at);
