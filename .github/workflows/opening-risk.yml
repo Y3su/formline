@@ -106,3 +106,42 @@ jobs:
           }
           if(errors.length)throw Error('Winner readback failed: '+errors.join(', '));
           JS
+  soccer:
+    if: github.repository == 'Y3su/formline' && github.ref == 'refs/heads/main'
+    environment: formline-results
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Compare and grade every additional soccer profile
+        env:
+          WORKER: ${{ secrets.FORMLINE_WORKER_ORIGIN }}
+          KEY: ${{ secrets.FORMLINE_WORKER_KEY }}
+        run: |
+          node --input-type=module <<'JS'
+          const {WORKER,KEY}=process.env;
+          if(!KEY||!/^https:\/\/[a-z0-9-]+\.[a-z0-9-]+\.workers\.dev$/.test(WORKER))throw Error('Missing trial credentials');
+          async function call(code,method='GET'){
+            const r=await fetch(WORKER+'/api/picks?winnerTrial='+encodeURIComponent(code),{
+              method,redirect:'error',signal:AbortSignal.timeout(30000),
+              headers:{Authorization:'Bearer '+KEY,'X-Formline-Job':'results'}});
+            if(!r.ok)throw Error('HTTP '+r.status);
+            return r.json();
+          }
+          const codes=await call('catalog');
+          if(!Array.isArray(codes)||!codes.length||!codes.every(c=>/^[a-z0-9._]+$/.test(c)))throw Error('Missing catalog');
+          const queue=[...new Set(codes)],failed=[];
+          let verified=0,upcoming=0,settled=0;
+          await Promise.all([1,2,3].map(async()=>{
+            while(queue.length){
+              const code=queue.shift();
+              try{
+                const d=await call(code,'POST');
+                if(d.failed||![d.records,d.upcoming,d.settled].every(Number.isInteger)||!Number.isFinite(Date.parse(d.checked)))throw Error('Missing trial readback');
+                verified++;upcoming+=d.upcoming;settled+=d.settled;
+              }catch{failed.push(code)}
+            }
+          }));
+          console.log({verified,upcoming,settled});
+          if(failed.length)console.log('::warning::Unavailable soccer profiles '+failed.join(', '));
+          if(!verified)throw Error('No soccer profiles verified');
+          JS
