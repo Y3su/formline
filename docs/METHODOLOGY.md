@@ -64,3 +64,9 @@ node scripts/early-benchmark.mjs
 The main backtest writes reports under `output/`. The picks and early-goal research commands regenerate report files in `dist/data/`. Review those changes before committing.
 
 For detailed source-specific procedures and existing audits, see [REFERENCE.md](REFERENCE.md), [DIVISIONS.md](../DIVISIONS.md) and the report files shipped in `dist/data/`. Static snapshots document their recorded checks, not a guarantee of today's live coverage.
+
+## Match winner trial v1
+
+The reference is the full production engine applied to the same timestamped inputs as each candidate. NBA includes overtime, NFL preserves regular-season ties, EPL and the World Cup use regulation, and tennis requires a completed singles match. In thin histories the reference is retained. The replay uses the bundled evaluation periods and only matches known one hour before kickoff. It cannot recreate missing injury reports.
+
+The live trial is stored separately by league in research/winner-v1. The first and latest pregame estimates must each pass a paired Brier test on at least 200 eligible matches across 30 Manila dates. The mean Brier reduction must exceed 2.58 day-clustered standard errors without higher log loss or a lower hit rate. This only initiates review. Repeated monitoring, small samples and selective coverage require an independent future holdout before any production change. The archive does not write to Home rankings, prices or the five-minute models.

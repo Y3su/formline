@@ -93,6 +93,12 @@ Results → Model research → Opening risk compares the current ranking rule wi
 
 The research workflow checks scheduled NBA, NFL, ATP, WTA and Premier League events near kickoff for timestamped context. Existing soccer collectors cover additional leagues. Reports depend on source coverage. Missing reports do not establish player availability. Opening pressure uses previous shots, box attempts and corners where supported. The reliability ranking discounts thin samples, stale checks and disagreement. It is a selection score, not a probability.
 
+### Match winner research
+
+Open Results → Model research → Match winners for a separate comparison of NBA, NFL, Premier League and ATP/WTA singles. GitHub Actions requests pregame observations and checks finals twice hourly when runners are available. Each fixture retains its first and latest paired forecasts. Grading requires a matching competition, provider ID, teams and kickoff. Unverified results and forecasts with fewer than three prior matches per side stay outside the comparison. No candidate can promote itself.
+
+Run `node scripts/winner-replay.mjs` to compare at a 60-minute pregame cutoff, including a separate World Cup sample. The experimental models adjust basketball efficiency and starter continuity, football margins and passing, soccer attack and defense, and tennis surface form and workload. The estimated effects are hypotheses. Read the [evaluation protocol](docs/METHODOLOGY.md) before interpreting any gains.
+
 ## Interface preview
 
 Use **Ctrl K** (or **⌘ K** on Mac) to find pages and upcoming picks. On a phone, tap the search icon or **More**. The app follows your system theme until you choose light or dark mode. Use the compact view to scan more fixtures.
