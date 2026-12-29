@@ -184,3 +184,11 @@ test('rotating partitions cover all soccer codes and skip fresh checks',async()=
 test('concurrent fallback yields before any provider call',async()=>{
  assert.equal(await recoverResearch(null,{}, {get:async()=>null,put:async()=>null},mainCron),'already running');
 });
+
+test('research loopback uses Worker redirect mode and refuses redirects',async()=>{
+ const {client}=await import('./research.mjs');
+ let mode;
+ const call=client({async fetch(req){mode=req.redirect;return new Response(null,{status:302})}},env);
+ await assert.rejects(call('picks?winnerTrial=report'),/HTTP 302/);
+ assert.equal(mode,'manual');
+});

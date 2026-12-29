@@ -12,7 +12,7 @@ export function client(service,env){
  return async (path,body)=>{
   const job=/^(schedule|context)\//.test(path)?'news-archive':/^picks\?(xi|history)Trial=/.test(path)?'shot-relay':'results';
   const res=await service.fetch(new Request(env.APP_ORIGIN+'/api/'+path,{
-   method:body?'POST':'GET',redirect:'error',headers:{Authorization:'Bearer '+env.JOB_KEY,'X-Formline-Job':job,'Content-Type':'application/json'},
+   method:body?'POST':'GET',redirect:'manual',headers:{Authorization:'Bearer '+env.JOB_KEY,'X-Formline-Job':job,'Content-Type':'application/json'},
    body:body&&body!==true?JSON.stringify(body):undefined
   }));
   if(!res.ok){await res.body?.cancel();throw Error('Research HTTP '+res.status)}
