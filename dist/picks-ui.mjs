@@ -1,10 +1,16 @@
+import {tracker,watchChanges} from './release-ui.mjs';
 import {winnerPanel} from './winner-ui.mjs';
 import {xiPanel} from './xi-ui.mjs';
 import {labPanel} from './lab-ui.mjs';
 import {clockPanel,trialPanel,lossPanel,matchLoss} from './loss-ui.mjs';
 import {dailyReview} from './daily-review.mjs';
 import {trialView,confidence} from './women-ui.mjs';
-let womenStudy,winnerStudy;
+let womenStudy,winnerStudy,selectedModel,showRelease=false;
+if(typeof document!=='undefined')watchChanges(id=>{
+ selectedModel=id;showRelease=true;
+ if(page==='results'&&main?.querySelector('#pickRoot')){draw();sync()}
+ else location.hash='results';
+});
 import {homeWindow,homeDates,homeRanks} from './core/outlook.mjs';
 import {features,policy} from './core/five-ml.mjs';
 import {icon,searchGames} from './workspace.mjs';
@@ -367,7 +373,7 @@ function review(games){
  (mine?'':select('market','Show',menu,stats.market)+select('stage','Forecast',{final:'Latest',original:'Original'},stats.stage))+select('by','Group by',groups,stats.by)+'</div>'+
  (mine&&unique(list).length<list.length?'<p class="pk-alert">Several picks share a match. Their outcomes can be correlated.</p>':'')+
  (!mine&&stats.market==='winner'?'<p class="pk-caption">The most likely result for each match, including draws.</p>':!mine&&stats.market==='h2h'?'<p class="pk-caption">Home win, draw and away win counted separately.</p>':'')+
- (!mine&&stats.market==='top'?'<p class="pk-caption">Fixed PHT membership · '+five.filter(x=>x.g.fixed?.reconstructed).length+' reconstructed from earlier rankings. Open a pick to compare its locked and latest estimates.</p>':'')+summary(list)+resultStatus(list)+performanceView(list,mine)+(mine?'':'<h2>Model research</h2>'+winnerPanel(winnerStudy)+trialView(womenStudy,true)+trainingView(games))+(mine?'':xiPanel(data.xiTrial)+historyPanel(data.historyTrial)+labPanel(data,pickLink)+trialPanel(data.sourceTrial)+clockPanel(data.clockCoverage)+lossPanel(data.lossReview,data.training)+studyView(data.study))+(list.length?'<details class="pk-analysis"><summary>Performance by '+groups[stats.by].toLowerCase()+'</summary>'+table(batch)+'</details>':'')+
+ (!mine&&stats.market==='top'?'<p class="pk-caption">Fixed PHT membership · '+five.filter(x=>x.g.fixed?.reconstructed).length+' reconstructed from earlier rankings. Open a pick to compare its locked and latest estimates.</p>':'')+summary(list)+resultStatus(list)+(mine?'':tracker(data.lab,winnerStudy,selectedModel))+performanceView(list,mine)+(mine?'':'<h2>Model research</h2>'+winnerPanel(winnerStudy)+trialView(womenStudy,true)+trainingView(games))+(mine?'':xiPanel(data.xiTrial)+historyPanel(data.historyTrial)+labPanel(data,pickLink)+trialPanel(data.sourceTrial)+clockPanel(data.clockCoverage)+lossPanel(data.lossReview,data.training)+studyView(data.study))+(list.length?'<details class="pk-analysis"><summary>Performance by '+groups[stats.by].toLowerCase()+'</summary>'+table(batch)+'</details>':'')+
  (!mine?'<details class="pk-analysis"><summary>Five-minute ranking and calibration</summary>'+table([['Top 10',five],['All eligible',allFive],['Outside list or unranked',allFive.filter(r=>!r.rank)]])+
  '<p>'+(band.n?'Of '+band.n+' picks given 85–95%, '+fmt(band.hit)+' actually hit.':'No graded picks in the 85–95% range yet.')+'</p><p>Daily ranks stay fixed as games begin. Older lists reconstructed from rank changes are excluded from model promotion.</p>'+
  '<h3>Calibration trial</h3><p>'+candidate.n+' unseen picks after 30 prior results. Original Brier '+num(candidate.brier,4)+', recalibrated '+num(candidate.alt,4)+'. Log loss '+num(candidate.log,4)+' vs '+num(candidate.altLog,4)+'. '+(candidate.review?'Candidate ready for review.':'Current model retained.')+' A change requires at least 200 test picks, a clear Brier gain and no worse log loss.</p></details>':'')+
@@ -389,6 +395,11 @@ function draw(){
  parent.innerHTML=(failed?'<p class="pk-alert" role="status">Refresh incomplete. Saved forecasts remain available. <button data-pk="refresh">Retry</button></p>':'')+
  (!data||busy&&!data.games.length&&!data.outlook?.length&&data.due?.length?(busy?'<div class="loading-bars" role="status">Updating match schedules…<i></i><i></i><i></i></div>':blank('No saved forecasts available.')):page==='home'?home(data.games):review(data.games));
  document.dispatchEvent(new Event('fl-draw'));
+ if(page==='results'&&showRelease&&parent.querySelector('#model-progress')){
+  showRelease=false;
+  const target=parent.querySelector('#model-progress');
+  target.focus({preventScroll:true});target.scrollIntoView({block:'start'});
+ }
  for(const el of parent.querySelectorAll('[data-price-id]')){
  const old=prices.get(el.dataset.priceId),now=+el.dataset.price;
  if(old&&now&&old!==now){el.classList.add(now>old?'uptick':'downtick');el.title='Previously '+old;setTimeout(()=>el.classList.remove('uptick','downtick'),3500)}
@@ -501,6 +512,10 @@ export function pickPage(root,id,notify){
    prefs();draw();
   });
   main.addEventListener('change',ev=>{
+   if(ev.target.hasAttribute('data-release-model')){
+    selectedModel=ev.target.value;draw();
+    main.querySelector('[data-release-model]')?.focus({preventScroll:true});return;
+   }
    const id=ev.target.dataset.filter;if(!id)return;
    const state=page==='home'?f:stats;
    state[id]=ev.target.value;

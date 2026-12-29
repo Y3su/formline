@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "sourceCommit": "99e7c1f1aea5f92c481a8c12546a24d134e095c1",
+  "sourceCommit": "5846977b19cd79d25fe8f04dd961681adc5d40de",
   "paths": [
     "DIVISIONS.md",
     "TOP-PRICES.md",
@@ -240,6 +240,7 @@
     "dist/live/pressure-panel.mjs",
     "dist/live/projection.mjs",
     "dist/live/qualifying.mjs",
+    "dist/live/release-alerts.mjs",
     "dist/live/shot-recovery.mjs",
     "dist/live/shot-relay.mjs",
     "dist/live/soccer-sheets.mjs",
@@ -262,6 +263,7 @@
     "dist/picks-ui.mjs",
     "dist/picks.css",
     "dist/pressure-report.mjs",
+    "dist/release-ui.mjs",
     "dist/report.mjs",
     "dist/storage.mjs",
     "dist/styles.css",

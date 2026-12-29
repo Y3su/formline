@@ -3,7 +3,7 @@ import replay from './data/winner-replay.json' with {type:'json'};
 import {e,ph} from './views.mjs';
 const pct=x=>Number.isFinite(x)?(100*x).toFixed(1)+'%':'—';
 const num=x=>Number.isFinite(x)?x.toFixed(4):'—';
-const labels={NBA:'NBA',NFL:'NFL',ATP:'ATP singles',WTA:'WTA singles',EPL:'Premier League',WC:'World Cup'};
+export const labels={NBA:'NBA',NFL:'NFL',ATP:'ATP singles',WTA:'WTA singles',EPL:'Premier League',WC:'World Cup'};
 const pair=(r,k,fmt=num)=>fmt(r.base[k])+' → '+fmt(r.trial[k]);
 function table(groups,names=labels){
  return '<div class="pk-table" tabindex="0"><table><thead><tr><th>Competition</th><th>Graded</th><th>Brier</th><th>Log loss</th><th>Hit rate</th><th>Mean confidence</th></tr></thead><tbody>'+
@@ -21,7 +21,7 @@ export function winnerPanel(data){
  const entries=Object.entries(data??{}).filter(([,d])=>d?.first).sort((a,b)=>b[1].upcoming.length-a[1].upcoming.length);
  const names={...labels,...Object.fromEntries(entries.filter(([,d])=>d.label).map(([k,d])=>[k,d.label]))};
  const graded=entries.filter(([,d])=>d.graded||!d.label);
- return '<details class="pk-analysis" data-row="winner-trial"><summary>Match winners · Four sports · Research only</summary>'+
+ return '<details class="pk-analysis" data-row="winner-trial"><summary>Match winners · Four sports · Live comparison</summary>'+
  '<p>Current → trial on the same fixtures. Lower Brier and log loss are better. Soccer covers 90 minutes, NBA includes overtime, NFL includes regular-season ties and tennis requires a completed match.</p>'+
  (data?.partial?'<p>Some soccer reports are unavailable. Retry the refresh.</p>':'')+
  '<p>Tennis v2 tests confidence calibration. Soccer uses the current forecast for each competition. Tables include additional leagues as results arrive.</p>'+

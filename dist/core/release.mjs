@@ -4,10 +4,12 @@ import {gate} from './five-ml.mjs';
 // Only paired, pregame forecasts enter a decision. A rollback starts a new
 // evidence epoch so old successes cannot immediately reactivate the candidate.
 export function decide(previous,groups,at,healthy=true){
- const old=previous??{stage:'testing',events:[]};
+ const old={...(previous??{stage:'testing',events:[]}),initial:groups.map(g=>({
+  name:g.name,n:g.rows.length,days:new Set(g.rows.map(r=>new Date(Date.parse(r.start)+28800000).toISOString().slice(0,10))).size,pass:g.pass
+ }))};
  const transition=(stage,reason)=>{
-  const event={at,stage,reason};
-  return {...old,...event,events:[...old.events,event],since:stage==='reverted'?at:old.since};
+  const event={at,stage,reason,from:old.stage};
+  return {...old,...event,progress:[],initial:stage==='reverted'?old.initial.map(g=>({...g,n:0,days:0,pass:false})):old.initial,events:[...old.events,event],since:stage==='reverted'?at:old.since};
  };
  if(!healthy||!groups.length)return old;
  const testing=groups.every(g=>g.pass);
@@ -30,7 +32,7 @@ export function decide(previous,groups,at,healthy=true){
  if(bad>=0)return transition('reverted',groups[bad].name+' declined against the prior model.');
  if(old.stage==='confirming'&&testing&&results.every(r=>enough(r)&&r.delta>0))
   return transition('active','Fresh comparisons confirmed lower Brier scores with no loss in hit rate or log loss.');
- return {...old,progress:results.map((r,i)=>({name:groups[i].name,n:r.n,days:r.days,gain:r.delta}))};
+ return {...old,progress:results.map((r,i)=>({name:groups[i].name,n:r.n,days:r.days,gain:r.delta,decline:enough(r)&&worse(r),pass:enough(r)&&!worse(r)&&r.delta>0}))};
 }
 export function winnerRelease(doc,at){
  const groups=['first','latest'].map(name=>{

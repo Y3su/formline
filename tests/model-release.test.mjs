@@ -49,3 +49,32 @@ test('winner adoption only for the exact fixture',async()=>{
  doc.release.stage='reverted';
  assert.equal((await liveWinners(bucket,'eng.2')).size,0);
 });
+
+import {alerts,remember,switches} from '../dist/live/release-alerts.mjs';
+import {tracker,unread} from '../dist/release-ui.mjs';
+test('alerts only follow actual changes and survive repeated saves',async()=>{
+ const events=['confirming','reverted','confirming','active','reverted'].map((stage,i)=>({stage,at:date(i)}));
+ const release={events};
+ assert.deepEqual(switches('NBA',release).map(x=>x.stage),['active','reverted']);
+ let stored,tries=0;
+ const bucket={get:async()=>stored&&{etag:'old',json:async()=>JSON.parse(stored)},put:async(k,v)=>{
+  if(!tries++)return null;
+  stored=v;return true;
+ }};
+ await remember(bucket,'NBA','NBA',release);
+ await remember(bucket,'NBA','NBA',release);
+ const all=await alerts(bucket);
+ assert.equal(all.length,2);
+ assert.equal(all[0].stage,'reverted');
+ assert.equal(unread(all,new Set([all[0].id])).length,1);
+});
+test('progress changes denominators and flags failed accuracy after sample fills',()=>{
+ const first={n:203,days:32,review:false};
+ const d={NBA:{first,latest:first,release:{stage:'testing'}}};
+ assert.match(tracker(null,d,'NBA'),/Accuracy requirement unmet/);
+ d.NBA.release={stage:'confirming',progress:[{name:'first',n:11,days:3}]};
+ const html=tracker(null,d,'NBA');
+ assert.match(html,/11 \/ 50/);
+ assert.match(html,/3 \/ 7/);
+ assert.match(html,/0 \/ 50/);
+});

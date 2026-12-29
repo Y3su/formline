@@ -1,3 +1,4 @@
+import {alerts,remember} from './release-alerts.mjs';
 import {winnerRelease} from '../core/release.mjs';
 import {createEngine} from '../core/engine.mjs';
 import {compare,measure,leagues,archiveVersion,soccerPair} from '../core/winner-trial.mjs';
@@ -113,6 +114,7 @@ async function sweep(bucket,l,now,reply){
  });
  const saved=await get(bucket,l);
  if(!(ms(saved.checked)>=stamp))throw Error('Missing soccer trial');
+ await remember(bucket,l,label(extra.get(l)),saved.release);
  return reply(summary(saved));
 }
 // ESPN groups evening US games by Eastern calendar date, even after midnight UTC.
@@ -125,6 +127,7 @@ export function scoreboardDate(league,start){
 export async function winnerResponse(req,bucket,l){
  const reply=(body,status=200)=>Response.json(body,{status,headers:{'Cache-Control':'no-store'}});
  if(!bucket)return reply({unavailable:true},503);
+ if(req.method==='GET'&&l==='alerts')return reply(await alerts(bucket));
  if(req.method==='GET'&&l==='catalog')return reply([...extra.keys()]);
  if(req.method==='GET'&&/^soccer-\d+$/.test(l)){
   const offset=Number(l.slice(7))*20;
@@ -164,6 +167,7 @@ export async function winnerResponse(req,bucket,l){
  });
  const saved=await get(bucket,l);
  if(saved.checked!==checked||Object.keys(results).some(id=>!saved.rows[id]?.final))throw Error('Winner readback');
+ await remember(bucket,l,l==='EPL'?'Premier League':l,saved.release);
  return reply({stage:saved.release?.stage,checked,failed,records:Object.keys(saved.rows).length,settled:Object.keys(results).length});
 }
 

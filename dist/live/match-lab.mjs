@@ -1,3 +1,4 @@
+import {remember} from './release-alerts.mjs';
 import {fiveRelease} from '../core/release.mjs';
 import {exposure,candidate,riskReport} from '../core/opening-risk.mjs';
 import {relayKey} from './shot-relay.mjs';
@@ -136,5 +137,6 @@ export async function runLab(bucket,groups,log){
  if(!saved)throw Error('Concurrent lab update');
  const check=await get(bucket,labKey);
  if(check?.report?.at!==at)throw Error('Lab readback failed');
+ await remember(bucket,'five','No goal before 05:00',check.release);
  return {at,stage:check.release?.stage,riskDays:risk.days,riskField:risk.field,recoveryIssues:Object.values(recovery.checks??{}).filter(x=>x.failed).length+Number(!!recovery.spain?.failed),partial:current.filter(x=>x.model?.kind==='shots').length,full:current.filter(x=>x.model&&!x.model.kind).length,games:current.length,qualified:ranked.length,issues:issues.length,monitor:monitor.completedAt};
 }
