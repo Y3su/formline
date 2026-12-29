@@ -90,3 +90,9 @@ After activation, the same window starts over. Higher Brier or log loss, or lowe
 Each required group uses up to 28 completed Philippine calendar days from its first recorded settlement, including idle days. A distinct kickoff date earns one credit at the first settlement for that date. We require at least three days with new results. For each stage the estimate uses the longer wait for remaining matches or distinct dates, rounded up, then takes the slowest required group. Confirmation starts only after initial qualification. During confirmation, progress counts only the new sample and the rate uses the recent combined history.
 
 Estimates assume steady schedules and passing accuracy checks. Failed or stale reports (over six hours), insufficient pace evidence and failed accuracy gates on a full sample suppress the date. The estimate never controls promotion or rollback.
+
+### Trial shortlist collection
+
+From the 29 December 2026 update, later pregame checks can fill vacancies after the initial daily shortlist. Each match must qualify at capture time on its Philippine kickoff date. The official daily lock and a successful schedule sweep are still required. Checks retain the 90% probability minimum, 75 evidence points, 12 prior matches per side, agreement within four percentage points, clock and freshness checks, and confirmed lineups within 75 minutes of kickoff. Earlier entries retain their timestamps, slots and probabilities even if they later lose or become ineligible. No retrospective additions are permitted. A new kickoff time for the same provider fixture cannot occupy a second slot on the same day.
+
+The promotion sample includes earlier immutable locks and prospective additions. This changes sampling timing, so interpret before-and-after comparisons with care. Grading still requires verified goal timing. More frequent checks cannot ensure a full field or a specific release date.

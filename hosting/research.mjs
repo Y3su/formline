@@ -63,11 +63,11 @@ export async function soccer(call,now){
  }]),2);
  return {page,checked:due.length-missed.length,missed};
 }
-export async function core(call,now,labAt){
+export async function core(call,now,labAt,shortlistOpen=false){
  const root='picks?winnerTrial=';
  const reports=await call(root+'report');
  const tasks=[],fixtures=[],failures=[];
- if(!fresh(labAt,now))tasks.push(['lab',async()=>{
+ if(!fresh(labAt,now,shortlistOpen?10:35))tasks.push(['lab',async()=>{
   const r=await call('picks?lab=1',true);
   if(!fresh(r.at,Date.now())||!Number.isInteger(r.riskDays))throw Error('Missing lab readback');
  }]);
@@ -122,8 +122,10 @@ export async function recoverResearch(service,env,store,cron,now=Date.now()){
  const lease=await store.put(key,JSON.stringify({until:now+4*minute}),{onlyIf:old?{etagMatches:old.etag}:{etagDoesNotMatch:'*'}});
  if(!lease)return 'already running';
  const call=client(service,env);
- const result=cron===soccerCron?await soccer(call,now):
-  await core(call,now,(await (await store.get('soccer-picks/v1/shadow-v1'))?.json())?.report?.at);
+ const lab=cron===mainCron?(await (await store.get('soccer-picks/v1/shadow-v1'))?.json())?.report:null;
+ const today=new Date(now+8*3600000).toISOString().slice(0,10);
+ const open=lab?.collection?.day!==today||lab.collection.locked<10;
+ const result=cron===soccerCron?await soccer(call,now):await core(call,now,lab?.at,open);
  await store.put(key,JSON.stringify({...result,at:new Date().toISOString(),until:now+4*minute}),{onlyIf:{etagMatches:lease.etag}});
  if(result.missed.length)console.warn('Research incomplete',result.missed);
  return result;

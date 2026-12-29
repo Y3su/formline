@@ -192,3 +192,19 @@ test('research loopback uses Worker redirect mode and refuses redirects',async()
  await assert.rejects(call('picks?winnerTrial=report'),/HTTP 302/);
  assert.equal(mode,'manual');
 });
+
+test('an unfilled trial list gets an earlier fallback without duplicate fresh runs',async()=>{
+ const now=Date.now(),at=new Date(now-500).toISOString();
+ let runs=0;
+ const call=async path=>{
+  if(path==='picks?winnerTrial=report')return boards(at);
+  if(path==='picks?lab=1'){runs++;return {at,riskDays:2}}
+  return {events:[],at,checked:at};
+ };
+ const late=new Date(now-12*60000).toISOString();
+ await core(call,now,late,false);
+ await core(call,now,at,true);
+ assert.equal(runs,0);
+ await core(call,now,late,true);
+ assert.equal(runs,1);
+});

@@ -357,3 +357,7 @@ An in-app banner appears for promotions and rollbacks. Use **View results** to o
 ### Automatic model selection
 
 GitHub Actions runs the five-minute probability and league winner checks through the existing research workflow, with Cloudflare recovery. Only live pregame comparisons qualify. Each candidate needs the initial evidence gate and a fresh confirmation period. The original model continues to forecast alongside an active upgrade for automatic rollback. The five-minute model can change future probabilities and rankings while preserving the day's locked Top 10. Standalone opening-risk lists and diagnostic source trials remain experimental. See the [release protocol](docs/METHODOLOGY.md).
+
+### Trial shortlist collection
+
+GitHub Actions checks for new qualifiers after pregame monitoring. Cloudflare checks for delays every five minutes and attempts recovery after ten minutes while slots are open. Results under Model progress shows daily locks and later additions. A maximum of ten fixtures per Philippine date and three per competition applies across all checks. The published Top 10 remains separate. [Selection and grading](docs/METHODOLOGY.md#trial-shortlist-collection)
