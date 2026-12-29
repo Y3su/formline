@@ -5,7 +5,7 @@ import {clockPanel,trialPanel,lossPanel,matchLoss} from './loss-ui.mjs';
 import {dailyReview} from './daily-review.mjs';
 import {trialView,confidence} from './women-ui.mjs';
 let womenStudy,winnerStudy;
-import {upcomingFive} from './core/outlook.mjs';
+import {homeWindow,homeDates,homeRanks} from './core/outlook.mjs';
 import {features,policy} from './core/five-ml.mjs';
 import {icon,searchGames} from './workspace.mjs';
 import replay from './data/daily-replay.json' with {type:'json'};
@@ -15,7 +15,7 @@ import {markets,dayResults,dayKey,metrics,challenger,byProb,rows,pastRows,latest
 const storage='formline.paper.v1';
 const read=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}};
 let tracked=read(storage)??{},data,page,main,toast,busy=false,failed=false,connected=false,updated=0,choices=new Map();
-const defaults={mode:'five',range:'week',date:'0',country:'',league:'',market:'',min:'',xi:'',ph:'',order:'prob',limit:10};
+const defaults={mode:'five',range:'week',country:'',league:'',market:'',min:'',xi:'',ph:'',order:'prob',limit:10};
 const f={...defaults,...read('formline.prefs')},stats={period:'all',by:'market',market:'five',stage:'final',limit:20};
 const fmt=(p,n=1)=>Number.isFinite(p)?(100*p).toFixed(n)+'%':'—',num=(n,d=2)=>Number.isFinite(n)?n.toFixed(d):'—';
 const today=(d=0)=>dayKey(Date.now()+d*86400000);
@@ -38,10 +38,18 @@ function dayStats(games){
  return '<a href="#results">Yesterday <b>'+(rec.n?rec.w+' of '+rec.n+' hit':'No graded picks')+'</b></a>';
 }
 const set=(games,id)=>Object.fromEntries([...new Set(games.map(g=>g[id]))].sort().map(x=>[x,x]));
+function matchDay(){
+ const {dates}=homeDates();
+ const options={'0':'Today','1':'Tomorrow',week:'Next 7 days'};
+ for(const d of dates){
+  if(d===f.range||d>dates[1])options[d]=new Date(d+'T12:00:00+08:00').toLocaleDateString('en-PH',{timeZone:'Asia/Manila',weekday:'short',month:'short',day:'numeric'});
+ }
+ return select('range','Match day (PHT)',options);
+}
 function filters(games){
  const active=['country','league','market','min','xi','ph'].filter(k=>f[k]).length;
  const selectLeague=games.filter(g=>!f.country||g.country===f.country);
- return '<div class="pk-bar">'+(f.mode==='five'?select('range','Match day',{week:'Next 7 days','0':'Today','1':'Tomorrow'}):select('date','Match day',{'0':'Today','1':'Tomorrow'}))+select('order','Rank by',{prob:'Probability',value:'Best value',reliable:'Most reliable'})+
+ return '<div class="pk-bar">'+matchDay()+select('order','Rank by',{prob:'Probability',value:'Best value',reliable:'Most reliable'})+
  '<details class="pk-filter"><summary>Filters'+(active?' ('+active+')':'')+'</summary><div>'+
  select('country','Country',{'':'All countries',...set(games,'country')})+select('league','League',{'':'All leagues',...set(selectLeague,'competition')})+
  select('market','Market',{'':'All markets',...markets})+select('min','Probability',{'':'Any',50:'50%+',70:'70%+',80:'80%+',90:'90%+'})+select('xi','Lineups',{'':'Any status',yes:'Confirmed',no:'Awaiting'})+select('ph','1xBet PH',{'':'All forecasts',listing:'Market observed',price:'Fresh exact price'})+'</div></details>'+
@@ -147,13 +155,13 @@ function card(r,i,lead=false){
  const check=m.market==='five'?g.priceCheck:null;
  const status=raw?(check?.status==='suspended'?'suspended':check&&check.status!=='observed'?'last seen':Date.now()-Date.parse(raw.at)>600000?'stale':'observed'):'';
  const price=raw?num(raw[m.side],3):odds(q);
- const heading='<div class="pk-top"><span class="pk-number">'+(f.mode==='five'&&f.range!=='week'?(g.fixed?.rank??r.rank):i+1)+'</span>'+flag(g.country)+'<span>'+e(g.competition)+'</span><time>'+time(g.start)+'</time><button class="preview-open" data-pk="preview" aria-haspopup="dialog" data-ref="'+e(r.id)+'">Preview</button></div>';
+ const heading='<div class="pk-top"><span class="pk-number">'+(r.position??i+1)+'</span>'+flag(g.country)+'<span>'+e(g.competition)+'</span><time>'+time(g.start)+'</time><button class="preview-open" data-pk="preview" aria-haspopup="dialog" data-ref="'+e(r.id)+'">Preview</button></div>';
  const clubs='<strong class="clubpair">'+badge(g,0)+'<span>'+e(g.home)+'</span><em>vs</em>'+badge(g,1)+'<span>'+e(g.away)+'</span></strong>';
  const intro=lead?'<small class="lead-note">'+e(m.market==='five'?v.early.method:v.reason||'Team scoring model')+'</small>':'';
  const progress=lead?'<svg class="ring" aria-hidden="true" viewBox="0 0 100 100"><circle cx="50" cy="50" r="45"/><circle cx="50" cy="50" r="45" pathLength="100" stroke-dasharray="'+(m.p*100)+' 100"/></svg>':graph(m.p);
  const detail=lead?'<span data-start-in="'+e(g.start)+'"></span>':'';
  const proj=v.expected?scoreTable(v.expected.home,v.expected.away).scores[0]:null;
- return '<li class="pk-row'+(lead?' pk-lead':'')+'">'+heading+'<div class="pk-line"><a class="pk-game" href="'+e(pickLink(g))+'">'+clubs+'<span class="pk-title">'+e(title)+'</span>'+(m.market==='five'&&m.side==='no'?'<small>'+policy(features(v.early),m.p)+(g.fixed?' · Locked '+fmt(g.fixed.p):'')+'</small>':'')+(m.market==='five'?confidence(womenStudy,g):'')+intro+'</a>'+
+ return '<li class="pk-row'+(lead?' pk-lead':'')+'">'+heading+'<div class="pk-line"><a class="pk-game" href="'+e(pickLink(g))+'">'+clubs+'<span class="pk-title">'+e(title)+'</span>'+(m.market==='five'&&m.side==='no'?'<small>'+policy(features(v.early),m.p)+(g.fixed?' · Locked #'+g.fixed.rank+' at '+fmt(g.fixed.p):'')+'</small>':'')+(m.market==='five'?confidence(womenStudy,g):'')+intro+'</a>'+
  '<div class="pk-prob"><b>'+fmt(m.p)+'</b><small>'+(Math.abs(delta)>=.05?(delta>0?'+':'')+num(delta,1)+' pp':'Model')+'</small>'+progress+'</div></div>'+
  '<div class="pk-line pk-meta"><div>'+(proj?'<span>Projected <b>'+proj.home+'–'+proj.away+'</b></span>':'')+'<span>Fair <b>'+num(fair(m))+'</b></span><span>1xBet PH <b data-price-id="'+e(r.id)+'" data-price="'+(raw?.[m.side]??q?.d??'')+'">'+e(price)+'</b> '+status+'</span>'+(q?.ev!=null?'<span>EV '+fmt(q.ev)+'</span>':'')+'</div>'+save(r)+'</div>'+
  (check||raw?'<small class="pk-checked">'+(raw?'Price seen '+clock(raw.at)+' PHT':'No price')+(check&&check.status!=='observed'?' / '+e(check.status)+' at '+clock(check.at):'')+'</small>':'')+
@@ -190,7 +198,7 @@ function basics(games){
  const last=data.checks.map(c=>c.checked).filter(Boolean).sort().at(-1);
  const bad=data.checks.filter(c=>c.issue||c.failed);
  return '<div class="pk-notes"><details><summary>'+(data.preview?'Local replay / ':'')+(busy?'Checking sources…':(data.checks.length-data.checks.filter(c=>c.failed).length)+' of '+data.total+' schedules checked')+(last?' / '+time(last):'')+'</summary>'+
- '<p>Top 10 prices refresh from the Philippine board when the background collector can reach it. Observations older than ten minutes are stale.</p><p>Today and tomorrow in Philippine time. Rankings use the highest available model estimates. Only verified, active Philippine quotes from the last 10 minutes qualify for value. No odds means no simulated return.</p>'+
+ '<p>Top 10 prices refresh from the Philippine board when the background collector can reach it. Observations older than ten minutes are stale.</p><p>Dates use Philippine time. Later fixtures are previews. Rankings use the highest available model estimates. Only verified, active Philippine quotes from the last 10 minutes qualify for value. No odds means no simulated return.</p>'+
  bad.map(c=>'<p>'+e(c.code+' — '+(c.failed?'Schedule check failed. Last saved data retained.':c.issue))+'</p>').join('')+'</details>'+dayStats(games)+'</div>';
 }
 function coverage(games,weekly){
@@ -198,19 +206,20 @@ function coverage(games,weekly){
  const missing=games.filter(g=>!latest(g)?.early);
  return '<p class="pk-caption" role="status">'+(busy?'Updating schedules…':last?'Schedule checked '+time(last):'Schedule check pending')+
  (data.checks.some(c=>c.failed)?' · Some schedules unavailable':'')+
- (weekly?'':' · '+(games.length-missing.length)+' of '+games.length+' matches have five-minute estimates. <button class="button" data-pk="week">View upcoming Top 10</button>')+'</p>'+
+ (weekly?'':' · '+(games.length-missing.length)+' of '+games.length+' matches have five-minute estimates. <button class="button" data-pk="week">View next 7 days</button>')+'</p>'+
  (missing.length?'<details class="pk-analysis"><summary>'+missing.length+' without a five-minute estimate</summary><p>These games lack a supported forecast with precise goal times. They stay out of the rankings.</p>'+missing.map(g=>'<p>'+e(g.competition)+' · '+e(g.home)+' vs '+e(g.away)+'</p>').join('')+'</details>':'');
 }
 function home(games){
- const weekly=f.mode==='five'&&f.range==='week';
- const offset=weekly?0:Number(f.mode==='five'?f.range:f.date);
- const pool=weekly?upcomingFive(games,data.outlook):games;
- let list=ranks(pool).filter(r=>weekly||dayKey(r.g.start)===today(offset));
+ const now=Date.now();
+ if(!['week','0','1',...homeDates(now).dates].includes(f.range)){f.range='0';f.limit=10}
+ const {day,pool}=homeWindow(games,data.outlook,f.range,now);
+ const weekly=!day;
+ let list=ranks(pool,now);
  const todayGames=unique(list).map(x=>x.g);
  list=list.filter(({m,v,g,q})=>(!f.ph||(f.ph==='price'?q?.status==='active':!!q||m.market==='five'&&v.observedFive))&&(!f.league||g.competition===f.league)&&(!f.country||g.country===f.country)&&(!f.market||f.market===m.market)&&m.p*100>=Number(f.min)&&(!f.xi||v.confirmed===(f.xi==='yes')));
  const common=list.slice(),winners=winRows(common);
  const locked=!weekly&&todayGames.some(g=>g.dayLocked);
- if(f.mode==='five')list=earlyRows(list).filter(x=>weekly||(locked?x.g.fixed:x.rank<=10));
+ if(f.mode==='five')list=earlyRows(list);
  if(['screen','watch','excluded'].includes(f.mode))list=earlyRows(list).filter(x=>policy(features(x.v.early),x.m.p)===modes[f.mode]);
  if(f.mode==='winners')list=winners.slice();
  if(f.mode==='goals')list=list.filter(r=>['btts','first','half','home','away','total','cleanHome','cleanAway'].includes(r.m.market));
@@ -224,21 +233,25 @@ function home(games){
   list=list.filter(r=>{r.perf=rates.get(r.g.code+key(r.m));return r.v.confirmed&&r.perf?.n>=50&&Math.abs(r.perf.mean-r.perf.hit)<.05}).sort((a,b)=>a.perf.brier-b.perf.brier);
  }
  if(!['goals','all'].includes(f.mode))list=unique(list);
- if(!weekly&&f.mode==='five'&&f.order==='prob')list.sort((a,b)=>(a.g.fixed?.rank??a.rank)-(b.g.fixed?.rank??b.rank));
+ const pinned=locked&&f.mode==='five'&&f.order==='prob'&&!['country','league','market','min','xi','ph'].some(k=>f[k]);
+ const {shown,next}=homeRanks(list,f.limit,pinned);
+ const heading=weekly?'Upcoming':day===today()?'Today’s':day===today(1)?'Tomorrow’s':date(day);
+ const note=pinned?'Locked Top 10 first. Ranks 11 onward are live previews. ':weekly||day>today(1)?'Rolling preview. Daily results use locked picks. ':'Live ranking. Locked daily ranks are shown separately. ';
  const title=f.mode==='five'?'No goal before 05:00':modes[f.mode];
  const empty=f.order==='value'?'No qualifying pick. No fresh, verified positive-value quote for this selection.':f.order==='reliable'?'No qualifying pick. Requires confirmed lineups, 50 graded picks and a calibration gap under five points.':'No eligible picks for these filters. Try another market or match day.';
  const side=f.mode==='winners'?earlyRows(common).sort(byProb):winners;
  const vs=common.filter(r=>r.q?.ev>0).sort((a,b)=>b.q.ev-a.q.ev);
- return '<div class="page-head board-head"><div><h1>'+(weekly?'Upcoming':offset===0?'Today’s':'Tomorrow’s')+' picks</h1><p>Soccer · '+(weekly?date(today())+' – '+date(today(7))+' PHT':date(today(offset)))+' · '+todayGames.length+(weekly?' five-minute forecasts':' upcoming matches')+'</p></div><button class="button" data-pk="refresh">'+icon("refresh")+(busy?'Checking…':'Refresh')+'</button></div>'+
- '<div class="pk-tabs" aria-label="Pick categories">' +Object.entries(modes).map(([id,t])=>'<button data-pk="'+id+'" aria-pressed="'+(f.mode===id)+'">'+t+'</button>').join('')+'</div>'+filters(weekly?pool:games)+
+ return '<div class="page-head board-head"><div><h1>'+heading+' picks</h1><p>Soccer · '+(weekly?date(today())+' – '+date(today(7)):date(day))+' PHT · '+todayGames.length+' upcoming matches</p></div><button class="button" data-pk="refresh">'+icon("refresh")+(busy?'Checking…':'Refresh')+'</button></div>'+
+ '<div class="pk-tabs" aria-label="Pick categories">' +Object.entries(modes).map(([id,t])=>'<button data-pk="'+id+'" aria-pressed="'+(f.mode===id)+'">'+t+'</button>').join('')+'</div>'+filters(pool)+
  (f.mode==='five'?coverage(todayGames,weekly):'')+
  '<div class="pk-grid"><section><h2>'+title+'</h2>'+
- '<p class="pk-caption">'+(f.mode==='five'?((weekly?'Rolling preview · '+Math.min(f.limit,list.length)+' of '+list.length+' shown. Daily results use locked picks. ':locked?'Fixed daily list · '+list.length+' upcoming here. Latest probabilities shown. ':'Provisional list until the first complete PHT sweep. ')+'Research only. '+(list.some(x=>x.q?.status==='active')?'Check individual market prices.':list.some(r=>r.v.observedFive)?'1xBet PH cutoff unverified. Observed prices excluded from value.':'1xBet PH market unverified.')):(['screen','watch','excluded'].includes(f.mode)?'Experimental screen · No goal before 05:00. ':'')+'Showing '+Math.min(f.limit,list.length)+' of '+list.length+' selections.')+'</p>'+
- (list.length?'<ol class="pk-list">'+list.slice(0,weekly?f.limit:f.mode==='five'?10:f.limit).map((r,i)=>card(r,i,!i)).join('')+'</ol>':blank(empty))+
- ((weekly||f.mode!=='five')&&list.length>f.limit?'<button class="button" data-pk="more">Show more</button>':'')+'</section>'+
+ '<p class="pk-caption" role="status">Showing '+shown.length+' of '+list.length+' selections. '+
+ (f.mode==='five'?note+(list.some(x=>x.q?.status==='active')?'Check individual market prices.':list.some(r=>r.v.observedFive)?'1xBet PH cutoff unverified. Observed prices excluded from value.':'1xBet PH market unverified.'):['screen','watch','excluded'].includes(f.mode)?'Experimental screen · No goal before 05:00. ':'')+'</p>'+
+ (shown.length?'<ol class="pk-list" id="home-ranks">'+shown.map((r,i)=>card(r,i,!i)).join('')+'</ol>':blank(empty))+
+ (next?'<button type="button" class="button pk-more" data-pk="more" aria-controls="home-ranks">Show more · '+(next[0]===next[1]?'Rank '+next[0]:'Ranks '+next.join('–'))+'</button>':'')+'</section>'+
  '<aside><h2>'+(f.mode==='winners'?'No goal before 05:00':'Most likely winners')+'</h2><p class="pk-caption">Highest probabilities across matching fixtures</p>'+
  compact(side.slice(0,5))+'<h2>Best value</h2>'+(vs.length?compact(vs.slice(0,3)):blank('No qualifying pick. Waiting for a verified 1xBet PH price with positive expected value.'))+
- '<h2>Recent results</h2>'+recents(games)+'<a href="#results">Review all results</a></aside></div>'+(f.mode==='five'?trialView(womenStudy)+labPanel(data,pickLink,true,today(offset)):'')+basics(games);
+ '<h2>Recent results</h2>'+recents(games)+'<a href="#results">Review all results</a></aside></div>'+(f.mode==='five'?trialView(womenStudy)+labPanel(data,pickLink,true,day??today()):'')+basics(games);
 }
 function score(v){if(!v.expected)return '';const top=scoreTable(v.expected.home,v.expected.away).scores[0];return ' / Projected '+top.home+'–'+top.away}
 function compact(list){
@@ -473,9 +486,17 @@ export function pickPage(root,id,notify){
     if(next[r.id])delete next[r.id];else {const current=rows(r.g).find(x=>x.id===r.id);if(!current)return;next[r.id]={...current,rank:key(r.m)==='five//no'?r.g.fixed?.rank:r.rank,saved:Date.now()}}
     try{localStorage.setItem(storage,JSON.stringify(next));tracked=next;toast(next[r.id]?'Saved to My picks':'Removed from My picks')}catch{toast('Could not save pick on this device.')}
    }
-   if(act==='week')f.range='week';
-   if(act==='reset')Object.assign(f,defaults);
-   if(act==='more')(page==='home'?f:stats).limit+=20;
+   if(act==='week'){f.range='week';f.limit=10}
+   if(act==='reset')Object.assign(f,defaults,{range:f.range,mode:f.mode});
+   if(act==='more'&&page==='home'){
+    const count=main.querySelectorAll('#home-ranks > li').length;
+    f.limit+=10;prefs();draw();
+    const row=main.querySelectorAll('#home-ranks > li')[count];
+    row?.querySelector('a.pk-game')?.focus({preventScroll:true});
+    row?.scrollIntoView({block:'nearest'});
+    return;
+   }
+   if(act==='more')stats.limit+=20;
    if(Object.hasOwn(modes,act)){f.mode=act;f.market='';f.limit=10}
    prefs();draw();
   });
@@ -484,7 +505,6 @@ export function pickPage(root,id,notify){
    const state=page==='home'?f:stats;
    state[id]=ev.target.value;
    if(id==='country')state.league='';
-   if(id==='range'&&state.range!=='week')state.date=state.range;
    if(id==='market'&&page==='home')state.mode='all';
    if(page==='home')state.limit=10;else dayState[page==='picks'?'mine':'results'].limit=20;
    prefs();draw();

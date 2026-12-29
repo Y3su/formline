@@ -185,14 +185,12 @@ async function updateLeague(s,old,bucket,refresh,preview,renderPage){
  }
  // Later fixtures are replaceable previews. Only the near-term ledger publishes daily picks.
  const outlook=[];
- if(covered(s.id)||resultFeeds[s.id]||openingExpansion[s.id]||extraClock(s.id)){
-  if(!fixtures.length&&!covered(s.id))addClocks(s.id,await get(bucket,'opening-goals/v1/'+s.id));
-  for(const f of profile.fixtures){
-   const start=Date.parse(f.start);
-   if(start<windowEnd(now)||start>=windowEnd(now)+6*day)continue;
-   const v=snapshot(s,f,profile,[],preview?profile.checkedAt:iso(Date.now()));
-   if(v?.early)outlook.push({...fixture(s,f),history:[forecastML(v,model)]});
-  }
+ if(!fixtures.length&&!covered(s.id)&&(resultFeeds[s.id]||openingExpansion[s.id]||extraClock(s.id)))addClocks(s.id,await get(bucket,'opening-goals/v1/'+s.id));
+ for(const f of profile.fixtures){
+  const start=Date.parse(f.start);
+  if(start<windowEnd(now)||start>=windowEnd(now)+6*day)continue;
+  const v=snapshot(s,f,profile,[],preview?profile.checkedAt:iso(Date.now()));
+  if(v?.early||v?.expected)outlook.push({...fixture(s,f),history:[forecastML(v,model)]});
  }
  return {code:s.id,clockInfo:clockInfo(s),games,outlook,issue,checked:preview?profile.checkedAt:checkedAt};
 }

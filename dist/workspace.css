@@ -446,3 +446,11 @@ html:has(dialog[open]){overflow:hidden}
  #pickRoot .pk-bar:has([data-filter=period]){grid-template-columns:minmax(0,1fr)}
  #pickRoot .pk-bar:has([data-filter=period])>label{display:grid;grid-template-columns:78px minmax(0,1fr);gap:6px;align-items:center}
 }
+
+#home-ranks + .pk-more{width:100%;min-height:46px;margin-block:12px 24px;font-variant-numeric:tabular-nums}
+#home-ranks .pk-number{min-width:2.1em;font-variant-numeric:tabular-nums}
+#pickRoot .pk-bar label:has([data-filter="range"]){flex-basis:148px}
+@media(max-width:480px){
+ #pickRoot .pk-bar label:has([data-filter="range"]){flex:1 1 130px}
+ #pickRoot .pk-bar label:has([data-filter="order"]){flex:1 1 114px}
+}
