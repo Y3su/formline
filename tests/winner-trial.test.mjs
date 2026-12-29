@@ -89,3 +89,11 @@ test('tennis v2 reduces confidence without flipping winners or mixing old trials
   assert(Math.abs(f.trial.home-.5)<Math.abs(f.base.home-.5));
  }
 });
+
+import {scoreboardDate} from '../dist/live/winner-trial.mjs';
+test('ESPN results use the US evening date with daylight saving boundaries',()=>{
+ assert.equal(scoreboardDate('NBA','2026-12-27T01:00:00Z'),'20261226');
+ assert.equal(scoreboardDate('NFL','2026-12-28T01:20:00Z'),'20261227');
+ assert.equal(scoreboardDate('NBA','2026-05-01T04:15:00Z'),'20260501');
+ assert.equal(scoreboardDate('ATP','2026-12-27T01:00:00Z'),'20261227');
+});

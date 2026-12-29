@@ -113,6 +113,13 @@ async function sweep(bucket,l,now,reply){
  if(!(ms(saved.checked)>=stamp))throw Error('Missing soccer trial');
  return reply(summary(saved));
 }
+// ESPN groups evening US games by Eastern calendar date, even after midnight UTC.
+export function scoreboardDate(league,start){
+ const date=['NBA','NFL'].includes(league)
+  ?new Intl.DateTimeFormat('sv-SE',{timeZone:'America/New_York'}).format(new Date(start))
+  :start.slice(0,10);
+ return date.replaceAll('-','');
+}
 export async function winnerResponse(req,bucket,l){
  const reply=(body,status=200)=>Response.json(body,{status,headers:{'Cache-Control':'no-store'}});
  if(!bucket)return reply({unavailable:true},503);
@@ -133,7 +140,7 @@ export async function winnerResponse(req,bucket,l){
  if(extra.has(l))return sweep(bucket,l,Date.now(),reply);
  const now=Date.now(),doc=await get(bucket,l);
  const pending=Object.values(doc.rows).filter(r=>!r.final&&ms(r.start)<now&&ms(r.start)>now-14*86400000);
- const dates=Object.groupBy(pending,r=>r.start.slice(0,10).replaceAll('-',''));
+ const dates=Object.groupBy(pending,r=>scoreboardDate(l,r.start));
  const results={};
  let failed=0;
  for(const [d,rows] of Object.entries(dates)){
