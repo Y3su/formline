@@ -346,6 +346,12 @@ GitHub Actions is the primary collector. Two Cloudflare schedules check for dela
 
 These checks use the existing private job routes. They never promote a model, replace the daily Top 10 or backdate a forecast. A short database lease prevents duplicate fallback ticks. The latest completion and incomplete tasks are recorded under monitor/research in the private database. No scheduled Codex task is involved.
 
+### Model progress and notifications
+
+Open **Results → Model progress** to select the five-minute model or a league winner model. Separate bars count settled comparisons and Philippine dates for each required group. The tracker covers all qualifying dates regardless of the Results filter. When the initial tests pass, the counters start fresh for confirmation. Decision history retains prior changes.
+
+An in-app banner appears for promotions and rollbacks. Use **View results** to open that model or **Dismiss** to acknowledge it on this browser. Formline checks every two minutes while visible and when reopened. Missed changes appear on the next check. No browser push permission is needed.
+
 ### Automatic model selection
 
 GitHub Actions runs the five-minute probability and league winner checks through the existing research workflow, with Cloudflare recovery. Only live pregame comparisons qualify. Each candidate needs the initial evidence gate and a fresh confirmation period. The original model continues to forecast alongside an active upgrade for automatic rollback. The five-minute model can change future probabilities and rankings while preserving the day's locked Top 10. Standalone opening-risk lists and diagnostic source trials remain experimental. See the [release protocol](docs/METHODOLOGY.md).
