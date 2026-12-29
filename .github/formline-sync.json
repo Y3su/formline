@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "sourceCommit": "5846977b19cd79d25fe8f04dd961681adc5d40de",
+  "sourceCommit": "03c199be345e67b0d6dd973e451b2150a7b8b692",
   "paths": [
     "DIVISIONS.md",
     "TOP-PRICES.md",
@@ -48,6 +48,7 @@
     "dist/core/picks.mjs",
     "dist/core/pressure.mjs",
     "dist/core/profiles.mjs",
+    "dist/core/release-eta.mjs",
     "dist/core/release.mjs",
     "dist/core/soccer.mjs",
     "dist/core/study.mjs",

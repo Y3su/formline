@@ -48,13 +48,13 @@ export function gradeLab(state,games,log,now){
   if(!g||r?.status!=='Final'||!r.clock||typeof r.early!=='boolean'||!(ms(v.at)<ms(g.start)&&ms(g.start)<ms(r.at)&&ms(r.at)<=now)||
    (Number.isFinite(r.seconds)&&(r.seconds<0||r.early!==(r.seconds<300))))continue;
   const y=+!r.early;
-  graded.push({...v,y});
+  graded.push({...v,y,settled:r.at});
   if(v.qualified)chosen.push({...v,y});
-  if(log?._daily?.[v.day]?.some(t=>t.id===id&&!t.reconstructed&&ms(t.at)<=ms(v.at)))published.push({...v,y});
+  if(log?._daily?.[v.day]?.some(t=>t.id===id&&!t.reconstructed&&ms(t.at)<=ms(v.at)))published.push({...v,y,settled:r.at});
  }
  const lists=Object.values(state.lists).flatMap(list=>list.flatMap(r=>{
   const match=graded.find(x=>x.id===r.id);
-  return match&&ms(r.at)<ms(match.start)?[{...r,y:match.y}]:[];
+  return match&&ms(r.at)<ms(match.start)?[{...r,y:match.y,settled:match.settled}]:[];
  }));
  const partial=graded.filter(r=>r.model?.kind==='shots');
  return {sets:{all:graded,published,locked:lists,shots:partial},graded,summary:{all:measure(graded),partial:measure(partial),published:measure(published),qualified:measure(chosen),locked:measure(lists)}};

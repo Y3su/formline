@@ -78,3 +78,32 @@ test('progress changes denominators and flags failed accuracy after sample fills
  assert.match(html,/3 \/ 7/);
  assert.match(html,/0 \/ 50/);
 });
+
+import {pace,estimate} from '../dist/core/release-eta.mjs';
+test('pace includes idle days, counts each kickoff date once and excludes today in Manila',()=>{
+ const rows=[0,1,2,3,3,5,7,9,10].map(i=>({start:date(i),settled:date(i,60000)}));
+ const r=pace(rows,date(10));
+ assert.deepEqual([r.n,r.dates,r.span,r.collectionDays],[8,7,10,7]);
+ const a=pace(rows,date(35));
+ assert.deepEqual([a.span,a.n],[28,3]);
+ assert.equal(pace([{start:date(0),settled:'2026-01-01T16:01:00Z'}],date(1)).n,0);
+});
+test('estimate allows serial confirmation after the slowest initial cohort',()=>{
+ const groups=[{name:'first',n:195,days:29,pace:{n:20,dates:10,collectionDays:10,span:10}},
+  {name:'latest',n:120,days:29,pace:{n:100,dates:10,collectionDays:10,span:10}}];
+ const t=estimate(groups,groups,'testing',date(0),0,Date.parse(date(0)));
+ assert.deepEqual([t.first,t.next,t.date,t.slow],[8,25,'2026-02-03',['latest']]);
+ const fresh=groups.map(g=>({...g,n:49,days:6}));
+ const c=estimate(groups.map(g=>({...g,n:201,days:31,pass:true})),fresh,'confirming',date(0),0,Date.parse(date(0)));
+ assert.deepEqual([c.first,c.next,c.date],[0,1,'2026-01-02']);
+});
+test('withhold dates when samples are sparse, checks fail or accuracy is blocking',()=>{
+ const g={name:'first',n:10,days:2,pace:{n:10,dates:2,span:3,collectionDays:2}};
+ const run=(failed=0)=>estimate([g],[g],'testing',date(1),failed,Date.parse(date(1))).status;
+ assert.equal(run(),'sparse');
+ assert.equal(run(1),'stale');
+ Object.assign(g,{n:201,days:30,pass:false,checks:[{ref:'current',delta:-.01,clear:false,hitOK:false,lossOK:false}]});
+ assert.equal(run(),'accuracy');
+ const html=tracker(null,{NBA:{first:g,latest:g,checked:new Date().toISOString(),release:{stage:'testing',initial:[g]}}},'NBA');
+ for(const term of ['higher log loss','lower hit rate','no Brier improvement','Waiting for accuracy gains'])assert(html.includes(term));
+});

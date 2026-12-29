@@ -60,14 +60,19 @@ export function forecastML(v,pack){
  return {...v,ml,early:{...v.early,yes:active?1-p:v.early.yes,...(active?{method:'Validated '+active.name,version:active.run}:{})}};
 }
 export function gate(rows,method){
+ if(rows.length<200)return false;
+ const checks=gateDetails(rows,method);
+ return checks.length===3&&checks.every(c=>c.days>=30&&c.clear&&c.lossOK);
+}
+export function gateDetails(rows,method){
  // Paired comparison, clustered by PHT day. Test only forecasts published before kickoff.
  const days=Object.values(Object.groupBy(rows,r=>r.day));
- if(rows.length<200||days.length<30)return false;
+ if(days.length<2)return [];
  const loss=(p,y)=>-Math.log(y?clamp(p):1-clamp(p));
- return ['original','league','current'].every(ref=>{
+ return ['original','league','current'].map(ref=>{
   const diff=r=>(r[ref]-r.y)**2-(r[method]-r.y)**2;
   const delta=sum(rows.map(diff))/rows.length;
   const se=Math.sqrt(sum(days.map(d=>sum(d.map(r=>diff(r)-delta))**2))*days.length/(days.length-1))/rows.length;
-  return delta>2.58*se&&sum(rows.map(r=>loss(r[method],r.y)-loss(r[ref],r.y)))<=0;
+  return {ref,days:days.length,delta,clear:delta>2.58*se,lossOK:sum(rows.map(r=>loss(r[method],r.y)-loss(r[ref],r.y)))<=0};
  });
 }
