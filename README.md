@@ -59,6 +59,8 @@ Select a kickoff date in Results or My picks to see the matches under the curren
 
 Choose **1X2 · top pick** for one most likely outcome per match, including draws. **1X2 · all** counts home wins, draws and away wins separately. **Original** uses the first published forecast and **Latest** uses the latest pregame revision.
 
+On Home, use **Match day (PHT)** to choose Today, Tomorrow, Next 7 days or an individual date through the seventh following Philippine calendar day. **Show more** reveals ten more ranks at a time. Changing the day or category resets the list. On the unfiltered five-minute board, the locked daily numbers stay fixed as games start. Additional matches are live previews.
+
 Only ranks 1 through 10 qualify for the daily Top 10. Unranked forecasts remain outside that comparison.
 
 ### Top 10 loss review
