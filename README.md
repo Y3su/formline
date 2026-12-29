@@ -97,7 +97,7 @@ The research workflow checks scheduled NBA, NFL, ATP, WTA and Premier League eve
 
 ### Match winner research
 
-Open Results → Model research → Match winners for a separate comparison of NBA, NFL, every supported soccer profile and ATP/WTA singles. GitHub Actions requests pregame observations and checks finals twice hourly when runners are available. Each fixture retains its first and latest paired forecasts. Grading requires a matching competition, provider ID, teams and kickoff. Unverified results and forecasts with fewer than three prior matches per side stay outside the comparison. No candidate can promote itself.
+Open Results → Model research → Match winners for a separate comparison of NBA, NFL, every supported soccer profile and ATP/WTA singles. GitHub Actions requests pregame observations and checks finals twice hourly when runners are available. Each fixture retains its first and latest paired forecasts. Grading requires a matching competition, provider ID, teams and kickoff. Unverified results and forecasts with fewer than three prior matches per side stay outside the comparison. The scheduled evaluation automatically activates a verified winner model per league and restores its predecessor on a subsequent decline. Results shows the decision and PHT timestamp.
 
 Run `node scripts/winner-replay.mjs` to compare at a 60-minute pregame cutoff, including a separate World Cup sample. The experimental models adjust basketball efficiency and starter continuity, football margins and passing, soccer attack and defense, and tennis confidence based on surface sample size. The estimated effects are hypotheses. Read the [evaluation protocol](docs/METHODOLOGY.md) before interpreting any gains.
 
@@ -345,3 +345,7 @@ Each Google sign-in tab has its own short-lived challenge. Reload sign-in to ret
 GitHub Actions is the primary collector. Two Cloudflare schedules check for delays every five minutes. One checks winner snapshots, finals, opening risk, team history and saved lineup evidence. The other rotates through soccer catalog pages. Active winner and history reports become overdue after 35 minutes. Each soccer profile enforces its own cooldown. External lineup preview collection still runs on GitHub.
 
 These checks use the existing private job routes. They never promote a model, replace the daily Top 10 or backdate a forecast. A short database lease prevents duplicate fallback ticks. The latest completion and incomplete tasks are recorded under monitor/research in the private database. No scheduled Codex task is involved.
+
+### Automatic model selection
+
+GitHub Actions runs the five-minute probability and league winner checks through the existing research workflow, with Cloudflare recovery. Only live pregame comparisons qualify. Each candidate needs the initial evidence gate and a fresh confirmation period. The original model continues to forecast alongside an active upgrade for automatic rollback. The five-minute model can change future probabilities and rankings while preserving the day's locked Top 10. Standalone opening-risk lists and diagnostic source trials remain experimental. See the [release protocol](docs/METHODOLOGY.md).
