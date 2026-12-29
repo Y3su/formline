@@ -1,3 +1,4 @@
+import {releaseLabel} from './core/release.mjs';
 import {e,ph} from './views.mjs';
 import {dayKey} from './core/picks.mjs';
 import {shortlist} from './core/match-lab.mjs';
@@ -7,12 +8,13 @@ const points=d=>(d>0?'+':'')+(100*d).toFixed(2)+' pp';
 const score=n=>Number.isFinite(n)?n.toFixed(5):'—';
 const detail=(id,title,body)=>'<details class="pk-analysis" data-row="'+e(id)+'"><summary>'+e(title)+'</summary>'+body+'</details>';
 const metrics=(label,m)=>'<p><b>'+label+'</b> · '+m.w+'/'+m.n+' hits · '+m.days+' dates<br>Published '+score(m.scores.current)+' · Trial '+score(m.scores.enhanced)+' · League '+score(m.scores.league)+'</p>';
-function report(m){
- return '<p>Lower Brier scores mean better probabilities. Each row compares the same fixtures. The first three use the last saved pregame estimates. The shortlist uses its original trial snapshot.</p>'+
+function report(m,release){
+ return '<p><b>'+e(releaseLabel(release))+'</b> '+(release?.at?e(release.reason)+' '+stamp(release.at):'')+'</p>'+
+ '<p>Lower Brier scores mean better probabilities. Each row compares the same fixtures. The first three use the last saved pregame estimates. The shortlist uses its original trial snapshot.</p>'+
  metrics('All forecasts',m.all)+(m.partial?metrics('Shot maps only',m.partial)+'<p>Same matches without shot adjustment '+score(m.partial.scores.historyP)+' · With adjustment '+score(m.partial.scores.pace)+' · Experimental only</p>':'')+metrics('Published Top 10 matches',m.published)+metrics('Qualified',m.qualified)+metrics('Locked trial shortlist',m.locked)+
  '<p>History '+score(m.all.scores.historyP)+' → pressure '+score(m.all.scores.pace)+' → tactics '+score(m.all.scores.tactics)+' → players '+score(m.all.scores.enhanced)+
  '. Pressure data available for '+m.all.pressure+' matches. Starter impact available for '+m.all.lineups+'.</p>'+
- '<p>'+(m.all.clear&&m.published.clear&&m.locked.clear&&(!m.partial?.n||m.partial.clear)?'Ready for review.':'Still testing.')+' Each of the full field, published Top 10, shot-only sample and trial shortlist needs 200 results across 30 PHT dates, a clear Brier gain and no worse log loss against the comparison models. No automatic promotion.</p>';
+ '<p>'+(m.all.clear&&m.published.clear&&m.locked.clear&&(!m.partial?.n||m.partial.clear)?'Initial checks passed.':'Still testing.')+' Each of the full field, published Top 10, shot-only sample and trial shortlist needs 200 results across 30 PHT dates, a clear Brier gain and no worse log loss against the comparison models. Automatic switching requires fresh confirmation on at least 50 matches over seven dates. A subsequent decline restores the previous model.</p>';
 }
 function card(r,g,pickLink){
  const x=r.model;
@@ -51,7 +53,7 @@ export function labPanel(data,pickLink,home=false,day=dayKey(Date.now())){
  Object.entries(h.recovery??{}).map(([id,c])=>'<p>FotMob · '+e(id)+' · '+(c.total??0)+' verified shot maps · '+(c.failed?'Retry pending':(c.missing??0)+' incomplete this sweep')+' · Last success '+stamp(c.success)+' · Attempt '+stamp(c.attempt)+(c.relay?'<br>GitHub check '+stamp(c.relay):'')+'</p>').join('')+
  '<p>Schedule gaps · '+e(h.gaps.join(', ')||'None')+'</p>'+h.issues.map(x=>'<p>'+e(x.code)+' · '+e(x.reason)+' · Last snapshot '+stamp(x.at)+'</p>').join(''))+
  (delayed.length?'<p class="pk-alert">Delayed or missing · '+e(delayed.join(', '))+'. Saved reports remain available.</p>':'')+
- tools+detail('lab-report','Trial accuracy · '+lab.summary.all.n+' graded',report(lab.summary));
+ tools+detail('lab-report','Trial accuracy · '+lab.summary.all.n+' graded',report(lab.summary,lab.release));
 }
 
 export function riskView(r){

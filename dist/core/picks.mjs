@@ -29,7 +29,7 @@ export function selections(v){
  if(!v.expected)return list;
  const {home:h,away:a}=v.expected;
  const {probability:w,btts,totals}=scoreTable(h,a);
- for(const side of ['home','away','draw'])put('h2h',side,w[side]);
+ for(const side of ['home','away','draw'])put('h2h',side,(v.winner??w)[side]);
  for(const side of ['home','away']){
   put('dnb',side,w[side],undefined,w.draw);
   put('double',side,w[side]+w.draw);

@@ -1,3 +1,4 @@
+import {fiveRelease} from '../core/release.mjs';
 import {exposure,candidate,riskReport} from '../core/opening-risk.mjs';
 import {relayKey} from './shot-relay.mjs';
 import {recover,shotInput,usesRecovery} from './shot-recovery.mjs';
@@ -55,7 +56,7 @@ export function gradeLab(state,games,log,now){
   return match&&ms(r.at)<ms(match.start)?[{...r,y:match.y}]:[];
  }));
  const partial=graded.filter(r=>r.model?.kind==='shots');
- return {graded,summary:{all:measure(graded),partial:measure(partial),published:measure(published),qualified:measure(chosen),locked:measure(lists)}};
+ return {sets:{all:graded,published,locked:lists,shots:partial},graded,summary:{all:measure(graded),partial:measure(partial),published:measure(published),qualified:measure(chosen),locked:measure(lists)}};
 }
 export async function runLab(bucket,groups,log){
  const obj=await bucket.get(labKey),state=await obj?.json()??{records:{},lists:{},attempt:{},style:{}};
@@ -84,7 +85,7 @@ export async function runLab(bucket,groups,log){
  }));
  const monitor=monitorSummary(await get(bucket,'lineup-service/v1/directory')??{});
  const now=Date.now(),at=new Date(now).toISOString(),today=dayKey(now);
- const {summary,graded}=gradeLab(state,games,log,now);
+ const {sets,summary,graded}=gradeLab(state,games,log,now);
  const current=[],issues=[];
  for(const group of groups){
   const code=group.code;
@@ -122,10 +123,18 @@ export async function runLab(bucket,groups,log){
   conflicts:current.filter(r=>r.conflict).length,styles:Object.keys(state.style).length,
   missing:games.filter(g=>g.result?.status==='Final'&&!g.result.clock&&ms(g.start)>now-7*day).length};
  const risk=riskReport(state.riskV1??={},current,games,Date.now());
- state.report={at,health,summary,risk,current,locked:(state.lists[today]??[]).map(r=>r.id)};
+ state.release=fiveRelease(state.release,sets,at);
+ const published=state.published??={};
+ if(state.release.stage==='active')for(const r of current){
+  if(r.conflict||!Number.isFinite(r.enhanced)||!(ms(r.checked)>now-2700000)||ms(r.start)<=Date.now()||groups.some(g=>g.code===r.code&&g.failed))continue;
+  const list=published[r.id]??=[];
+  if(list.at(-1)?.p!==r.enhanced||list.at(-1)?.versionAt!==r.versionAt||list.at(-1)?.at<state.release.at)
+   list.push({at,versionAt:r.versionAt,p:r.enhanced});
+ }
+ state.report={at,release:state.release,health,summary,risk,current,locked:(state.lists[today]??[]).map(r=>r.id)};
  const saved=await bucket.put(labKey,JSON.stringify(state),{onlyIf:obj?{etagMatches:obj.etag}:{etagDoesNotMatch:'*'}});
  if(!saved)throw Error('Concurrent lab update');
  const check=await get(bucket,labKey);
  if(check?.report?.at!==at)throw Error('Lab readback failed');
- return {at,riskDays:risk.days,riskField:risk.field,recoveryIssues:Object.values(recovery.checks??{}).filter(x=>x.failed).length+Number(!!recovery.spain?.failed),partial:current.filter(x=>x.model?.kind==='shots').length,full:current.filter(x=>x.model&&!x.model.kind).length,games:current.length,qualified:ranked.length,issues:issues.length,monitor:monitor.completedAt};
+ return {at,stage:check.release?.stage,riskDays:risk.days,riskField:risk.field,recoveryIssues:Object.values(recovery.checks??{}).filter(x=>x.failed).length+Number(!!recovery.spain?.failed),partial:current.filter(x=>x.model?.kind==='shots').length,full:current.filter(x=>x.model&&!x.model.kind).length,games:current.length,qualified:ranked.length,issues:issues.length,monitor:monitor.completedAt};
 }

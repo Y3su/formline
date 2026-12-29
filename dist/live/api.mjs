@@ -1,4 +1,4 @@
-import {winnerResponse,captureWinner} from './winner-trial.mjs';
+import {winnerResponse,captureWinner,liveWinners,findWinner} from './winner-trial.mjs';
 import {lineupEvidence} from './xi-evidence.mjs';
 import {historyResponse} from './history-backfill.mjs';
 import {extraClock} from './extra-clocks.mjs';
@@ -212,6 +212,18 @@ export async function apiResponse(request,env={}) {
         ()=>observe(event,listing?.history,env.BUCKET),url.searchParams.get('recheck')==='1');
     }
     if(route==='context'&&result?.event?.sport==='soccer')result={...result,lineupEvidence:await lineupEvidence(result.event,env.BUCKET)};
+    if(route==='context'&&result?.event&&!result.stopped&&!request.headers.has('X-Formline-Job')){
+      const g=result.event,code=g.providerFeed?.replace(/^soccer\//,'')??league;
+      const approved=findWinner(await liveWinners(env.BUCKET,code),g);
+      let early;
+      if(g.sport==='soccer'&&env.BUCKET){
+        const lab=await env.BUCKET.get('soccer-picks/v1/shadow-v1').then(o=>o?.json()).catch(()=>null);
+        const id=[league==='EPL'?'eng.1':code,g.providerId,g.home.id,g.away.id,Date.parse(g.start)].join(':');
+        const last=lab?.published?.[id]?.at(-1);
+        if(lab?.release?.stage==='active'&&last?.at>=lab.release.at&&lab.report?.current?.some(r=>r.id===id&&!r.conflict&&r.versionAt===last.versionAt))early=last;
+      }
+      result={...result,approved,early};
+    }
     const response=Response.json(result,{headers:{'Cache-Control':route==='context'?'no-store':'public, max-age='+ttl,'X-Content-Type-Options':'nosniff'}});
     try { await cache?.put(key,response.clone()); } catch {}
     return response;

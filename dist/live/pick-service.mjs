@@ -1,3 +1,4 @@
+import {liveWinners,findWinner} from './winner-trial.mjs';
 import {xiKey,xiResponse} from './xi-trial.mjs';
 import {historyTrialKey,trialResponse} from './history-trial.mjs';
 import {auditStatus,covered,mergeClock,sampleFor} from './verified-clocks.mjs';
@@ -147,6 +148,7 @@ async function updateLeague(s,old,bucket,refresh,preview,renderPage){
  if(s.id==='esp.copa_del_rey'&&fixtures.length&&bucket)await domesticClocks(bucket);
  const trialIndex=fixtures.length?teamIndex(bucket?await get(bucket,priorKey)??[]:[],now):null;
  const model=profile.fixtures.length&&bucket?await get(bucket,modelKey):null;
+ const winners=fixtures.length?await liveWinners(bucket,s.id):new Map();
  const checkedAt=iso(Date.now());
  for(const g of games){
   if(Date.parse(g.start)>now&&!fixtures.some(f=>fixture(s,f).id===g.id)){
@@ -177,6 +179,8 @@ async function updateLeague(s,old,bucket,refresh,preview,renderPage){
   const at=preview?profile.checkedAt:iso(Date.now());
   const v=snapshot(s,f,profile,inputs,at,evidence);
   if(!v)continue;
+  const winner=findWinner(winners,f);
+  if(winner&&v.expected){v.winner=winner.trial;v.winnerAt=winner.at}
   if(latest(g)?.confirmed&&!v.confirmed){v.confirmed=true;v.early=originalEarly(latest(g));v.xi=latest(g).xi}
   g.missing=false;g.checked=at;g.issue=issue;
   if(!v.confirmed&&inputs.trialXI)v.trialXI=inputs.trialXI;
@@ -217,10 +221,31 @@ async function refreshChunk(bucket,i,refresh,force=false,renderPage){
  return data;
 }
 const contents=docs=>docs.flatMap(d=>d?.groups??[]);
-async function publish(bucket,docs){
+// Join the approved revisions on copies. Raw observations remain the control
+// for the next paired evaluation, even while the enhanced forecast is live.
+export function publishedGames(games,lab){
+ if(!lab?.published)return games;
+ return games.map(g=>{
+  const series=lab.published[g.id];
+  if(!series?.length)return g;
+  const history=g.history.slice();
+  for(const r of series){
+   const v=g.history.find(x=>x.at===r.versionAt);
+   if(!v?.early||!(r.p>0&&r.p<1&&Date.parse(v.at)<=Date.parse(r.at)&&Date.parse(r.at)<Date.parse(g.start)))continue;
+   history.push({...v,at:r.at,early:{...v.early,yes:1-r.p,method:'Verified enhanced model'}});
+  }
+  for(const event of lab.release?.events??[]){
+   if(event.stage!=='reverted'||Date.parse(event.at)>=Date.parse(g.start))continue;
+   const base=g.history.findLast(v=>v.at<=event.at);
+   if(base&&series.some(x=>x.at<event.at))history.push({...base,at:event.at});
+  }
+  return {...g,history:history.sort((a,b)=>a.at.localeCompare(b.at))};
+ });
+}
+async function publish(bucket,docs,lab){
  const k=prefix+'ranking',obj=await bucket.get(k),log=await obj?.json()??{};
  const now=Date.now(),at=iso(now);let changed=false;
- const games=contents(docs).flatMap(d=>d.games);
+ const games=publishedGames(contents(docs).flatMap(d=>d.games),lab??await get(bucket,labKey));
  const byId=new Map();
  for(const r of ranks(games,now)){
   if(!byId.has(r.g.id))byId.set(r.g.id,{});
@@ -261,6 +286,8 @@ export async function applyLineup(data,bucket){
  const next=snapshot(s,f,{historyCount:prev.n,halfShare:prev.halfShare,halfN:prev.halfN},inputs,at,{board:prev.board,detail:prev.detail,quotes:prev.quotes});
  if(!next)return;
  next.baseline=prev.baseline;
+ const winner=findWinner(await liveWinners(bucket,code),event);
+ if(winner&&next.expected){next.winner=winner.trial;next.winnerAt=winner.at}
  const count=g.history.length;
  record(g,scoreTrial(g,forecastML(next,await get(bucket,modelKey)),teamIndex(await get(bucket,priorKey)??[],Date.now())));
  if(g.history.length!==count&&Date.now()<Date.parse(g.start))await put(bucket,id,doc,obj);
@@ -406,7 +433,7 @@ export async function ledgerResponse(request,env,refresh,renderPage){
  }
  if(url.pathname==='/api/top-prices'){
   const groups=contents(await all(bucket));
-  return topResponse(request,bucket,attachDaily(groups.flatMap(d=>d.games),await get(bucket,prefix+'ranking')??{}),Date.now(),groups.flatMap(d=>d.outlook??[]));
+  return topResponse(request,bucket,attachDaily(publishedGames(groups.flatMap(d=>d.games),await get(bucket,labKey)),await get(bucket,prefix+'ranking')??{}),Date.now(),groups.flatMap(d=>d.outlook??[]));
  }
  if(request.method==='POST'){
   const i=Number(url.searchParams.get('batch'));
@@ -418,8 +445,9 @@ export async function ledgerResponse(request,env,refresh,renderPage){
  const docs=await all(bucket);
  const due=docs.flatMap((d,i)=>d?.horizon!==9||Date.now()-Date.parse(d.at)>=25*minute?[i]:[]);
  const groups=contents(docs);
- const log=due.length?await get(bucket,prefix+'ranking')??{}:await publish(bucket,docs);
+ const lab=await get(bucket,labKey).catch(()=>null);
+ const log=due.length?await get(bucket,prefix+'ranking')??{}:await publish(bucket,docs,lab);
  const games=groups.flatMap(d=>d.games).map(g=>({...observationHistory(g),ranks:(log[g.id]??[]).map(r=>({...r.positions,at:r.at}))}));
  attachDaily(games,log);
- return json({xiTrial:(await get(bucket,xiKey).catch(()=>null))?.report,historyTrial:(await get(bucket,historyTrialKey).catch(()=>null))?.report,lab:(await get(bucket,labKey).catch(()=>null))?.report,clockCoverage:leagues.map(s=>groups.find(g=>g.code===s.id)?.clockInfo??clockInfo(s)).filter(Boolean),sourceTrial:await get(bucket,trialKey),lossReview:await get(bucket,lossKey),outlook:await enrichChecks(groups.flatMap(d=>d.outlook??[]),bucket),study:await get(bucket,studyKey),training:status(await get(bucket,modelKey)),lastResultSweep:await get(bucket,heartbeat),games:await enrichChecks(games,bucket),due,preview:bucket===localLedger,checks:groups.map(({games,outlook,...meta})=>meta),total:leagues.length});
+ return json({xiTrial:(await get(bucket,xiKey).catch(()=>null))?.report,historyTrial:(await get(bucket,historyTrialKey).catch(()=>null))?.report,lab:lab?.report,clockCoverage:leagues.map(s=>groups.find(g=>g.code===s.id)?.clockInfo??clockInfo(s)).filter(Boolean),sourceTrial:await get(bucket,trialKey),lossReview:await get(bucket,lossKey),outlook:await enrichChecks(groups.flatMap(d=>d.outlook??[]),bucket),study:await get(bucket,studyKey),training:status(await get(bucket,modelKey)),lastResultSweep:await get(bucket,heartbeat),games:await enrichChecks(publishedGames(games,lab),bucket),due,preview:bucket===localLedger,checks:groups.map(({games,outlook,...meta})=>meta),total:leagues.length});
 }

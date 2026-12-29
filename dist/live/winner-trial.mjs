@@ -1,3 +1,4 @@
+import {winnerRelease} from '../core/release.mjs';
 import {createEngine} from '../core/engine.mjs';
 import {compare,measure,leagues,archiveVersion,soccerPair} from '../core/winner-trial.mjs';
 import {competitions,normalizeBoard,readJson} from './feed.mjs';
@@ -56,7 +57,7 @@ export function report(doc,now){
  const rows=Object.values(doc.rows);
  const graded=rows.filter(r=>r.final);
  const score=k=>measure(graded.map(r=>({...r[k],start:r.start,y:r.final.y})));
- return {checked:doc.checked,failed:doc.failed,first:score('first'),latest:score('latest'),graded:graded.length,
+ return {release:doc.release,checked:doc.checked,failed:doc.failed,first:score('first'),latest:score('latest'),graded:graded.length,
   waiting:rows.filter(r=>!r.final&&ms(r.start)<=now).length,
   upcoming:rows.filter(r=>!r.final&&ms(r.start)>now).sort((a,b)=>ms(a.start)-ms(b.start)).slice(0,24)};
 }
@@ -94,7 +95,7 @@ export function catalogueUpdate(doc,profile,now){
 }
 async function sweep(bucket,l,now,reply){
  const old=await get(bucket,l);
- const summary=d=>({checked:d.checked,failed:d.failed,records:Object.keys(d.rows).length,
+ const summary=d=>({stage:d.release?.stage,checked:d.checked,failed:d.failed,records:Object.keys(d.rows).length,
   upcoming:Object.values(d.rows).filter(r=>!r.final&&ms(r.start)>now).length,
   settled:Object.values(d.rows).filter(r=>r.final).length});
  if(old.next>now)return reply(summary(old));
@@ -107,6 +108,7 @@ async function sweep(bucket,l,now,reply){
  await change(bucket,l,d=>{
   if(ms(d.checked)>=stamp)return false;
   catalogueUpdate(d,profile,stamp);
+  d.release=winnerRelease(d,d.checked);
   return true;
  });
  const saved=await get(bucket,l);
@@ -157,9 +159,27 @@ export async function winnerResponse(req,bucket,l){
  await change(bucket,l,d=>{
   for(const [id,f] of Object.entries(results))if(d.rows[id])d.rows[id].final??=f;
   d.checked=checked;d.failed=failed;
+  d.release=winnerRelease(d,checked);
   return true;
  });
  const saved=await get(bucket,l);
  if(saved.checked!==checked||Object.keys(results).some(id=>!saved.rows[id]?.final))throw Error('Winner readback');
- return reply({checked,failed,records:Object.keys(saved.rows).length,settled:Object.keys(results).length});
+ return reply({stage:saved.release?.stage,checked,failed,records:Object.keys(saved.rows).length,settled:Object.keys(results).length});
+}
+
+export async function liveWinners(bucket,code){
+ if(!bucket)return new Map();
+ const league=code==='eng.1'?'EPL':code;
+ const doc=await get(bucket,league).catch(()=>null);
+ const rows=new Map();
+ if(doc?.release?.stage!=='active'||doc.failed)return rows;
+ for(const r of Object.values(doc.rows)){
+  const f=r.latest;
+  if(r.final||!f.enough||ms(r.start)<=Date.now()||!(ms(f.at)<ms(r.start))||Date.now()-ms(f.at)>3600000)continue;
+  rows.set(JSON.stringify([String(r.provider),ms(r.start),...r.teams.map(String)]),f);
+ }
+ return rows;
+}
+export function findWinner(map,g){
+ return map.get(JSON.stringify([String(g.providerId??g.id),ms(g.start),String(g.home.id),String(g.away.id)]));
 }

@@ -1,3 +1,4 @@
+import {releaseLabel} from './core/release.mjs';
 import replay from './data/winner-replay.json' with {type:'json'};
 import {e,ph} from './views.mjs';
 const pct=x=>Number.isFinite(x)?(100*x).toFixed(1)+'%':'—';
@@ -23,12 +24,13 @@ export function winnerPanel(data){
  return '<details class="pk-analysis" data-row="winner-trial"><summary>Match winners · Four sports · Research only</summary>'+
  '<p>Current → trial on the same fixtures. Lower Brier and log loss are better. Soccer covers 90 minutes, NBA includes overtime, NFL includes regular-season ties and tennis requires a completed match.</p>'+
  (data?.partial?'<p>Some soccer reports are unavailable. Retry the refresh.</p>':'')+
- '<p>Tennis v2 tests confidence calibration. Soccer uses each competition�s own forecast. Tables include additional leagues as results arrive.</p>'+
+ '<p>Tennis v2 tests confidence calibration. Soccer uses the current forecast for each competition. Tables include additional leagues as results arrive.</p>'+
  (entries.length?'<h3>Live · First pregame forecast</h3>'+table(graded.map(([k,d])=>[k,d.first]),names)+
  '<h3>Live · Latest pregame forecast</h3>'+table(graded.map(([k,d])=>[k,d.latest]),names)+
- entries.map(([l,d])=>'<details data-row="winner-'+e(l)+'"><summary>'+e(names[l])+' · '+d.upcoming.length+' upcoming · '+(d.failed&&d.label?'Feed unavailable':d.first.review&&d.latest.review?'Review candidate':'Testing')+'</summary>'+
+ entries.map(([l,d])=>'<details data-row="winner-'+e(l)+'"><summary>'+e(names[l])+' · '+d.upcoming.length+' upcoming · '+(d.failed&&d.label?'Feed unavailable':releaseLabel(d.release))+'</summary>'+
+ (d.release?.at?'<p>'+e(d.release.reason)+' '+e(ph(d.release.at))+' PHT</p>':'')+
  '<p>Result check '+(d.checked?e(ph(d.checked))+' PHT':'pending')+' · '+d.waiting+' unresolved · '+(d.failed??0)+' failed checks'+(d.failed&&d.attempt?' (attempt '+e(ph(d.attempt))+' PHT)':'')+' · '+(d.graded-d.first.n)+' fallback or excluded</p>'+
  d.upcoming.map(fixture).join('')+'</details>').join(''):'<p>Live comparison unavailable. Historical results remain below.</p>')+
  '<h3>Historical replay · 60 minutes before start</h3>'+table(Object.entries(replay.report))+
- '<p>Graded / total includes only comparisons with three prior games per side in the numerator. Live review requires 200 eligible results over 30 Philippine dates, a Brier gain above 2.58 day-clustered standard errors, no worse log loss and no lower hit rate at both cutoffs. No automatic promotion.</p></details>';
+ '<p>Graded / total includes only comparisons with three prior games per side in the numerator. Automatic qualification requires 200 eligible results over 30 Philippine dates, a Brier gain above 2.58 day-clustered standard errors, no worse log loss and no lower hit rate at both cutoffs. At least 50 fresh games across seven dates must confirm the gain. A subsequent decline restores the previous model.</p></details>';
 }

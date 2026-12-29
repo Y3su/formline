@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "sourceCommit": "bacaf024eb8c4730074f38b662600dba8fb93956",
+  "sourceCommit": "99e7c1f1aea5f92c481a8c12546a24d134e095c1",
   "paths": [
     "DIVISIONS.md",
     "TOP-PRICES.md",
@@ -48,6 +48,7 @@
     "dist/core/picks.mjs",
     "dist/core/pressure.mjs",
     "dist/core/profiles.mjs",
+    "dist/core/release.mjs",
     "dist/core/soccer.mjs",
     "dist/core/study.mjs",
     "dist/core/team-opening-goal.mjs",
@@ -365,6 +366,7 @@
     "tests/loss-review.test.mjs",
     "tests/match-lab.test.mjs",
     "tests/minutes.test.mjs",
+    "tests/model-release.test.mjs",
     "tests/opening-goal.test.mjs",
     "tests/opening-pressure.test.mjs",
     "tests/opening-risk.test.mjs",

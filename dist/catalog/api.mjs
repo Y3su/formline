@@ -1,3 +1,4 @@
+import {liveWinners,findWinner} from '../live/winner-trial.mjs';
 import seed from '../data/competitions.json' with {type:'json'};
 import domesticSeed from '../data/ph-domestic.json' with {type:'json'};
 import {discoverCompetition,discoverSport,sportSources} from './discovery.mjs';
@@ -171,6 +172,17 @@ export async function competitionModelResponse(request,env={}){
     const competition=await findCompetition(sport,id,env);
     if(!competition)return new Response('Unknown competition',{status:404});
     const result=await currentModel(competition);
+    if(sport==='soccer'&&result.modelData){
+      const modelData=structuredClone(result.modelData);
+      for(const profile of Object.values(modelData.profiles??{})){
+        const winners=await liveWinners(env.BUCKET,profile.id);
+        for(const g of profile.fixtures){
+          const approved=findWinner(winners,g);
+          if(approved&&g.projection)g.projection={...g.projection,probability:approved.trial,reason:approved.reason};
+        }
+      }
+      return json({...result,modelData});
+    }
     return json(result,result.modelData?300:0);
   }catch{return Response.json({error:'Model source unavailable'},{status:503});}
 }
