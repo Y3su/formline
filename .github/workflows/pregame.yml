@@ -49,6 +49,35 @@ jobs:
           SITE_ACCESS: ${{ secrets.FORMLINE_WORKER_KEY }}
           FORMLINE_WORKER_ORIGIN: ${{ secrets.FORMLINE_WORKER_ORIGIN }}
         run: node .github/jobs/pregame.mjs lineups
+      - name: Fill and verify vacant five-minute trial slots
+        if: ${{ !cancelled() }}
+        timeout-minutes: 4
+        env:
+          KEY: ${{ secrets.FORMLINE_WORKER_KEY }}
+          WORKER: ${{ secrets.FORMLINE_WORKER_ORIGIN }}
+        run: |
+          node --input-type=module <<'JS'
+          const {WORKER,KEY}=process.env;
+          if(!KEY||!/^https:\/\/[a-z0-9-]+\.[a-z0-9-]+\.workers\.dev$/.test(WORKER))throw Error('Missing research configuration');
+          for(let attempt=0;attempt<3;attempt++){
+            const res=await fetch(WORKER+'/api/picks?lab=1&shortlist=1',{
+              method:'POST',redirect:'error',signal:AbortSignal.timeout(60000),
+              headers:{Authorization:'Bearer '+KEY,'X-Formline-Job':'results'}
+            }).catch(()=>null);
+            if(!res?.ok){
+              if(attempt===2||[401,403].includes(res?.status))throw Error('Shortlist unavailable');
+              await new Promise(resolve=>setTimeout(resolve,5000*(attempt+1)));
+              continue;
+            }
+            const {collection:c,at,reused}=await res.json();
+            const day=new Date(Date.now()+28800000).toISOString().slice(0,10);
+            if(!c||c.day!==day||!Number.isFinite(Date.parse(at))||
+              ![c.locked,c.added,c.later].every(n=>Number.isInteger(n)&&n>=0&&n<=10)||
+              c.later>c.locked||c.added>c.locked)throw Error('Unverified trial shortlist');
+            console.log(day,'PHT',c.locked,'locked',reused?0:c.added,'new',c.later,'later additions',c.paused??'');
+            break;
+          }
+          JS
       - name: Capture the separate Top 10 comparison before kickoff
         if: ${{ !cancelled() }}
         timeout-minutes: 2
