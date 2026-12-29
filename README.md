@@ -339,3 +339,9 @@ Home and Results put picks, filters and daily performance ahead of model researc
 The optional [standalone deployment](docs/PRIVATE-HOSTING.md) uses a Google owner allowlist, Worker-first asset checks and D1. It restores the migrated device archive once per browser and supports encrypted offline five-minute snapshots. The Private hosting workflow tests pushes to main, publishes when enabled, and checks anonymous access after deployment.
 
 Each Google sign-in tab has its own short-lived challenge. Reload sign-in to retry an expired challenge without losing the fixture URL.
+
+### Research continuity
+
+GitHub Actions is the primary collector. Two Cloudflare schedules check for delays every five minutes. One checks winner snapshots, finals, opening risk, team history and saved lineup evidence. The other rotates through soccer catalog pages. Active winner and history reports become overdue after 35 minutes. Each soccer profile enforces its own cooldown. External lineup preview collection still runs on GitHub.
+
+These checks use the existing private job routes. They never promote a model, replace the daily Top 10 or backdate a forecast. A short database lease prevents duplicate fallback ticks. The latest completion and incomplete tasks are recorded under monitor/research in the private database. No scheduled Codex task is involved.

@@ -1,3 +1,4 @@
+import {recoverResearch,mainCron,soccerCron} from './research.mjs';
 import {launch} from '@cloudflare/playwright';
 import {endpoint,recoverLineups,recoverPrices} from './pregame.mjs';
 import {rescueResults} from './results.mjs';
@@ -6,6 +7,10 @@ import {bucket} from './storage.mjs';
 import {apiResponse} from '../dist/live/api.mjs';
 export default {
  async scheduled(event,env,ctx){
+  if(event.cron===mainCron||event.cron===soccerCron){
+   console.log('Research fallback',await recoverResearch(ctx.exports.default,env,bucket(env.DB),event.cron));
+   return;
+  }
   if(event.cron==='1-56/5 * * * *'){
    console.log('Lineup fallback',await recoverLineups(endpoint(ctx.exports.default,env)));
    return;

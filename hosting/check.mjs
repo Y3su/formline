@@ -134,3 +134,53 @@ test('resume a transient lineup HTTP failure without retrying a price write',asy
  await assert.rejects(endpoint(service,env,true)([]),/HTTP 503/);
  assert.equal(count,1);
 });
+
+import {core,soccer,mainCron,recoverResearch} from './research.mjs';
+const boards=checked=>Object.fromEntries(['NBA','NFL','EPL','ATP','WTA'].map(k=>[k,{checked,upcoming:[]}]));
+test('fresh research skips writes, except missing pregame observations even after grading',async()=>{
+ const now=Date.now(),at=new Date(now-1000).toISOString(),start=new Date(now+600000).toISOString();
+ const reports=boards(at),g={start,providerId:'1',home:{id:'a'},away:{id:'b'}};
+ let reads=0;
+ async function call(path,body){
+  assert(!body);
+  if(path==='picks?winnerTrial=report')return reports;
+  if(path.startsWith('schedule/'))return {events:path==='schedule/EPL'?[g,{...g,start:at}]:[]};
+  if(path==='context/EPL/1'){reads++;return {winnerSaved:true,event:g,checkedAt:at}}
+  if(path.endsWith('=report'))return {at,checked:at};
+  throw Error(path);
+ }
+ assert.equal((await core(call,now,at)).saved,1);
+ reports.EPL.upcoming=[{provider:'1',start,teams:['a','b'],latest:{at}}];
+ assert.equal((await core(call,now,at)).saved,0);
+ assert.equal(reads,1);
+});
+test('overdue grades and lab recover independently and failed league is reported',async()=>{
+ const now=Date.now(),checked=new Date(now-1000).toISOString();
+ const jobs=[];
+ const result=await core(async(path,body)=>{
+  if(path==='picks?winnerTrial=report')return boards(null);
+  if(path.startsWith('schedule/'))return {events:[]};
+  if(!body)return {checked,at:checked};
+  jobs.push(path);
+  if(path.endsWith('NFL'))throw Error('offline');
+  return {checked,at:checked,riskDays:2};
+ },now,null);
+ assert.equal(jobs.length,6);
+ assert.deepEqual(result.missed,['NFL-grade']);
+});
+test('rotating partitions cover all soccer codes and skip fresh checks',async()=>{
+ const codes=Array.from({length:64},(_,i)=>'league.'+i),seen=[];
+ const now=Date.now(),checked=new Date(now-1000).toISOString();
+ for(let i=0;i<4;i++){
+  const r=await soccer(async(path,write)=>{
+   if(path.endsWith('catalog'))return codes;
+   if(!write)return {'league.0':{checked}};
+   seen.push(path.split('=')[1]);return {checked,records:0};
+  },now+i*300000);
+  assert.equal(r.missed.length,0);
+ }
+ assert.deepEqual(new Set(seen),new Set(codes.slice(1)));
+});
+test('concurrent fallback yields before any provider call',async()=>{
+ assert.equal(await recoverResearch(null,{}, {get:async()=>null,put:async()=>null},mainCron),'already running');
+});
