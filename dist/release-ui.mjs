@@ -22,14 +22,22 @@ function barriers(g,confirm){
  const r=remaining(g,confirm),missing=[];
  if(r.n)missing.push(r.n+' more '+(r.n===1?'match':'matches'));
  if(r.days)missing.push(r.days+' more PHT '+(r.days===1?'date':'dates'));
- const issues=[];
+ const issues=[],byReason=new Map();
  const refs={original:'original model',league:'league average',current:'current model'};
  for(const c of g.checks??[]){
   const why=[];
   if(!c.clear)why.push(c.delta<=0?'no Brier improvement':'Brier gain still uncertain');
   if(!c.lossOK)why.push('higher log loss');
   if(c.hitOK===false)why.push('lower hit rate');
-  if(why.length)issues.push('Compared with the '+refs[c.ref]+', '+why.join(' and ')+'.');
+  if(why.length){
+   const key=why.join(' and ');
+   if(!byReason.has(key))byReason.set(key,[]);
+   byReason.get(key).push(refs[c.ref]);
+  }
+ }
+ for(const [reason,models] of byReason){
+  const against=models.length===3?'all three baselines':models.join(' and ');
+  issues.push(reason[0].toUpperCase()+reason.slice(1)+' vs. '+against+'.');
  }
  if(!g.pass&&!missing.length&&!issues.length)issues.push('Waiting for accuracy checks to pass.');
  return (missing.length?'<p>Needs '+missing.join(' and ')+'.</p>':'')+
@@ -46,7 +54,7 @@ function timing(d,initial,groups){
  t.status==='accuracy'?'Enough results have arrived for at least one group that still fails accuracy checks. Timing depends on future performance.':
  t.status==='stale'?'The latest report is missing, failed or more than six hours old.':
  'A pace estimate needs results on three completed days for each group.'+(t.unknown?' Waiting for '+groupList(t.unknown)+'.':'');
- return '<div class="release-eta"><small>Estimated promotion · PHT</small><strong>'+e(date??title[t.status])+'</strong><p>'+e(text)+'</p>'+
+ return '<div class="release-eta"><span>Estimated promotion · PHT</span><strong>'+e(date??title[t.status])+'</strong><p>'+e(text)+'</p>'+
  '<details data-row="pace-'+e(groups[0]?.name??'empty')+'"><summary>How fast are results arriving?</summary>'+
  initial.map(g=>'<p><b>'+e(groupName(g.name))+'</b> · '+(g.pace?.span?g.pace.n+' matches and '+g.pace.dates+' new kickoff dates in '+g.pace.span+' days':'No completed days on record')+'</p>').join('')+
  '<p>Uses up to 28 completed Philippine days, including quiet days. This assumes the same pace continues. Breaks in play can move the date.</p></details></div>';

@@ -105,5 +105,5 @@ test('withhold dates when samples are sparse, checks fail or accuracy is blockin
  Object.assign(g,{n:201,days:30,pass:false,checks:[{ref:'current',delta:-.01,clear:false,hitOK:false,lossOK:false}]});
  assert.equal(run(),'accuracy');
  const html=tracker(null,{NBA:{first:g,latest:g,checked:new Date().toISOString(),release:{stage:'testing',initial:[g]}}},'NBA');
- for(const term of ['higher log loss','lower hit rate','no Brier improvement','Waiting for accuracy gains'])assert(html.includes(term));
+ for(const term of ['higher log loss','lower hit rate','no Brier improvement','Waiting for accuracy gains'])assert(html.toLowerCase().includes(term.toLowerCase()));
 });

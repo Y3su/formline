@@ -479,7 +479,8 @@ html:has(dialog[open]){overflow:hidden}
 
 .release-eta{padding:16px;border-radius:12px;margin:12px 0;background:var(--deep);color:#fff}
 .release-eta strong{display:block;font-size:clamp(20px,3vw,26px);margin:3px 0;line-height:1.2}
-.release-eta small,.release-eta summary{color:var(--lime);font-weight:650}
+.release-eta>span{display:block;font-size:14px;margin-bottom:4px}
+.release-eta>span,.release-eta summary{color:var(--lime);font-weight:650}
 .release-eta p{color:#e2efe6;margin:6px 0;font-size:14px}
 .release-eta summary{font-size:14px;padding:8px 0 0}
 .release-grid article p{margin:10px 0 0;font-size:13px}
