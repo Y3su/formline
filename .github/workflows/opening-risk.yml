@@ -31,6 +31,8 @@ jobs:
             if(r?.ok){
               const lab=await r.json();
               if(!Number.isInteger(lab.riskDays)||!Number.isInteger(lab.riskField)||!Number.isFinite(Date.parse(lab.at)))throw Error('Missing trial readback');
+              if(!['testing','confirming','active','reverted'].includes(lab.stage))throw Error('Missing five-minute release decision');
+              console.log('Five-minute model',lab.stage);
               console.log('Saved trial',lab.at,'dates',lab.riskDays,'eligible today',lab.riskField);
               break;
             }
@@ -100,7 +102,8 @@ jobs:
               if(!res.ok)throw Error('HTTP '+res.status);
               const d=await res.json();
               if(!Number.isInteger(d.records)||!Number.isInteger(d.settled)||!Number.isFinite(Date.parse(d.checked)))throw Error('Unverified sweep');
-              console.log(league,d.records,'archived',d.settled,'new finals',d.checked);
+              if(!['testing','confirming','active','reverted'].includes(d.stage))throw Error('Missing league decision');
+              console.log(league,d.stage,d.records,'archived',d.settled,'new finals',d.checked);
               if(d.failed)console.log('::warning::Unverified scoreboard dates for '+league);
             }catch{errors.push(league)}
           }
@@ -131,17 +134,20 @@ jobs:
           if(!Array.isArray(codes)||!codes.length||!codes.every(c=>/^[a-z0-9._]+$/.test(c)))throw Error('Missing catalog');
           const queue=[...new Set(codes)],failed=[];
           let verified=0,upcoming=0,settled=0;
+          const stages={testing:0,confirming:0,active:0,reverted:0,pending:0};
           await Promise.all([1,2,3].map(async()=>{
             while(queue.length){
               const code=queue.shift();
               try{
                 const d=await call(code,'POST');
                 if(d.failed||![d.records,d.upcoming,d.settled].every(Number.isInteger)||!Number.isFinite(Date.parse(d.checked)))throw Error('Missing trial readback');
+                if(!Object.hasOwn(stages,d.stage??'pending'))throw Error('Invalid soccer decision');
+                stages[d.stage??'pending']++;
                 verified++;upcoming+=d.upcoming;settled+=d.settled;
               }catch{failed.push(code)}
             }
           }));
-          console.log({verified,upcoming,settled});
+          console.log({verified,upcoming,settled,stages});
           if(failed.length)console.log('::warning::Unavailable soccer profiles '+failed.join(', '));
           if(!verified)throw Error('No soccer profiles verified');
           JS
