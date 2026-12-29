@@ -358,6 +358,12 @@ async function checkResults(request,bucket,url){
  if(request.method!=='POST')return new Response(null,{status:405});
  if(url.searchParams.get('lab')==='1'){
   if(request.headers.has('Origin'))return new Response(null,{status:403});
+  if(url.searchParams.get('shortlist')==='1'){
+   const last=(await get(bucket,labKey))?.report;
+   const c=last?.collection;
+   if(c?.day===dayKey(now)&&(c.locked===10||now-Date.parse(last.at)<4*minute))
+    return json({at:last.at,collection:c,reused:true});
+  }
   return json(await runLab(bucket,contents(await all(bucket)),await get(bucket,prefix+'ranking')??{}));
  }
  if(url.searchParams.get('complete')==='1'){

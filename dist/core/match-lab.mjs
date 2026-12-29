@@ -125,15 +125,37 @@ export function evaluate(g,group,history,doc,prior,now,input){
   checked:g.checked,at:new Date(now).toISOString(),versionAt:v.at,current,league,original,historyP,pace,tactics,enhanced,
   model,score,parts,qualified,warnings,sources,conflict,confirmed:!!xi,n,disagreement};
 }
-export function shortlist(rows){
- const counts=new Map(),out=[];
- for(const r of rows.filter(x=>x.qualified).sort((a,b)=>b.score-a.score||b.enhanced-a.enhanced||a.id.localeCompare(b.id))){
+const ordered=(a,b)=>b.score-a.score||b.enhanced-a.enhanced||a.id.localeCompare(b.id);
+const matchKey=r=>r.id.split(':').slice(0,2).join(':');
+export function shortlist(rows,locked=[]){
+ const counts=new Map(),out=locked.slice(),seen=new Set(locked.map(matchKey));
+ for(const r of locked)counts.set(r.code,(counts.get(r.code)??0)+1);
+ for(const r of rows.filter(x=>x.qualified).sort(ordered)){
+  if(out.length>=10)break;
   const n=counts.get(r.code)??0;
-  if(n>=3)continue;
+  if(n>=3||seen.has(matchKey(r)))continue;
+  seen.add(matchKey(r));
   counts.set(r.code,n+1);out.push(r);
-  if(out.length===10)break;
  }
  return out;
+}
+// A new snapshot can claim a vacant slot only at its own pregame cutoff.
+export function collectShortlist(current,lists,log,groups,now){
+ const day=dayKey(now),existing=lists[day]??[];
+ const candidates=current.filter(r=>r.day===day&&dayKey(r.start)===day&&ms(r.start)>now+5000&&
+  ms(r.at)<=now&&dayKey(r.at)===day&&ms(r.checked)<=now&&now-ms(r.checked)<=45*minute&&
+  (ms(r.start)>now+75*minute||r.confirmed));
+ const paused=!log?._daily?.[day]?.length?'Awaiting the daily lock':groups.some(g=>g.failed)?'Waiting for a complete schedule check':null;
+ const next=paused?existing:shortlist(candidates,existing);
+ const added=next.slice(existing.length);
+ if(added.length)lists[day]=next;
+ const qualified=candidates.filter(r=>r.qualified);
+ const excluded=qualified.filter(r=>!next.some(x=>matchKey(x)===matchKey(r)));
+ const first=next[0]?.at;
+ return {day,paused,checked:candidates.length,qualified:qualified.length,locked:next.length,
+  added:added.length,later:next.filter(r=>r.at!==first).length,
+  capped:paused?0:excluded.filter(r=>next.filter(x=>x.code===r.code).length>=3).length,
+  lowScore:candidates.filter(r=>r.score<75).length,lowProbability:candidates.filter(r=>r.enhanced<.90).length};
 }
 export function measure(rows){
  const n=rows.length,days=new Set(rows.map(r=>r.day)).size;

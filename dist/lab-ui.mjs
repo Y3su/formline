@@ -28,6 +28,12 @@ function card(r,g,pickLink){
  x.teams.map((t,i)=>'<p><b>'+e(i?r.away:r.home)+'</b> · '+t.n+' prior starts<br>'+t.shots+' shots, '+t.box+' inside the box, '+t.corners+' corners before 05:00<br>'+e(t.shape??'Shape unknown')+(t.shape?(t.reported?' reported':' from prior matches'):'')+' · '+t.matched+'/11 starters matched</p>').join(''):'')+
  '<p>Saved '+stamp(r.at)+' · <a href="'+e(pickLink(g))+'">Open matchup</a></p>');
 }
+function collectionInfo(c){
+ if(!c)return '';
+ return '<p><b>Trial shortlist · '+e(c.day)+' PHT</b><br>'+c.locked+' of 10 locked · '+c.later+' added after the first check. '+
+  (c.paused?e(c.paused)+'. ':c.capped?c.capped+' more blocked by the three-per-league cap. ':'')+
+  'Open slots can fill before kickoff. Saved matches never get replaced.</p>';
+}
 export function labPanel(data,pickLink,home=false,day=dayKey(Date.now())){
  const lab=data.lab;
  if(!lab)return home?'':'<p>Five-minute lab · Awaiting the first cloud check.</p>';
@@ -53,7 +59,7 @@ export function labPanel(data,pickLink,home=false,day=dayKey(Date.now())){
  Object.entries(h.recovery??{}).map(([id,c])=>'<p>FotMob · '+e(id)+' · '+(c.total??0)+' verified shot maps · '+(c.failed?'Retry pending':(c.missing??0)+' incomplete this sweep')+' · Last success '+stamp(c.success)+' · Attempt '+stamp(c.attempt)+(c.relay?'<br>GitHub check '+stamp(c.relay):'')+'</p>').join('')+
  '<p>Schedule gaps · '+e(h.gaps.join(', ')||'None')+'</p>'+h.issues.map(x=>'<p>'+e(x.code)+' · '+e(x.reason)+' · Last snapshot '+stamp(x.at)+'</p>').join(''))+
  (delayed.length?'<p class="pk-alert">Delayed or missing · '+e(delayed.join(', '))+'. Saved reports remain available.</p>':'')+
- tools+detail('lab-report','Trial accuracy · '+lab.summary.all.n+' graded',report(lab.summary,lab.release));
+ collectionInfo(lab.collection)+tools+detail('lab-report','Trial accuracy · '+lab.summary.all.n+' graded',report(lab.summary,lab.release));
 }
 
 export function riskView(r){

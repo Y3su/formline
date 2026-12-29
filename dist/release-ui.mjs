@@ -59,12 +59,13 @@ function timing(d,initial,groups){
  initial.map(g=>'<p><b>'+e(groupName(g.name))+'</b> · '+(g.pace?.span?g.pace.n+' matches and '+g.pace.dates+' new kickoff dates in '+g.pace.span+' days':'No completed days on record')+'</p>').join('')+
  '<p>Uses up to 28 completed Philippine days, including quiet days. This assumes the same pace continues. Breaks in play can move the date.</p></details></div>';
 }
-function cohort(g,initial,active){
+function cohort(g,initial,active,collection){
  const n=initial?200:50,days=initial?30:7;
  const pending=g.n<n||g.days<days;
  const status=pending?'Collecting results':active?'Monitoring accuracy':g.pass?'Passed':'Accuracy requirement unmet';
  return '<article><strong>'+e(names[g.name]??g.name)+'</strong><small>'+status+'</small>'+
- meter('Matches',g.n,n)+meter('PHT dates',g.days,days)+(active?'':barriers(g,!initial))+'</article>';
+ meter('Matches',g.n,n)+meter('PHT dates',g.days,days)+
+ (g.name==='locked'&&collection?'<p>'+e(collection.day)+' PHT · '+collection.locked+'/10 locked, including '+collection.later+' added later. Only verified finals count above.'+(collection.paused?' '+e(collection.paused)+'.':'')+'</p>':'')+(active?'':barriers(g,!initial))+'</article>';
 }
 export function tracker(lab,report,selected){
  const items=Object.entries(report??{}).filter(([,d])=>d?.first&&d.latest)
@@ -85,7 +86,7 @@ export function tracker(lab,report,selected){
  (d.failed?'<p>Feed check failed. Showing saved evidence.</p>':'')+
  (r?.reason?'<p>'+e(r.reason)+'</p>':'')+
  timing(d,initial,groups)+
- '<div class="release-grid">'+groups.map(g=>cohort(g,!fresh,active)).join('')+'</div>'+
+ '<div class="release-grid">'+groups.map(g=>cohort(g,!fresh,active,d.collection)).join('')+'</div>'+
  (fresh&&!active&&!initial.every(g=>g.pass)?initial.filter(g=>!g.pass).map(g=>'<b>Initial test · '+e(groupName(g.name))+'</b>'+barriers(g,false)).join(''):'')+
  '<p>'+(active?'The previous model runs alongside this one. A worse Brier score, log loss or hit rate on a completed window triggers rollback.':fresh?'Each group needs a lower Brier score without worse log loss or hit rate.':'Each group needs a clear Brier improvement with no worse log loss.'+(id==='five'?'':' Winner hit rate must also hold.')+' Then we check at least 50 new games over seven dates.')+'</p>'+
  '<details data-row="release-history"><summary>Decision history ('+events.length+')</summary>'+

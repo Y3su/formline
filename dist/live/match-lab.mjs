@@ -4,7 +4,7 @@ import {exposure,candidate,riskReport} from '../core/opening-risk.mjs';
 import {relayKey} from './shot-relay.mjs';
 import {recover,shotInput,usesRecovery} from './shot-recovery.mjs';
 import australian from '../data/aus-pressure.json' with {type:'json'};
-import {evaluate,measure,shortlist} from '../core/match-lab.mjs';
+import {evaluate,measure,shortlist,collectShortlist} from '../core/match-lab.mjs';
 import {savedGame,monitorSummary} from './lineup-service.mjs';
 import {dayKey} from '../core/picks.mjs';
 import {readStyle,styleURL} from '../core/opening-style.mjs';
@@ -113,7 +113,7 @@ export async function runLab(bucket,groups,log){
   }
  }
  const ranked=shortlist(current.filter(r=>r.day===today));
- if(!state.lists[today]&&log?._daily?.[today]?.length&&ranked.length&&!groups.some(g=>g.failed))state.lists[today]=ranked;
+ const collection=collectShortlist(current,state.lists,log,groups,Date.now());
  for(const [id,r] of Object.entries(state.style))if(ms(r.start)<now-365*day)delete state.style[id];
  const checks=[...docs.values()];
  const provider=key=>checks.filter(d=>d.sources?.[key]==='failed').length;
@@ -132,11 +132,11 @@ export async function runLab(bucket,groups,log){
   if(list.at(-1)?.p!==r.enhanced||list.at(-1)?.versionAt!==r.versionAt||list.at(-1)?.at<state.release.at)
    list.push({at,versionAt:r.versionAt,p:r.enhanced});
  }
- state.report={at,release:state.release,health,summary,risk,current,locked:(state.lists[today]??[]).map(r=>r.id)};
+ state.report={at,collection,release:state.release,health,summary,risk,current,locked:(state.lists[today]??[]).map(r=>r.id)};
  const saved=await bucket.put(labKey,JSON.stringify(state),{onlyIf:obj?{etagMatches:obj.etag}:{etagDoesNotMatch:'*'}});
  if(!saved)throw Error('Concurrent lab update');
  const check=await get(bucket,labKey);
- if(check?.report?.at!==at)throw Error('Lab readback failed');
+ if(check?.report?.at!==at||check.lists[collection.day]?.length!==state.lists[collection.day]?.length)throw Error('Lab readback failed');
  await remember(bucket,'five','No goal before 05:00',check.release);
- return {at,stage:check.release?.stage,riskDays:risk.days,riskField:risk.field,recoveryIssues:Object.values(recovery.checks??{}).filter(x=>x.failed).length+Number(!!recovery.spain?.failed),partial:current.filter(x=>x.model?.kind==='shots').length,full:current.filter(x=>x.model&&!x.model.kind).length,games:current.length,qualified:ranked.length,issues:issues.length,monitor:monitor.completedAt};
+ return {at,collection:check.report.collection,stage:check.release?.stage,riskDays:risk.days,riskField:risk.field,recoveryIssues:Object.values(recovery.checks??{}).filter(x=>x.failed).length+Number(!!recovery.spain?.failed),partial:current.filter(x=>x.model?.kind==='shots').length,full:current.filter(x=>x.model&&!x.model.kind).length,games:current.length,qualified:ranked.length,issues:issues.length,monitor:monitor.completedAt};
 }
