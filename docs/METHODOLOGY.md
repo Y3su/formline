@@ -84,3 +84,9 @@ The live winner trial assesses first and latest forecasts separately per league.
 Passing starts a new confirmation period. Each required group needs at least 50 newly forecast and settled games spanning seven PHT dates. The most recent window expands beyond 50 if needed to cover seven dates. Brier must improve and neither log loss nor hit rate may deteriorate. For binary no-goal probabilities, hit rate here means classification at 50 percent. The different-list opening-risk trial is independent.
 
 After activation, the same window starts over. Higher Brier or log loss, or lower hit rate in any monitored group, restores the prior model on the next evaluation. A failed confirmation also resets eligibility. Only observations made after that reset can qualify again. Changes appear with the next applicable pregame refresh. Previously locked lists and settled matches keep their history. This is a monitoring rule and cannot guarantee future accuracy.
+
+### Estimated promotion dates
+
+Each required group uses up to 28 completed Philippine calendar days from its first recorded settlement, including idle days. A distinct kickoff date earns one credit at the first settlement for that date. We require at least three days with new results. For each stage the estimate uses the longer wait for remaining matches or distinct dates, rounded up, then takes the slowest required group. Confirmation starts only after initial qualification. During confirmation, progress counts only the new sample and the rate uses the recent combined history.
+
+Estimates assume steady schedules and passing accuracy checks. Failed or stale reports (over six hours), insufficient pace evidence and failed accuracy gates on a full sample suppress the date. The estimate never controls promotion or rollback.

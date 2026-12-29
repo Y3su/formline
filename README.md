@@ -350,6 +350,8 @@ These checks use the existing private job routes. They never promote a model, re
 
 Open **Results → Model progress** to select the five-minute model or a league winner model. Separate bars count settled comparisons and Philippine dates for each required group. The tracker covers all qualifying dates regardless of the Results filter. When the initial tests pass, the counters start fresh for confirmation. Decision history retains prior changes.
 
+The estimated promotion date assumes recent result collection continues and accuracy checks pass. Expand **How fast are results arriving?** to see each group's pace. The tracker lists missing matches and dates, uncertain Brier gains, higher log loss and lower hit rates where applicable. It withholds dates when checks are stale, results are too sparse or accuracy still fails after the sample fills.
+
 An in-app banner appears for promotions and rollbacks. Use **View results** to open that model or **Dismiss** to acknowledge it on this browser. Formline checks every two minutes while visible and when reopened. Missed changes appear on the next check. No browser push permission is needed.
 
 ### Automatic model selection
